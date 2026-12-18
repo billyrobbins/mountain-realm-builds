@@ -165,7 +165,7 @@ public final class RealmMap {
     // Eldwood Vale: a hidden valley with 50-block cliff walls inside a ring of high moors
     double ev = ell(x + W.fbm(x / 120, z / 120, 2) * 35, z + W.fbm(x / 120 + 4, z / 120, 2) * 35, -1250, -2400, 135, 240);
     if (ev < 2.6) { double moor = 112 + 14 * N.fbm(x / 90, z / 90, 3); h = Math.max(h, Noise.lerp(smooth((2.6 - ev) / 1.2), h, moor)); det = Math.max(det, 6); }
-    if (ev < 1.1) { h = Noise.lerp(smooth((1.1 - ev) / .18), h, 70 + N.fbm(x / 45, z / 45, 2) * 3); det = Math.max(det, ev > .8 ? 22 : 2); }
+    if (ev < 1.1) { h = Noise.lerp(smooth((1.1 - ev) / .18), h, 71.5 + N.fbm(x / 45, z / 45, 2) * 2); det = Math.max(det, ev > .8 ? 22 : 2); }
     d = poly(new double[]{1150,7200, 1300,7650, 1250,8100}, x, z, null);   // Deepwall gorge cut into the White Mountains
     if (d < 120) h = Noise.lerp(smooth((120 - d) / 60), h, Math.min(h, 85 + (z - 7200) * .06));
     d = dist(x, z, 0, 6050); if (d < 300) h = Noise.lerp(smooth((300 - d) / 80), h, 72);   // Ironspire floor
@@ -188,7 +188,7 @@ public final class RealmMap {
     h = lake(c, h, ell(wx, wz, 11000, -2100, 900, 1300), 63, 40);         // inland eastern sea
     h = lake(c, h, ell(x, z, 8500, 5300, 650, 420), 63, 61);              // dead marshes: shallow
     double mir = ell(x, z, 950, 650, 110, 160);                           // mirror lake high in the range
-    if (mir < 1.5 && h > 100) { double lvl = 118; h = Noise.lerp(smooth((1.5 - mir) / .5), h, Math.max(lvl + 3, Math.min(h, lvl + 14))); if (mir < 1) { h = Math.min(h, lvl - 8 + 8 * mir); c.water = lvl; c.wet = true; } }
+    if (mir < 1.5 && h > 100) { double lvl = 118; det = Math.min(det, 2); h = Noise.lerp(smooth((1.5 - mir) / .5), h, Math.max(lvl + 3, Math.min(h, lvl + 14))); if (mir >= 1) h = Math.max(h, lvl + 2); if (mir < 1) { h = Math.min(h, lvl - 8 + 8 * mir); c.water = lvl; c.wet = true; } }
     // --- seas ---
     double west = -11050 + N.fbm(.37, z / 1600, 3) * 1100;
     double south = 11300 + N.fbm(x / 1600, 3.41, 3) * 800;
@@ -212,7 +212,7 @@ public final class RealmMap {
       double im = 1.5 * (1 - ell(x + W.fbm(x / 150, z / 150, 2) * 80, z, -12900, 6800, 460, 360));
       double I = Math.min(1, Math.max(ie, Math.max(in * .85, im)));
       if (I > 0) { double tgt = 34 + 70 * I + I * I * (ie > .3 ? 95 * Math.pow(N.ridged(x / 260 + 2, z / 260, 4), 1.3) : 14 * N.fbm(x / 120, z / 120, 2) + 6);
-        if (tgt > h) { h = tgt; if (h >= SEA) c.sea = 0; det = Math.max(det, 3 + 8 * I); } }
+        if (tgt > h) { h = tgt; if (h >= SEA) c.sea = 0; det = Math.max(det, 3 + (h > 72 ? 8 * I : 1)); } }
       if (im > 0) c.region = "mushroom";
     }
     c.h = h; c.detail = det;

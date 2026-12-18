@@ -35,7 +35,7 @@ public final class RealmGenerator extends ChunkGenerator {
     }
     for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
       int x = cx * 16 + lx, z = cz * 16 + lz;
-      double h = bl(g.h, lx, lz), det = bl(g.det, lx, lz), wl = bl(g.water, lx, lz);
+      double h = bl(g.h, lx, lz), det = bl(g.det, lx, lz), wl = waterAt(g, lx, lz, x, z);
       int bottom = (int) Math.floor(h - det * 1.6), top = (int) Math.ceil(h + det * 1.6);
       boolean underwater = wl > h + .5;
       double volcano = Math.hypot(x - 10000, z - 8000);
@@ -43,6 +43,7 @@ public final class RealmGenerator extends ChunkGenerator {
       for (int y = minY; y <= Math.min(maxY, top); y++) {
         boolean solid;
         if (y <= bottom) solid = true;
+        else if (wl > h - 4 && y > h - 1) solid = y <= h;      // under or beside water: no floating blobs or overhangs
         else solid = (h - y) + det * (D.fbm3(x / 46.0, y / 22.0, z / 46.0, 3) * 1.25 + .35 * D.n3(x / 14.0, y / 10.0, z / 14.0)) > 0;
         if (!solid) continue;
         // caves
@@ -59,10 +60,29 @@ public final class RealmGenerator extends ChunkGenerator {
         surf = y;
       }
       // surface water (sea, rivers, lakes)
-      if (wl > surf) for (int y = surf + 1; y <= Math.min(maxY, (int) Math.floor(wl)); y++) d.setBlock(lx, y, lz, Material.WATER);
+      // fill every open block from the water level down to the first solid block (no dry pockets under overhangs)
+      for (int y = Math.min(maxY, (int) Math.floor(wl)); y > minY && d.getType(lx, y, lz) == Material.AIR; y--) d.setBlock(lx, y, lz, Material.WATER);
       // volcano crater lava
       if (volcano < 70) for (int y = surf + 1; y <= (int) lavaLevel; y++) d.setBlock(lx, y, lz, Material.LAVA);
     }
+    // seal: any open air beside or under water becomes stone, so water stays put (no stray waterfalls)
+    for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
+      for (int y = minY + 1; y <= maxY; y++) {
+        if (d.getType(lx, y, lz) != Material.WATER) continue;
+        if (d.getType(lx, y - 1, lz) == Material.AIR) d.setBlock(lx, y - 1, lz, Material.STONE);
+        if (lx > 0 && d.getType(lx - 1, y, lz) == Material.AIR) d.setBlock(lx - 1, y, lz, Material.STONE);
+        if (lx < 15 && d.getType(lx + 1, y, lz) == Material.AIR) d.setBlock(lx + 1, y, lz, Material.STONE);
+        if (lz > 0 && d.getType(lx, y, lz - 1) == Material.AIR) d.setBlock(lx, y, lz - 1, Material.STONE);
+        if (lz < 15 && d.getType(lx, y, lz + 1) == Material.AIR) d.setBlock(lx, y, lz + 1, Material.STONE);
+      }
+    }
+  }
+  /** Water level: interpolated where all four corners agree; computed exactly at the edges of raised lakes, so water never floats at in-between heights. */
+  double waterAt(Grid g, int lx, int lz, int x, int z) {
+    int i = lx >> 2, j = lz >> 2, i1 = Math.min(4, i + 1), j1 = Math.min(4, j + 1);
+    double a = g.water[i * 5 + j], b = g.water[i1 * 5 + j], c = g.water[i * 5 + j1], e = g.water[i1 * 5 + j1];
+    if (Math.max(Math.max(a, b), Math.max(c, e)) - Math.min(Math.min(a, b), Math.min(c, e)) < .5) return a;
+    RealmMap.Col col = M.col(x, z); return col.wet || col.sea > 0 ? col.water : RealmMap.SEA;
   }
   static double tri(double[][][] f, int i, int k, int j, double fx, double fy, double fz) {
     int i1 = Math.min(4, i + 1), j1 = Math.min(4, j + 1), k1 = Math.min(f[0].length - 1, k + 1);
