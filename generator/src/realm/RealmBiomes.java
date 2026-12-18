@@ -16,5 +16,5 @@ final class RealmBiomes extends BiomeProvider {
     if (e == null) { e = new Entry(); e.c = M.col(x, z); e.surface = M.biome(x, z, e.c); cache.get().put(key, e); }
     return Biomes.of(M.caveBiome(x, y, z, e.c, e.surface));
   }
-  @Override public List<Biome> getBiomes(WorldInfo w) { LinkedHashSet<Biome> all = new LinkedHashSet<>(Biomes.all()); all.addAll(w.vanillaBiomeProvider().getBiomes(w)); return new ArrayList<>(all); }
+  @Override public List<Biome> getBiomes(WorldInfo w) { return Biomes.all(); }   // every overworld biome (vanilla's provider isn't ready this early)
 }
