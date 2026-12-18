@@ -174,15 +174,6 @@ public final class RealmMap {
     d = poly(new double[]{1150,7200, 1300,7650, 1250,8100}, x, z, null);   // Deepwall gorge cut into the White Mountains
     if (d < 120) h = Noise.lerp(smooth((120 - d) / 60), h, Math.min(h, 85 + (z - 7200) * .06));
     d = dist(x, z, 0, 6050); if (d < 300) h = Noise.lerp(smooth((300 - d) / 80), h, 72);   // Ironspire floor
-    // --- ravines: long, deep, winding cuts through the wild lands (not near capitals, the gentle lands, Kingsfell or the vale) ---
-    double rmask = smooth((N.fbm(x / 2500 + 5.71, z / 2500 + 9.13, 2) + .02) / .1) * (1 - gentle) * smooth((kd - 1500) / 300) * smooth((ev - 3) / 1);
-    for (Object[] cap : CAPITALS) rmask *= smooth((dist(x, z, ((Number) cap[1]).doubleValue(), ((Number) cap[2]).doubleValue()) - 450) / 250);
-    if (rmask > 0 && h > 66) {
-      double rv = Math.abs(N.fbm(x / 1500 + 17.3, z / 1500 - 4.13, 3) + N.fbm(x / 140 + 2.2, z / 140, 2) * .01);
-      double wall = 1 - smooth((rv - .0022) / .0035);            // steep sides, narrow floor
-      if (wall > 0) { double floor = Math.max(28, h - (32 + 28 * (N.fbm(x / 400, z / 400 + 3.3, 2) + .5)));
-        h = Noise.lerp(wall * rmask, h, floor); c.ravine = wall * rmask; det = Math.max(det, 3 + 8 * wall * rmask); }
-    }
     // --- rivers ---
     double[] pr = new double[1];
     d = poly(GREAT_RIVER, wx, wz, pr); h = carve(c, h, d, 26 + 52 * pr[0], 380);

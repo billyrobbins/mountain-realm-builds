@@ -17,7 +17,9 @@ public final class RealmGenerator extends ChunkGenerator {
     Grid g = new Grid();
     for (int i = 0; i < 5; i++) for (int j = 0; j < 5; j++) {
       RealmMap.Col c = M.col(cx * 16 + i * 4, cz * 16 + j * 4); int k = i * 5 + j;
-      g.h[k] = c.h; g.det[k] = c.detail; g.water[k] = wl(c); g.ash[k] = "ash".equals(c.region) ? 1 : 0; g.ring[k] = c.ashRing; g.cliff[k] = c.shore > -45 ? c.cliffs : 0; g.bio[k] = M.biome(cx * 16 + i * 4, cz * 16 + j * 4, c);
+      g.h[k] = c.h; g.det[k] = c.detail;
+      double[] vf = villageFlat(cx * 16 + i * 4, cz * 16 + j * 4);
+      if (vf != null) { g.h[k] = Noise.lerp(vf[0], c.h, vf[1]); g.det[k] = Noise.lerp(vf[0], c.detail, 1.0); } g.water[k] = wl(c); g.ash[k] = "ash".equals(c.region) ? 1 : 0; g.ring[k] = c.ashRing; g.cliff[k] = c.shore > -45 ? c.cliffs : 0; g.bio[k] = M.biome(cx * 16 + i * 4, cz * 16 + j * 4, c);
     }
     return g;
   }
@@ -26,7 +28,7 @@ public final class RealmGenerator extends ChunkGenerator {
     return (a[i * 5 + j] * (1 - fx) + a[i1 * 5 + j] * fx) * (1 - fz) + (a[i * 5 + j1] * (1 - fx) + a[i1 * 5 + j1] * fx) * fz; }
 
   @Override public void generateNoise(WorldInfo w, Random rnd, int cx, int cz, ChunkData d) {
-    int minY = d.getMinHeight(), maxY = d.getMaxHeight() - 1; Grid g = grid(cx, cz);
+    seed = w.getSeed(); int minY = d.getMinHeight(), maxY = d.getMaxHeight() - 1; Grid g = grid(cx, cz); java.util.List<Rav> ravs = ravines(cx, cz);
     // cave fields on a coarse 4x4x4 lattice
     int ny = (maxY - minY) / 4 + 2; double[][][] spa = new double[5][ny][5], spb = new double[5][ny][5], chz = new double[5][ny][5];
     for (int i = 0; i < 5; i++) for (int k = 0; k < ny; k++) for (int j = 0; j < 5; j++) {
@@ -39,13 +41,15 @@ public final class RealmGenerator extends ChunkGenerator {
       int bottom = (int) Math.floor(h - det * 1.6), top = (int) Math.ceil(h + det * 1.6);
       boolean underwater = wl > h + .5;
       double volcano = Math.hypot(x - 10000, z - 8000);
-      int surf = minY;
+      int surf = minY; Rav rav = null; int ravWater = Integer.MIN_VALUE;
+      for (Rav r : ravs) if (r.near(x, z)) { rav = r; ravWater = r.wet ? r.floorY + 2 : Integer.MIN_VALUE; break; }
       for (int y = minY; y <= Math.min(maxY, top); y++) {
         boolean solid;
         if (y <= bottom) solid = true;
         else if (wl > h - 4 && y > h - 1) solid = y <= h;      // under or beside water: no floating blobs or overhangs
         else solid = (h - y) + det * (D.fbm3(x / 46.0, y / 22.0, z / 46.0, 3) * 1.25 + .35 * D.n3(x / 14.0, y / 10.0, z / 14.0)) > 0;
         if (!solid) continue;
+        if (rav != null && carved(rav, x, y, z)) { if (y <= ravWater) d.setBlock(lx, y, lz, Material.WATER); continue; }
         // caves
         if (y > minY + 4 && y < h - (underwater ? 16 : 7)) {
           double fy = (y - minY) / 4.0; int k = (int) fy; double ty = fy - k, tx = lx / 4.0, tz = lz / 4.0;
@@ -61,7 +65,7 @@ public final class RealmGenerator extends ChunkGenerator {
       }
       // surface water (sea, rivers, lakes)
       // fill every open block from the water level down to the first solid block (no dry pockets under overhangs)
-      for (int y = Math.min(maxY, (int) Math.floor(wl)); y > minY && d.getType(lx, y, lz) == Material.AIR; y--) d.setBlock(lx, y, lz, Material.WATER);
+      if (rav == null) for (int y = Math.min(maxY, (int) Math.floor(wl)); y > minY && d.getType(lx, y, lz) == Material.AIR; y--) d.setBlock(lx, y, lz, Material.WATER);
       // volcano crater lava
       if (volcano < 70) for (int y = surf + 1; y <= (int) lavaLevel; y++) d.setBlock(lx, y, lz, Material.LAVA);
     }
@@ -84,8 +88,8 @@ public final class RealmGenerator extends ChunkGenerator {
     if (Math.max(Math.max(a, b), Math.max(c, e)) - Math.min(Math.min(a, b), Math.min(c, e)) < .5) return a;
     return wl(M.col(x, z));
   }
-  /** Water level of a column: seas, rivers and lakes; inland ravines stay dry. */
-  static double wl(RealmMap.Col c) { return c.wet || c.sea > 0 ? c.water : c.ravine > .02 ? -1000 : RealmMap.SEA; }
+  /** Water level of a column: seas, rivers and lakes. */
+  static double wl(RealmMap.Col c) { return c.wet || c.sea > 0 ? c.water : RealmMap.SEA; }
   static double tri(double[][][] f, int i, int k, int j, double fx, double fy, double fz) {
     int i1 = Math.min(4, i + 1), j1 = Math.min(4, j + 1), k1 = Math.min(f[0].length - 1, k + 1);
     double c00 = f[i][k][j] * (1 - fx) + f[i1][k][j] * fx, c01 = f[i][k][j1] * (1 - fx) + f[i1][k][j1] * fx;
@@ -95,8 +99,16 @@ public final class RealmGenerator extends ChunkGenerator {
 
   /** Runs after vanilla surface rules: ash lands, black peaks, white sea cliffs. */
   @Override public void generateSurface(WorldInfo w, Random rnd, int cx, int cz, ChunkData d) {
-    Grid g = grid(cx, cz); int maxY = d.getMaxHeight() - 1;
+    seed = w.getSeed(); Grid g = grid(cx, cz); int maxY = d.getMaxHeight() - 1; java.util.List<Rav> ravs = ravines(cx, cz);
     for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
+      Rav rav = null; for (Rav r : ravs) if (r.near(cx * 16 + lx, cz * 16 + lz)) { rav = r; break; }
+      if (rav != null) {   // ravine walls and floor are bare rock, like a real ravine
+        int top = (int) Math.min(maxY, bl(g.h, lx, lz) + bl(g.det, lx, lz) * 1.7 + 2), keep = (int) bl(g.h, lx, lz) - 3;
+        for (int y = Math.min(top, keep); y >= rav.floorY - 1; y--) { Material t = d.getType(lx, y, lz);
+          if (t == Material.GRASS_BLOCK || t == Material.DIRT || t == Material.COARSE_DIRT || t == Material.PODZOL || t == Material.ROOTED_DIRT || t == Material.MOSS_BLOCK || t == Material.SNOW_BLOCK || t == Material.MUD)
+            d.setBlock(lx, y, lz, y < 0 ? Material.DEEPSLATE : (((cx * 16 + lx) * 31 + y * 7 + (cz * 16 + lz) * 17) & 15) == 0 ? Material.GRAVEL : Material.STONE); }
+        continue;
+      }
       double ash = bl(g.ash, lx, lz), ring = bl(g.ring, lx, lz), cliff = bl(g.cliff, lx, lz);
       if (ash < .5 && ring < .35 && cliff < .3) { cover(g, d, lx, lz, cx * 16 + lx, cz * 16 + lz, maxY); continue; }
       int x = cx * 16 + lx, z = cz * 16 + lz;
@@ -149,10 +161,75 @@ public final class RealmGenerator extends ChunkGenerator {
     if (top == Material.SAND && !wet) for (int i = n + 1; i <= n + 2 && bare(d.getType(lx, y - i, lz)); i++) d.setBlock(lx, y - i, lz, Material.SANDSTONE);
   }
 
+
+  // ---------- seed-dependent features ----------
+  volatile long seed;
+  /** A short, deep Minecraft-style ravine: a curved slot with near-vertical rock walls, sometimes a little water on the floor. */
+  static final class Rav { double x, z, ux, uz, L, hw, bend; int floorY; boolean wet;
+    boolean near(double px, double pz) { double rx = px - x, rz = pz - z, u = rx * ux + rz * uz; if (Math.abs(u) >= L) return false;
+      double v = -rx * uz + rz * ux - bend * (1 - (u / L) * (u / L)); return Math.abs(v) < hw * 1.35 + 1; } }
+  static final Rav NONE = new Rav();
+  final java.util.concurrent.ConcurrentHashMap<Long, Rav> ravCells = new java.util.concurrent.ConcurrentHashMap<>();
+  static final int RCELL = 448;
+  Rav ravCell(int i, int j) {
+    long key = ((long) i << 32) ^ (j & 0xffffffffL);
+    return ravCells.computeIfAbsent(key, k -> {
+      Random r = new Random(seed * 31 + i * 341873128712L + j * 132897987541L + 77);
+      if (r.nextDouble() > .42) return NONE;
+      Rav v = new Rav(); v.x = (i + .15 + .7 * r.nextDouble()) * RCELL; v.z = (j + .15 + .7 * r.nextDouble()) * RCELL;
+      double a = r.nextDouble() * Math.PI; v.ux = Math.cos(a); v.uz = Math.sin(a);
+      v.L = 55 + r.nextDouble() * 85; v.hw = 3.5 + r.nextDouble() * 3.5; v.bend = (r.nextDouble() - .5) * 40; v.wet = r.nextDouble() < .4;
+      RealmMap.Col c = M.col(v.x, v.z);
+      if (c.wet || c.sea > 0 || c.h < 68 || c.h > 150 || c.shore > -250) return NONE;
+      for (Object[] cap : RealmMap.CAPITALS) if (Math.hypot(v.x - ((Number) cap[1]).doubleValue(), v.z - ((Number) cap[2]).doubleValue()) < 520) return NONE;
+      if (Math.hypot(v.x - 8200, v.z + 9400) < 1700 || Math.hypot(v.x + 1250, v.z + 2400) < 500) return NONE;
+      if (villageFlat(v.x, v.z) != null) return NONE;
+      v.floorY = (int) Math.max(-20, c.h - 32 - r.nextDouble() * 28);
+      return v; });
+  }
+  java.util.List<Rav> ravines(int cx, int cz) {
+    java.util.List<Rav> out = new java.util.ArrayList<>(2);
+    int i0 = Math.floorDiv(cx * 16 - 200, RCELL), i1 = Math.floorDiv(cx * 16 + 216, RCELL), j0 = Math.floorDiv(cz * 16 - 200, RCELL), j1 = Math.floorDiv(cz * 16 + 216, RCELL);
+    for (int i = i0; i <= i1; i++) for (int j = j0; j <= j1; j++) { Rav r = ravCell(i, j); if (r == NONE) continue;
+      if (Math.abs(r.x - cx * 16 - 8) < r.L + 40 && Math.abs(r.z - cz * 16 - 8) < r.L + 40) out.add(r); }
+    return out;
+  }
+  boolean carved(Rav r, int x, int y, int z) {
+    double rx = x - r.x, rz = z - r.z, u = rx * r.ux + rz * r.uz; if (Math.abs(u) >= r.L) return false;
+    double v = -rx * r.uz + rz * r.ux - r.bend * (1 - (u / r.L) * (u / r.L));
+    double mid = Math.max(0, 1 - Math.abs((y - r.floorY) - 22) / 40.0);          // a bit wider part-way down, like vanilla ravines
+    double wd = r.hw * Math.sqrt(1 - Math.pow(u / r.L, 4)) * (1 + .3 * mid + .28 * D.n3(x / 11.0, y / 7.0, z / 11.0));
+    if (wd <= 0 || Math.abs(v) >= wd) return false;
+    return y > r.floorY + 70 * Math.pow(Math.abs(v) / wd, 4) + 60 * Math.pow(Math.abs(u) / r.L, 6);
+  }
+
+  /** Vanilla village spots (same spacing/salt as vanilla) get a level pad, so houses don't hang off hillsides. Returns {weight, height} or null. */
+  final java.util.concurrent.ConcurrentHashMap<Long, double[]> villCells = new java.util.concurrent.ConcurrentHashMap<>();
+  static final java.util.Set<String> VILLAGE_BIOMES = java.util.Set.of("PLAINS", "MEADOW", "DESERT", "SAVANNA", "TAIGA", "SNOWY_PLAINS");
+  double[] villCell(int i, int j) {
+    long key = ((long) i << 32) ^ (j & 0xffffffffL);
+    return villCells.computeIfAbsent(key, k -> {
+      Random r = new Random(i * 341873128712L + j * 132897987541L + seed + 10387312L);
+      int ox = r.nextInt(26), oz = r.nextInt(26);
+      double x = (i * 34 + ox) * 16, z = (j * 34 + oz) * 16;
+      RealmMap.Col c = M.col(x, z);
+      if (c.wet || c.sea > 0 || !VILLAGE_BIOMES.contains(M.biome(x, z, c))) return new double[0];
+      return new double[]{x, z, Math.round(c.h)}; });
+  }
+  double[] villageFlat(double x, double z) {
+    int ci = Math.floorDiv((int) Math.floor(x), 544), cj = Math.floorDiv((int) Math.floor(z), 544);
+    for (int i = ci - 1; i <= ci + 1; i++) for (int j = cj - 1; j <= cj + 1; j++) {
+      double[] v = villCell(i, j); if (v.length == 0) continue;
+      double dd = Math.hypot(x - v[0], z - v[1]); if (dd < 140) return new double[]{RealmMap.smooth((140 - dd) / 60), v[2]};
+    }
+    return null;
+  }
+
   /** Ground height for structure placement (villages, temples...), so they sit on our terrain instead of vanilla's. */
   @Override public int getBaseHeight(WorldInfo w, Random rnd, int x, int z, org.bukkit.HeightMap hm) {
     // the exact top block generateNoise will make here (same grid, same 3D detail), so structures sit on the real ground
-    int cx = Math.floorDiv(x, 16), cz = Math.floorDiv(z, 16), lx = x - cx * 16, lz = z - cz * 16;
+    seed = w.getSeed(); int cx = Math.floorDiv(x, 16), cz = Math.floorDiv(z, 16), lx = x - cx * 16, lz = z - cz * 16;
+    Rav rav = null; for (Rav r : ravines(cx, cz)) if (r.near(x, z)) { rav = r; break; }
     long key = ((long) cx << 32) ^ (cz & 0xffffffffL); Object[] cg = gridCache.get();
     Grid g; if (cg[0] != null && (Long) cg[0] == key) g = (Grid) cg[1]; else { g = grid(cx, cz); cg[0] = key; cg[1] = g; }
     double h = bl(g.h, lx, lz), det = bl(g.det, lx, lz), wl = waterAt(g, lx, lz, x, z);
@@ -160,6 +237,7 @@ public final class RealmGenerator extends ChunkGenerator {
     for (int y = top; y > bottom; y--) {
       boolean solid = (wl > h - 4 && y > h - 1) ? y <= h
         : (h - y) + det * (D.fbm3(x / 46.0, y / 22.0, z / 46.0, 3) * 1.25 + .35 * D.n3(x / 14.0, y / 10.0, z / 14.0)) > 0;
+      if (solid && rav != null && carved(rav, x, y, z)) solid = false;
       if (solid) { ground = y + 1; break; }
     }
     if (hm == org.bukkit.HeightMap.OCEAN_FLOOR || hm == org.bukkit.HeightMap.OCEAN_FLOOR_WG) return ground;
