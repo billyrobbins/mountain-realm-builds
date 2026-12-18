@@ -192,11 +192,11 @@ public final class RealmMap {
     // --- seas ---
     double west = -11050 + N.fbm(.37, z / 1600, 3) * 1100;
     double south = 11300 + N.fbm(x / 1600, 3.41, 3) * 800;
-    double sf = Math.max(southFar(x), south + 550);
+    double sf = Math.max(southFar(x), south + 320);
     double s = Math.max(west - x, Math.min(z - south, sf - z));   // the southern sea is a strait; the far south lies beyond it
     s = Math.max(s, (1 - ell(x + W.fbm(x / 160, z / 160, 3) * 90, z + W.fbm(x / 160 + 7, z / 160, 3) * 90, -11000, -1600, 1250, 230)) * 400);   // the long firth at Silverhaven
-    s = Math.max(s, (1 - ell(wx, wz, -7200, -12100, 2600, 1300)) * 500);  // frozen northern bay
-    s = Math.max(s, (1 - ell(wx, wz, 3500, 11900, 3000, 1300)) * 500);    // great southern bay
+    s = Math.max(s, (1 - ell(wx, wz, -7200, -12100, 1900, 900)) * 500);  // frozen northern bay
+    s = Math.max(s, (1 - ell(wx, wz, 3500, 11700, 1800, 700)) * 500);    // southern bay
     double cl = Math.max(1 - smooth((dist(x, z, -10100, -1550) - 700) / 600), (z > 9800 && x > 4500 && x < 7600) ? .4 : 0);
     c.cliffs = cl;
     c.shore = s;
@@ -207,8 +207,8 @@ public final class RealmMap {
     }
     // the far western isles: the great Elder Isle, scattered isles, a mushroom isle
     if (x < -11600) {
-      double ie = 1.7 * (1 - ell(x + W.fbm(x / 400, z / 400, 3) * 260, z + W.fbm(x / 400 + 8, z / 400, 3) * 260, -14100, -1500, 1250, 2600));
-      double in = smooth((N.fbm(x / 900 - 40, z / 900 + 70, 3) - .1) / .2) * smooth((-12300 - x) / 500);
+      double ie = 1.7 * (1 - ell(x + W.fbm(x / 400, z / 400, 3) * 260, z + W.fbm(x / 400 + 8, z / 400, 3) * 260, -14000, -1500, 1700, 3400));
+      double in = smooth((N.fbm(x / 1100 - 40, z / 1100 + 70, 3) + .1) / .18) * smooth((-11800 - x) / 400);
       double im = 1.5 * (1 - ell(x + W.fbm(x / 150, z / 150, 2) * 80, z, -12900, 6800, 460, 360));
       double I = Math.min(1, Math.max(ie, Math.max(in * .85, im)));
       if (I > 0) { double tgt = 34 + 70 * I + I * I * (ie > .3 ? 95 * Math.pow(N.ridged(x / 260 + 2, z / 260, 4), 1.3) : 14 * N.fbm(x / 120, z / 120, 2) + 6);
@@ -251,7 +251,7 @@ public final class RealmMap {
     return c;
   }
 
-  public double southFar(double x) { return Math.min(14200, 12750 + N.fbm(x / 3000, 41.37, 2) * 1800 + N.fbm(x / 800, 17.71, 2) * 300); }
+  public double southFar(double x) { return Math.min(12900, 11950 + N.fbm(x / 3000, 41.37, 2) * 1000 + N.fbm(x / 800, 17.71, 2) * 250); }
   double qx(double x, double z) { return x + W.fbm(x / 1100 + 70, z / 1100, 3) * 2400 + R.fbm(x / 300, z / 300, 2) * 450; }
   double qz(double x, double z) { return z + W.fbm(x / 1100, z / 1100 - 70, 3) * 2400 + R.fbm(x / 300 + 5, z / 300, 2) * 450; }
 
@@ -327,7 +327,7 @@ public final class RealmMap {
   }
   boolean nearSea(double x, double z) {
     double west = -11050 + N.fbm(.37, z / 1600, 3) * 1100, south = 11300 + N.fbm(x / 1600, 3.41, 3) * 800;
-    return Math.max(west - x, Math.min(z - south, Math.max(southFar(x), south + 550) - z)) > -220 || ell(x, z, -11000, -1600, 1350, 330) < 1 || ell(x, z, -7200, -12100, 2800, 1500) < 1 || ell(x, z, 3500, 11900, 3200, 1500) < 1;
+    return Math.max(west - x, Math.min(z - south, Math.max(southFar(x), south + 320) - z)) > -220 || ell(x, z, -11000, -1600, 1350, 330) < 1 || ell(x, z, -7200, -12100, 2800, 1500) < 1 || ell(x, z, 3500, 11900, 3200, 1500) < 1;
   }
 
   /** Underground biome: lush caves under the gentle green lands, dripstone under hills, the deep dark under the great range. */
