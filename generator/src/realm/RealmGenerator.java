@@ -12,12 +12,12 @@ public final class RealmGenerator extends ChunkGenerator {
   public RealmGenerator() { lavaLevel = M.col(10000, 8000).h + 6; }
 
   // ---- per-column data on a 4-block grid, bilinear in between ----
-  static final class Grid { final double[] h = new double[25], det = new double[25], water = new double[25], ash = new double[25], ring = new double[25], cliff = new double[25]; }
+  static final class Grid { final double[] h = new double[25], det = new double[25], water = new double[25], ash = new double[25], ring = new double[25], cliff = new double[25]; final String[] bio = new String[25]; }
   Grid grid(int cx, int cz) {
     Grid g = new Grid();
     for (int i = 0; i < 5; i++) for (int j = 0; j < 5; j++) {
       RealmMap.Col c = M.col(cx * 16 + i * 4, cz * 16 + j * 4); int k = i * 5 + j;
-      g.h[k] = c.h; g.det[k] = c.detail; g.water[k] = c.wet || c.sea > 0 ? c.water : RealmMap.SEA; g.ash[k] = "ash".equals(c.region) ? 1 : 0; g.ring[k] = c.ashRing; g.cliff[k] = c.shore > -45 ? c.cliffs : 0;
+      g.h[k] = c.h; g.det[k] = c.detail; g.water[k] = c.wet || c.sea > 0 ? c.water : RealmMap.SEA; g.ash[k] = "ash".equals(c.region) ? 1 : 0; g.ring[k] = c.ashRing; g.cliff[k] = c.shore > -45 ? c.cliffs : 0; g.bio[k] = M.biome(cx * 16 + i * 4, cz * 16 + j * 4, c);
     }
     return g;
   }
@@ -96,7 +96,7 @@ public final class RealmGenerator extends ChunkGenerator {
     Grid g = grid(cx, cz); int maxY = d.getMaxHeight() - 1;
     for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
       double ash = bl(g.ash, lx, lz), ring = bl(g.ring, lx, lz), cliff = bl(g.cliff, lx, lz);
-      if (ash < .5 && ring < .35 && cliff < .3) continue;
+      if (ash < .5 && ring < .35 && cliff < .3) { cover(g, d, lx, lz, cx * 16 + lx, cz * 16 + lz, maxY); continue; }
       int x = cx * 16 + lx, z = cz * 16 + lz;
       int start = (int) Math.min(maxY, bl(g.h, lx, lz) + bl(g.det, lx, lz) * 1.7 + 2), depth = 0;
       for (int y = start; y > 40 && depth < 4; y--) {
@@ -114,6 +114,37 @@ public final class RealmGenerator extends ChunkGenerator {
         depth++;
       }
     }
+  }
+
+
+  static boolean bare(Material t) { return t == Material.STONE || t == Material.DEEPSLATE || t == Material.ANDESITE || t == Material.DIORITE || t == Material.TUFF; }
+  /** Vanilla surface rules skip columns where our ground is lower than vanilla expected, leaving bare stone. Give gentle exposed stone the right top layer for its biome. */
+  void cover(Grid g, ChunkData d, int lx, int lz, int x, int z, int maxY) {
+    String b = g.bio[((lx + 2) >> 2) * 5 + ((lz + 2) >> 2)];
+    if (b.endsWith("PEAKS") || b.equals("STONY_SHORE") || b.equals("WINDSWEPT_GRAVELLY_HILLS")) return;
+    double h0 = bl(g.h, lx, lz), sl = Math.max(Math.abs(bl(g.h, Math.min(15, lx + 1), lz) - bl(g.h, Math.max(0, lx - 1), lz)), Math.abs(bl(g.h, lx, Math.min(15, lz + 1)) - bl(g.h, lx, Math.max(0, lz - 1))));
+    if (sl > 3.5) return;                                    // steep: stone looks natural there
+    int y = (int) Math.min(maxY, h0 + bl(g.det, lx, lz) * 1.7 + 2);
+    while (y > 0 && (d.getType(lx, y, lz) == Material.AIR)) y--;
+    boolean wet = false;
+    while (y > 0 && d.getType(lx, y, lz) == Material.WATER) { y--; wet = true; }
+    if (y <= 0 || !bare(d.getType(lx, y, lz))) return;
+    long hh = x * 0x9E3779B97F4A7C15L + z * 0xC2B2AE3D27D4EB4FL; hh ^= hh >>> 29; hh *= 0xBF58476D1CE4E5B9L; hh ^= hh >>> 32; int hash = (int) (hh & 15);
+    boolean patch = D.n3(x / 7.0, 5.5, z / 7.0) > .25;
+    Material top, under; int n = 3;
+    if (wet) { top = b.contains("OCEAN") && y < 46 ? Material.GRAVEL : b.equals("MANGROVE_SWAMP") ? Material.MUD : patch ? (hash < 13 ? Material.GRAVEL : Material.CLAY) : Material.SAND; under = top == Material.SAND ? Material.SAND : top; n = 2; }
+    else if (b.equals("DESERT") || b.equals("BEACH")) { top = Material.SAND; under = Material.SAND; n = 4; }
+    else if (b.contains("BADLANDS")) { top = Material.RED_SAND; under = Material.TERRACOTTA; n = 4; }
+    else if (b.equals("MUSHROOM_FIELDS")) { top = Material.MYCELIUM; under = Material.DIRT; }
+    else if (b.equals("MANGROVE_SWAMP")) { top = Material.MUD; under = Material.MUD; }
+    else if (b.startsWith("OLD_GROWTH") && b.contains("TAIGA")) { top = !patch ? Material.PODZOL : Material.COARSE_DIRT; under = Material.DIRT; }
+    else if (b.equals("SNOWY_SLOPES")) { top = Material.SNOW_BLOCK; under = Material.SNOW_BLOCK; n = 2; }
+    else if (b.equals("SNOWY_BEACH")) { top = Material.SAND; under = Material.SAND; }
+    else if (b.equals("WINDSWEPT_SAVANNA") || b.equals("WINDSWEPT_HILLS")) { top = patch ? Material.COARSE_DIRT : Material.GRASS_BLOCK; under = Material.DIRT; }
+    else { top = Material.GRASS_BLOCK; under = Material.DIRT; }
+    d.setBlock(lx, y, lz, top);
+    for (int i = 1; i <= n && bare(d.getType(lx, y - i, lz)); i++) d.setBlock(lx, y - i, lz, under);
+    if (top == Material.SAND && !wet) for (int i = n + 1; i <= n + 2 && bare(d.getType(lx, y - i, lz)); i++) d.setBlock(lx, y - i, lz, Material.SANDSTONE);
   }
 
   /** Ground height for structure placement (villages, temples...), so they sit on our terrain instead of vanilla's. */
