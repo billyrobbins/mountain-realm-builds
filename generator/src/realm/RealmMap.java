@@ -66,6 +66,17 @@ public final class RealmMap {
     public boolean kplat;     // Kingsfell summit plateau
   }
 
+
+  /** Hybrid world: how strongly our hand-made landform replaces vanilla terrain here (0 = pure vanilla, 1 = ours). */
+  public double zone(double x, double z) {
+    double wx = x + W.fbm(x / 500 + 3.3, z / 500, 2) * 160, wz = z + W.fbm(x / 500, z / 500 + 7.7, 2) * 160;
+    double t = 1 - smooth((ell(wx, wz, 8200, -8650, 1650, 2100) - .78) / .22);          // Kingsfell, Bellmarch, the long lake, Longwater
+    t = Math.max(t, 1 - smooth((ell(wx, wz, -1250, -2400, 420, 560) - .7) / .3));      // Eldwood Vale
+    t = Math.max(t, 1 - smooth((dist(wx, wz, 7000, 8450) - 650) / 250));               // Valcrest
+    t = Math.max(t, 1 - smooth((dist(wx, wz, 0, 6050) - 680) / 220));                  // Ironspire
+    t = Math.max(t, 1 - smooth((ell(wx, wz, 10300, 8100, 1500, 2350) - 1.12) / .22));  // Ashmar
+    return t;
+  }
   public Col col(double x, double z) {
     Col c = new Col();
     double wx = x + W.fbm(x / 1400, z / 1400, 3) * 280, wz = z + W.fbm(x / 1400 + 50, z / 1400 + 50, 3) * 280;
