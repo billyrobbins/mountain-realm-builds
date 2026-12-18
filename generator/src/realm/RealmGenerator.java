@@ -116,6 +116,13 @@ public final class RealmGenerator extends ChunkGenerator {
     }
   }
 
+  /** Ground height for structure placement (villages, temples...), so they sit on our terrain instead of vanilla's. */
+  @Override public int getBaseHeight(WorldInfo w, Random rnd, int x, int z, org.bukkit.HeightMap hm) {
+    RealmMap.Col c = M.col(x, z); int ground = (int) Math.floor(c.h) + 1;
+    if (hm == org.bukkit.HeightMap.OCEAN_FLOOR || hm == org.bukkit.HeightMap.OCEAN_FLOOR_WG) return ground;
+    double wl = c.wet || c.sea > 0 ? c.water : RealmMap.SEA;
+    return Math.max(ground, (int) Math.floor(wl) + 1);
+  }
   @Override public BiomeProvider getDefaultBiomeProvider(WorldInfo w) { return new RealmBiomes(M); }
   @Override public boolean shouldGenerateNoise() { return false; }
   @Override public boolean shouldGenerateSurface() { return true; }
