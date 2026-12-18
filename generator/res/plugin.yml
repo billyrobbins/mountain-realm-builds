@@ -1,6 +1,6 @@
 name: RealmGen
 main: realm.RealmPlugin
-version: 3.3.0
+version: 3.4.0
 api-version: '1.21'
 load: STARTUP
 description: Custom terrain for the realm map (mountains, rivers, seas, regional biomes).

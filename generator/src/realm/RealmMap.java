@@ -55,6 +55,7 @@ public final class RealmMap {
   /** Everything known about one column. */
   public static final class Col {
     public double h;          // surface height
+    public double ravine;
     public double water = SEA;// water level for this column
     public double mtn;        // mountain lift
     public double detail;     // 3D roughness amplitude (overhangs, cliffs)
@@ -75,7 +76,10 @@ public final class RealmMap {
     double rohan = 1 - smooth((ell(rx, rz, 4200, 6500, 2600, 1500) - .8) / .4);
     double gentle = Math.max(shire, rohan);
     base = Noise.lerp(gentle * .8, base, 69 + N.fbm(x / 520, z / 520, 3) * 7 + N.fbm(x / 140, z / 140, 2) * 2.5);
-    double m = 0, det = 2.5;
+    // rolling hill country over much of the land (calmer in the gentle lands)
+    double hillAmt = smooth((N.fbm(x / 1700 + 71.3, z / 1700 - 12.7, 3) + .1) / .22);
+    base += (hillAmt * (6 + 32 * Math.pow(N.ridged(x / 340 + .53, z / 340 + .29, 3), 1.5)) + N.fbm(x / 110 + 3.31, z / 110 + .77, 3) * 7 * (.4 + hillAmt)) * (1 - gentle * .6);
+    double m = 0, det = 2.5 + 3 * hillAmt * (1 - gentle);
     // --- great ranges ---
     double d = poly(GREYSPINE, wx, wz, null), w = 1350 + N.fbm(x / 900, z / 900, 2) * 400;
     if (d < w) { double t = smooth(1 - d / w); m = Math.max(m, t * (18 + 105 * Math.pow(N.ridged(x / 620, z / 620, 4), 1.5)) * (.8 + .4 * (N.fbm(x / 800 + 5, z / 800, 2) + .5)) + t * t * (8 + 125 * Math.pow(N.ridged(x / 210 + 40, z / 210, 4), 1.9))); det = Math.max(det, 4 + 30 * t); }
@@ -142,6 +146,7 @@ public final class RealmMap {
     if (pale > 0) m = Math.max(m, pale * (10 + 18 * N.ridged(x / 200, z / 200, 3)));
     c.mtn = m;
     double h = base + m;
+    if (h > 140) h = 140 + (h - 140) * .62;   // tame the giant ranges: big, not absurd
     if (h > 250) h = 250 + (h - 250) * .55;   // soft ceiling, keeps peaks under the build limit
     double dv = dist(x, z, 7000, 8450);   // Valcrest: a level crown for the white city, cliffs on its flanks
     if (dv < 430) { h = Noise.lerp(smooth((430 - dv) / 110), h, 132 + N.fbm(x / 70, z / 70, 2) * 2); if (dv < 330) det = 2; }
@@ -169,6 +174,15 @@ public final class RealmMap {
     d = poly(new double[]{1150,7200, 1300,7650, 1250,8100}, x, z, null);   // Deepwall gorge cut into the White Mountains
     if (d < 120) h = Noise.lerp(smooth((120 - d) / 60), h, Math.min(h, 85 + (z - 7200) * .06));
     d = dist(x, z, 0, 6050); if (d < 300) h = Noise.lerp(smooth((300 - d) / 80), h, 72);   // Ironspire floor
+    // --- ravines: long, deep, winding cuts through the wild lands (not near capitals, the gentle lands, Kingsfell or the vale) ---
+    double rmask = smooth((N.fbm(x / 2500 + 5.71, z / 2500 + 9.13, 2) + .02) / .1) * (1 - gentle) * smooth((kd - 1500) / 300) * smooth((ev - 3) / 1);
+    for (Object[] cap : CAPITALS) rmask *= smooth((dist(x, z, ((Number) cap[1]).doubleValue(), ((Number) cap[2]).doubleValue()) - 450) / 250);
+    if (rmask > 0 && h > 66) {
+      double rv = Math.abs(N.fbm(x / 1500 + 17.3, z / 1500 - 4.13, 3) + N.fbm(x / 140 + 2.2, z / 140, 2) * .01);
+      double wall = 1 - smooth((rv - .0022) / .0035);            // steep sides, narrow floor
+      if (wall > 0) { double floor = Math.max(28, h - (32 + 28 * (N.fbm(x / 400, z / 400 + 3.3, 2) + .5)));
+        h = Noise.lerp(wall * rmask, h, floor); c.ravine = wall * rmask; det = Math.max(det, 3 + 8 * wall * rmask); }
+    }
     // --- rivers ---
     double[] pr = new double[1];
     d = poly(GREAT_RIVER, wx, wz, pr); h = carve(c, h, d, 26 + 52 * pr[0], 380);

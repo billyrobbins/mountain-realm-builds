@@ -17,7 +17,7 @@ public final class RealmGenerator extends ChunkGenerator {
     Grid g = new Grid();
     for (int i = 0; i < 5; i++) for (int j = 0; j < 5; j++) {
       RealmMap.Col c = M.col(cx * 16 + i * 4, cz * 16 + j * 4); int k = i * 5 + j;
-      g.h[k] = c.h; g.det[k] = c.detail; g.water[k] = c.wet || c.sea > 0 ? c.water : RealmMap.SEA; g.ash[k] = "ash".equals(c.region) ? 1 : 0; g.ring[k] = c.ashRing; g.cliff[k] = c.shore > -45 ? c.cliffs : 0; g.bio[k] = M.biome(cx * 16 + i * 4, cz * 16 + j * 4, c);
+      g.h[k] = c.h; g.det[k] = c.detail; g.water[k] = wl(c); g.ash[k] = "ash".equals(c.region) ? 1 : 0; g.ring[k] = c.ashRing; g.cliff[k] = c.shore > -45 ? c.cliffs : 0; g.bio[k] = M.biome(cx * 16 + i * 4, cz * 16 + j * 4, c);
     }
     return g;
   }
@@ -82,8 +82,10 @@ public final class RealmGenerator extends ChunkGenerator {
     int i = lx >> 2, j = lz >> 2, i1 = Math.min(4, i + 1), j1 = Math.min(4, j + 1);
     double a = g.water[i * 5 + j], b = g.water[i1 * 5 + j], c = g.water[i * 5 + j1], e = g.water[i1 * 5 + j1];
     if (Math.max(Math.max(a, b), Math.max(c, e)) - Math.min(Math.min(a, b), Math.min(c, e)) < .5) return a;
-    RealmMap.Col col = M.col(x, z); return col.wet || col.sea > 0 ? col.water : RealmMap.SEA;
+    return wl(M.col(x, z));
   }
+  /** Water level of a column: seas, rivers and lakes; inland ravines stay dry. */
+  static double wl(RealmMap.Col c) { return c.wet || c.sea > 0 ? c.water : c.ravine > .02 ? -1000 : RealmMap.SEA; }
   static double tri(double[][][] f, int i, int k, int j, double fx, double fy, double fz) {
     int i1 = Math.min(4, i + 1), j1 = Math.min(4, j + 1), k1 = Math.min(f[0].length - 1, k + 1);
     double c00 = f[i][k][j] * (1 - fx) + f[i1][k][j] * fx, c01 = f[i][k][j1] * (1 - fx) + f[i1][k][j1] * fx;
@@ -149,16 +151,26 @@ public final class RealmGenerator extends ChunkGenerator {
 
   /** Ground height for structure placement (villages, temples...), so they sit on our terrain instead of vanilla's. */
   @Override public int getBaseHeight(WorldInfo w, Random rnd, int x, int z, org.bukkit.HeightMap hm) {
-    RealmMap.Col c = M.col(x, z); int ground = (int) Math.floor(c.h) + 1;
+    // the exact top block generateNoise will make here (same grid, same 3D detail), so structures sit on the real ground
+    int cx = Math.floorDiv(x, 16), cz = Math.floorDiv(z, 16), lx = x - cx * 16, lz = z - cz * 16;
+    long key = ((long) cx << 32) ^ (cz & 0xffffffffL); Object[] cg = gridCache.get();
+    Grid g; if (cg[0] != null && (Long) cg[0] == key) g = (Grid) cg[1]; else { g = grid(cx, cz); cg[0] = key; cg[1] = g; }
+    double h = bl(g.h, lx, lz), det = bl(g.det, lx, lz), wl = waterAt(g, lx, lz, x, z);
+    int top = (int) Math.ceil(h + det * 1.6), bottom = (int) Math.floor(h - det * 1.6), ground = bottom + 1;
+    for (int y = top; y > bottom; y--) {
+      boolean solid = (wl > h - 4 && y > h - 1) ? y <= h
+        : (h - y) + det * (D.fbm3(x / 46.0, y / 22.0, z / 46.0, 3) * 1.25 + .35 * D.n3(x / 14.0, y / 10.0, z / 14.0)) > 0;
+      if (solid) { ground = y + 1; break; }
+    }
     if (hm == org.bukkit.HeightMap.OCEAN_FLOOR || hm == org.bukkit.HeightMap.OCEAN_FLOOR_WG) return ground;
-    double wl = c.wet || c.sea > 0 ? c.water : RealmMap.SEA;
     return Math.max(ground, (int) Math.floor(wl) + 1);
   }
+  final ThreadLocal<Object[]> gridCache = ThreadLocal.withInitial(() -> new Object[2]);
   @Override public BiomeProvider getDefaultBiomeProvider(WorldInfo w) { return new RealmBiomes(M); }
   @Override public boolean shouldGenerateNoise() { return false; }
   @Override public boolean shouldGenerateSurface() { return true; }
   @Override public boolean shouldGenerateBedrock() { return true; }
-  @Override public boolean shouldGenerateCaves() { return true; }
+  @Override public boolean shouldGenerateCaves() { return false; }   // vanilla carvers use vanilla water levels: floating water. We carve our own caves.
   @Override public boolean shouldGenerateDecorations() { return true; }
   @Override public boolean shouldGenerateMobs() { return true; }
   @Override public boolean shouldGenerateStructures() { return true; }
