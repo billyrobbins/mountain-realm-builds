@@ -59,6 +59,7 @@ public final class RealmGenerator extends ChunkGenerator {
       if (lz < 15 && d.getType(lx, y, lz + 1) == Material.AIR) d.setBlock(lx, y, lz + 1, Material.STONE);
     }
   }
+  static boolean isPlant(Material m) { return m == Material.SEAGRASS || m == Material.TALL_SEAGRASS || m == Material.KELP || m == Material.KELP_PLANT; }
   static boolean solidish(Material m) { return m != Material.AIR && m != Material.WATER && m != Material.LAVA; }
   /** True if any part of this chunk is inside a landmark zone. */
   boolean zoneChunk(int cx, int cz) {
@@ -159,12 +160,23 @@ public final class RealmGenerator extends ChunkGenerator {
         if (!zoneChunk(cx, cz)) return;
         for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
           int x = cx * 16 + lx, z = cz * 16 + lz; if (M.zone(x, z) <= 0) continue;
-          RealmMap.Col c = M.col(x, z); double lvl = Math.max(RealmMap.SEA, wl(c));
+          RealmMap.Col c = M.col(x, z); double t = M.zone(x, z), lvl = Math.max(RealmMap.SEA, wl(c));
+          // our lakes and rivers: after vanilla caves and features, enforce a clean bed and a full, still water body
+          if (t > .9 && c.wet && c.water > c.h + .5) {
+            int bed = (int) Math.floor(c.h), top = (int) Math.floor(c.water);
+            for (int y = bed - 6; y <= bed; y++) { Material m = reg.getType(x, y, z); if (!solidish(m) || m == Material.GRASS_BLOCK || m == Material.DIRT) reg.setType(x, y, z, y == bed ? (((x * 7 + z * 3) & 7) < 2 ? Material.GRAVEL : Material.SAND) : Material.STONE); }
+            for (int y = bed + 1; y <= top; y++) { Material m = reg.getType(x, y, z); if (m != Material.WATER && !isPlant(m)) reg.setType(x, y, z, Material.WATER); }
+            for (int y = top + 1; y <= top + 12; y++) { Material m = reg.getType(x, y, z); if (m == Material.WATER || m == Material.GRASS_BLOCK || m == Material.DIRT || m == Material.STONE || m == Material.SAND) reg.setType(x, y, z, Material.AIR); }
+            continue;
+          }
           for (int y = Math.min(w.getMaxHeight() - 1, 320); y > lvl + 1; y--) {
             Material m = reg.getType(x, y, z);
             if (m == Material.WATER) { boolean below = false; for (int k = 1; k < 4; k++) if (solidish(reg.getType(x, y - k, z))) below = true;
               if (!below || y > c.h + 3) reg.setType(x, y, z, Material.AIR); }
           }
+          // seal vanilla cave and ravine cuts under shallow water so lakes don't drain into them
+          for (int y = (int) lvl; y > (int) lvl - 25; y--) { if (reg.getType(x, y, z) != Material.WATER) continue;
+            for (int k = 1; k <= 3; k++) { Material m = reg.getType(x, y - k, z); if (m == Material.AIR || m == Material.CAVE_AIR) reg.setType(x, y - k, z, Material.STONE); else break; } }
         }
       }
     });
