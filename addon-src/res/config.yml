@@ -1,0 +1,24 @@
+world: world
+# Blocks players may place inside an arena during their match (water and lava mean buckets).
+allowed:
+  - COBWEB
+  - WATER
+  - OBSIDIAN
+  - END_CRYSTAL
+  - COBBLESTONE
+  - OAK_PLANKS
+# Arena floor boxes, world coordinates. Names match the Duels arena names.
+arenas:
+  Crucible: [-10094, 89, -3261, -10026, 101, -3169]
+  SwordPit: [-10002, 93, -3105, -9978, 104, -3081]
+  NetheritePit: [-10072, 93, -3105, -10048, 104, -3081]
+  MacePit: [-10072, 93, -3349, -10048, 112, -3325]
+  ArcheryPit: [-10010, 93, -3349, -9970, 104, -3325]
+  HillArena: [-10145, 93, -3131, -10109, 114, -3095]
+# Leaderboard board (floating text) in the Hall of Arms.
+board:
+  enabled: true
+  x: -9936.5
+  y: 103.0
+  z: -3214.5
+  lines: 10

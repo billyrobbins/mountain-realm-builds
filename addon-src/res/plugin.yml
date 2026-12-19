@@ -1,0 +1,20 @@
+name: DeepwallArena
+main: deepwall.ArenaAddon
+version: 1.0.0
+api-version: '1.21'
+depend: [Duels]
+description: Deepwall arenas - limited block placing during duels, automatic arena reset, head-to-head records and a leaderboard board.
+commands:
+  h2h:
+    description: Your duel record against another player
+    usage: /h2h <player> [other player]
+  rivals:
+    description: The opponents you have fought the most
+    usage: /rivals [player]
+  arenareset:
+    description: Force an arena reset
+    usage: /arenareset <arena|all>
+    permission: deepwall.admin
+permissions:
+  deepwall.admin:
+    default: op
