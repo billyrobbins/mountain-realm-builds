@@ -28,6 +28,10 @@ siege:
   blue-lobby: 6781,133,8362
   field-centre: 7000,133,8250
   field-radius: 300
+  team-blocks: 32            # wool in the team colour each player gets; placed blocks vanish when the round ends
+  build-height: 12           # how far above the field floor team blocks may go
+  no-pvp-centre: 7000,133,8450   # outside a Siege match nobody can be hit within this radius
+  no-pvp-radius: 520
 # Prizes. {player} = the winner's name. Commands run from the console after the winner has their own items back.
 # Every win: ONE of these treats, picked at random.
 win-treats:

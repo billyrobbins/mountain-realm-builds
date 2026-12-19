@@ -20,6 +20,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
@@ -50,6 +52,7 @@ public final class ValcrestGames extends JavaPlugin implements Listener {
         final Map<String, UUID> carrier = new HashMap<>();       // siege: flag colour -> who carries it
         final Map<String, Integer> score = new HashMap<>();
         final Set<Long> pending = new HashSet<>();
+        final Set<Block> placed = new LinkedHashSet<>();     // siege: team blocks put down this round
         int count, started, seconds;
         long graceUntil;
         Game(Kind k, String id, String title) { kind = k; this.id = id; this.title = title; }
@@ -180,6 +183,8 @@ public final class ValcrestGames extends JavaPlugin implements Listener {
     private void stop(Game g, String msg, boolean quiet) {
         for (UUID u : new ArrayList<>(g.alive)) { Player p = Bukkit.getPlayer(u); g.alive.remove(u); if (p != null) { Location back = lobby(g, p); unstash(p); p.setFallDistance(0); if (!p.isDead()) p.teleport(back); } }
         g.team.clear(); g.carrier.clear();
+        for (Block b : g.placed) if (b.getType() == Material.RED_WOOL || b.getType() == Material.BLUE_WOOL) b.setType(Material.AIR, false);
+        g.placed.clear();
         if (g.state == State.RUNNING) resetArena(g);
         g.state = State.WAITING;
         if (!quiet && msg != null) Bukkit.broadcastMessage(P + msg);
@@ -229,18 +234,19 @@ public final class ValcrestGames extends JavaPlugin implements Listener {
         ItemStack[] arm = { new ItemStack(Material.LEATHER_BOOTS), new ItemStack(Material.LEATHER_LEGGINGS), new ItemStack(Material.LEATHER_CHESTPLATE), new ItemStack(Material.LEATHER_HELMET) };
         for (ItemStack a : arm) { LeatherArmorMeta m = (LeatherArmorMeta) a.getItemMeta(); m.setColor(c); m.setUnbreakable(true); a.setItemMeta(m); }
         p.getInventory().setArmorContents(arm);
-        p.getInventory().addItem(new ItemStack(Material.IRON_SWORD), new ItemStack(Material.BOW), new ItemStack(Material.COOKED_BEEF, 8), new ItemStack(Material.ARROW, 32));
+        p.getInventory().addItem(new ItemStack(Material.IRON_SWORD), new ItemStack(Material.BOW), new ItemStack(Material.COOKED_BEEF, 8), new ItemStack(t.equals("red") ? Material.RED_WOOL : Material.BLUE_WOOL, getConfig().getInt("siege.team-blocks", 32)), new ItemStack(Material.GOLDEN_APPLE, 1), new ItemStack(Material.ARROW, 32));
         p.getInventory().setItemInOffHand(new ItemStack(Material.SHIELD));
     }
     private void dropFlag(Game g, UUID u, boolean announce) {
         for (Iterator<Map.Entry<String, UUID>> it = g.carrier.entrySet().iterator(); it.hasNext();) { Map.Entry<String, UUID> e = it.next(); if (e.getValue().equals(u)) { it.remove(); Player p = Bukkit.getPlayer(u); if (p != null) p.removePotionEffect(PotionEffectType.GLOWING); if (announce) tell(g, "The " + teamName(e.getKey()) + ChatColor.WHITE + " flag is back in its keep."); } }
     }
-    private void siegeRespawn(Game g, Player p) {
+    private void siegeRespawn(Game g, Player p, Player by) {
         UUID u = p.getUniqueId(); dropFlag(g, u, true);
         p.setHealth(p.getMaxHealth()); p.setFoodLevel(20); p.setFireTicks(0); p.setFallDistance(0);
         p.teleport(loc("siege." + g.team.get(u) + "-spawn"));
         p.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 80, 4));
-        p.sendMessage(P + "You fell. Back to your keep.");
+        p.sendMessage(P + (by != null ? ChatColor.YELLOW + by.getName() + ChatColor.WHITE + " took you down." : "You were knocked out.") + " You are back at your keep.");
+        if (by != null) by.sendMessage(P + "You took down " + ChatColor.YELLOW + p.getName() + ChatColor.WHITE + ".");
     }
     private void siegeTick(Game g) {
         int need = getConfig().getInt("siege.captures-to-win", 3);
@@ -322,14 +328,32 @@ public final class ValcrestGames extends JavaPlugin implements Listener {
             b.setType(Material.AIR, false); e.setCancelled(true);
         }
     }
-    @EventHandler(priority = EventPriority.HIGH) public void onDamage(EntityDamageEvent e) {
-        if (!(e.getEntity() instanceof Player p)) return; Game g = playing(p); if (g == null) return;
-        if (g.kind != Kind.SIEGE) { e.setCancelled(true); return; }
-        if (e instanceof EntityDamageByEntityEvent ee) {
-            Player a = ee.getDamager() instanceof Player pl ? pl : ee.getDamager() instanceof Projectile pr && pr.getShooter() instanceof Player sh ? sh : null;
-            if (a != null) { Game ga = playing(a); if (ga != g || Objects.equals(g.team.get(a.getUniqueId()), g.team.get(p.getUniqueId()))) { e.setCancelled(true); return; } e.setCancelled(false); }
+    @EventHandler(priority = EventPriority.HIGHEST) public void onDamage(EntityDamageEvent e) {
+        if (!(e.getEntity() instanceof Player p)) return; Game g = playing(p);
+        Player a = null;
+        if (e instanceof EntityDamageByEntityEvent ee) a = ee.getDamager() instanceof Player pl ? pl : ee.getDamager() instanceof Projectile pr && pr.getShooter() instanceof Player sh ? sh : null;
+        if (g == null) {
+            // the Siege grounds allow fighting for the match only: nobody else may be hit inside Valcrest, and players in a match cannot hit bystanders
+            if (a != null && a != p && world != null && p.getWorld() == world) { Location c = loc("siege.no-pvp-centre"); if (playing(a) != null || Math.hypot(p.getLocation().getX() - c.getX(), p.getLocation().getZ() - c.getZ()) <= getConfig().getDouble("siege.no-pvp-radius", 520)) e.setCancelled(true); }
+            return;
         }
-        if (!e.isCancelled() && e.getFinalDamage() >= p.getHealth()) { e.setCancelled(true); siegeRespawn(g, p); }
+        if (g.kind != Kind.SIEGE) { e.setCancelled(true); return; }
+        if (a != null && a != p) { if (playing(a) != g || Objects.equals(g.team.get(a.getUniqueId()), g.team.get(p.getUniqueId()))) { e.setCancelled(true); return; } e.setCancelled(false); }
+        if (!e.isCancelled() && e.getFinalDamage() >= p.getHealth()) { e.setCancelled(true); siegeRespawn(g, p, a == p ? null : a); }
+    }
+    @EventHandler(priority = EventPriority.HIGHEST) public void onPlace(BlockPlaceEvent e) {
+        Player p = e.getPlayer(); Game g = playing(p); if (g == null) return;
+        if (g.kind != Kind.SIEGE || g.state != State.RUNNING) { e.setCancelled(true); return; }
+        Material want = "red".equals(g.team.get(p.getUniqueId())) ? Material.RED_WOOL : Material.BLUE_WOOL; Block b = e.getBlockPlaced();
+        if (b.getType() != want) { e.setCancelled(true); return; }
+        Location l = b.getLocation().add(.5, 0, .5);
+        for (String k : new String[] { "red-flag", "blue-flag", "red-spawn", "blue-spawn" }) if (l.distanceSquared(loc("siege." + k)) < 36) { e.setCancelled(true); p.sendMessage(P + "Too close to a flag or a keep's muster point to build."); return; }
+        if (b.getY() > loc("siege.field-centre").getBlockY() + getConfig().getInt("siege.build-height", 12)) { e.setCancelled(true); p.sendMessage(P + "That is too high to build."); return; }
+        e.setCancelled(false); e.setBuild(true); g.placed.add(b);
+    }
+    @EventHandler(priority = EventPriority.HIGHEST) public void onBreak(BlockBreakEvent e) {
+        Player p = e.getPlayer(); Game g = playing(p); if (g == null) return;
+        if (g.kind == Kind.SIEGE && g.placed.remove(e.getBlock())) { e.setCancelled(false); e.setDropItems(false); e.setExpToDrop(0); } else e.setCancelled(true);
     }
     @EventHandler public void onFood(FoodLevelChangeEvent e) { if (e.getEntity() instanceof Player p) { Game g = playing(p); if (g != null && g.kind != Kind.SIEGE) e.setCancelled(true); } }
     @EventHandler public void onDrop(PlayerDropItemEvent e) { if (playing(e.getPlayer()) != null) e.setCancelled(true); }
