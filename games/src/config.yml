@@ -34,6 +34,7 @@ siege:
   blue-lobby: 6781,133,8362
   field-centre: 7000,133,8250
   field-radius: 300
+  armour-protection: 2       # Protection level on the Siege armour; raise it if fights still end too fast
   team-blocks: 32            # wool in the team colour each player gets; placed blocks vanish when the round ends
   build-height: 12           # how far above the field floor team blocks may go
   no-pvp-centre: 7000,133,8450   # outside a Siege match nobody can be hit within this radius

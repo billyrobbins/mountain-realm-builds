@@ -282,11 +282,14 @@ public final class ValcrestGames extends JavaPlugin implements Listener {
     // ---------- siege ----------
     private void siegeKit(Player p, String t) {
         Color c = t.equals("red") ? Color.fromRGB(176, 46, 38) : Color.fromRGB(60, 68, 170);
-        ItemStack[] arm = { new ItemStack(Material.LEATHER_BOOTS), new ItemStack(Material.LEATHER_LEGGINGS), new ItemStack(Material.LEATHER_CHESTPLATE), new ItemStack(Material.LEATHER_HELMET) };
-        for (ItemStack a : arm) { LeatherArmorMeta m = (LeatherArmorMeta) a.getItemMeta(); m.setColor(c); m.setUnbreakable(true); a.setItemMeta(m); }
+        // iron armour with a team-colour chestplate, so sides are easy to tell apart and fights last longer
+        ItemStack[] arm = { new ItemStack(Material.IRON_BOOTS), new ItemStack(Material.IRON_LEGGINGS), new ItemStack(Material.LEATHER_CHESTPLATE), new ItemStack(Material.IRON_HELMET) };
+        for (ItemStack a : arm) { org.bukkit.inventory.meta.ItemMeta m = a.getItemMeta(); if (m instanceof LeatherArmorMeta lm) lm.setColor(c); m.setUnbreakable(true); m.addEnchant(org.bukkit.enchantments.Enchantment.PROTECTION, getConfig().getInt("siege.armour-protection", 2), true); a.setItemMeta(m); }
         p.getInventory().setArmorContents(arm);
-        p.getInventory().addItem(new ItemStack(Material.IRON_SWORD), new ItemStack(Material.BOW), new ItemStack(Material.COOKED_BEEF, 8), new ItemStack(t.equals("red") ? Material.RED_WOOL : Material.BLUE_WOOL, getConfig().getInt("siege.team-blocks", 32)), new ItemStack(Material.GOLDEN_APPLE, 1), new ItemStack(Material.ARROW, 32));
-        p.getInventory().setItemInOffHand(new ItemStack(Material.SHIELD));
+        ItemStack sword = new ItemStack(Material.STONE_SWORD), bow = new ItemStack(Material.BOW), shield = new ItemStack(Material.SHIELD);
+        for (ItemStack it : new ItemStack[] { sword, bow, shield }) { org.bukkit.inventory.meta.ItemMeta m = it.getItemMeta(); m.setUnbreakable(true); it.setItemMeta(m); }
+        p.getInventory().addItem(sword, bow, new ItemStack(Material.COOKED_BEEF, 8), new ItemStack(t.equals("red") ? Material.RED_WOOL : Material.BLUE_WOOL, getConfig().getInt("siege.team-blocks", 32)), new ItemStack(Material.GOLDEN_APPLE, 1), new ItemStack(Material.ARROW, 32));
+        p.getInventory().setItemInOffHand(shield);
     }
     private void dropFlag(Game g, UUID u, boolean announce) {
         for (Iterator<Map.Entry<String, UUID>> it = g.carrier.entrySet().iterator(); it.hasNext();) { Map.Entry<String, UUID> e = it.next(); if (e.getValue().equals(u)) { it.remove(); Player p = Bukkit.getPlayer(u); if (p != null) p.removePotionEffect(PotionEffectType.GLOWING); if (announce) tell(g, "The " + teamName(e.getKey()) + ChatColor.WHITE + " flag is back in its keep."); } }
@@ -296,6 +299,7 @@ public final class ValcrestGames extends JavaPlugin implements Listener {
         p.setHealth(p.getMaxHealth()); p.setFoodLevel(20); p.setFireTicks(0); p.setFallDistance(0);
         p.teleport(loc("siege." + g.team.get(u) + "-spawn"));
         p.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 80, 4));
+        p.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 100, 1));
         p.sendMessage(P + (by != null ? ChatColor.YELLOW + by.getName() + ChatColor.WHITE + " took you down." : "You were knocked out.") + " You are back at your keep.");
         if (by != null) by.sendMessage(P + "You took down " + ChatColor.YELLOW + p.getName() + ChatColor.WHITE + ".");
     }
