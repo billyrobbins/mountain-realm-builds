@@ -7,6 +7,8 @@ import org.bukkit.ChatColor;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.Sign;
@@ -61,6 +63,13 @@ public final class ValcrestGames extends JavaPlugin implements Listener {
     private final Map<String, Game> games = new LinkedHashMap<>();
     private final Random rnd = new Random();
     private final Set<UUID> restoreOnRespawn = new HashSet<>();
+    private final Map<UUID, String> prefTeam = new HashMap<>();
+    private int tickNo;
+    record Gate(Game game, String team, double x0, double y0, double z0, double x1, double y1, double z1) {
+        boolean has(Location l) { return l.getX() >= x0 && l.getX() < x1 + 1 && l.getY() >= y0 - .5 && l.getY() < y1 + 1 && l.getZ() >= z0 && l.getZ() < z1 + 1; }
+        Location mid(World w) { return new Location(w, (x0 + x1 + 1) / 2, y0, (z0 + z1 + 1) / 2); }
+    }
+    private final List<Gate> gates = new ArrayList<>();
     private World world;
     private File recFile; private YamlConfiguration rec;
     private static final String P = ChatColor.GOLD + "[Valcrest] " + ChatColor.WHITE;
@@ -73,6 +82,7 @@ public final class ValcrestGames extends JavaPlugin implements Listener {
         games.put("tntrun", new Game(Kind.TNTRUN, "tntrun", "TNT Run"));
         games.put("siege", new Game(Kind.SIEGE, "siege", "Siege"));
         world = Bukkit.getWorld(getConfig().getString("world", "world"));
+        loadGates();
         getServer().getPluginManager().registerEvents(this, this);
         Bukkit.getScheduler().runTaskTimer(this, this::fast, 40L, 2L);
         Bukkit.getScheduler().runTaskTimer(this, this::second, 40L, 20L);
@@ -112,6 +122,40 @@ public final class ValcrestGames extends JavaPlugin implements Listener {
         for (PotionEffectType t : new PotionEffectType[] { PotionEffectType.GLOWING, PotionEffectType.RESISTANCE }) p.removePotionEffect(t);
         p.setFireTicks(0);
         if (!f.delete()) getLogger().warning("Could not delete " + f);
+    }
+
+    // ---------- Champions' Gates: walk in to join ----------
+    private void loadGates() {
+        gates.clear();
+        for (Game g : games.values()) for (String raw : getConfig().getStringList(g.id + ".gates")) {
+            try { String team = null, s = raw; int c = raw.indexOf(':'); if (c > 0) { team = raw.substring(0, c).trim(); s = raw.substring(c + 1); }
+                String[] a = s.split(","); double[] v = new double[6]; for (int i = 0; i < 6; i++) v[i] = Double.parseDouble(a[i].trim());
+                gates.add(new Gate(g, team, Math.min(v[0], v[3]), Math.min(v[1], v[4]), Math.min(v[2], v[5]), Math.max(v[0], v[3]), Math.max(v[1], v[4]), Math.max(v[2], v[5])));
+            } catch (Exception e) { getLogger().warning("Bad gate '" + raw + "' for " + g.id); }
+        }
+    }
+    private Color gateColour(Gate gt) { return gt.game.kind == Kind.SPLEEF ? Color.fromRGB(120, 200, 255) : gt.game.kind == Kind.TNTRUN ? Color.fromRGB(255, 140, 30) : "blue".equals(gt.team) ? Color.fromRGB(70, 90, 230) : Color.fromRGB(220, 50, 40); }
+    private void gateTick() {
+        if (world == null || gates.isEmpty()) return;
+        double leash = getConfig().getDouble("queue-leash", 90);
+        for (Gate gt : gates) {
+            Location m = gt.mid(world); boolean near = false;
+            for (Player p : world.getPlayers()) {
+                Location l = p.getLocation(); double d2 = l.distanceSquared(m); if (d2 < 48 * 48) near = true;
+                if (d2 < 100 && gt.has(l) && gameOf(p.getUniqueId()) == null && !p.isDead()) {
+                    if (gt.team != null) prefTeam.put(p.getUniqueId(), gt.team);
+                    join(p, gt.game);
+                    if (gt.game.queue.contains(p.getUniqueId())) { p.playSound(l, Sound.BLOCK_BEACON_ACTIVATE, 1f, 1.3f); p.sendTitle(ChatColor.GOLD + gt.game.title, ChatColor.WHITE + "You are in. Waiting for the round to start.", 5, 50, 15); }
+                }
+            }
+            if (near) {
+                world.spawnParticle(Particle.DUST, m.clone().add(0, 2.2, 0), 26, (gt.x1 - gt.x0 + 1) / 2.6, 1.3, (gt.z1 - gt.z0 + 1) / 2.6, 0, new Particle.DustOptions(gateColour(gt), 1.4f));
+                world.spawnParticle(Particle.END_ROD, m.clone().add(0, 2.2, 0), 3, (gt.x1 - gt.x0 + 1) / 3.0, 1.2, (gt.z1 - gt.z0 + 1) / 3.0, 0.01);
+            }
+        }
+        for (Game g : games.values()) { Gate first = null; for (Gate gt : gates) if (gt.game == g) { first = gt; break; } if (first == null) continue;
+            for (UUID u : new ArrayList<>(g.queue)) { Player p = Bukkit.getPlayer(u); if (p == null) continue; boolean ok = p.getWorld() == world; if (ok) { ok = false; for (Gate gt : gates) if (gt.game == g && p.getLocation().distanceSquared(gt.mid(world)) < leash * leash) ok = true; }
+                if (!ok) { g.queue.remove(u); p.sendMessage(P + "You wandered off, so you left the " + g.title + " queue."); } } }
     }
 
     // ---------- joining and leaving ----------
@@ -164,11 +208,18 @@ public final class ValcrestGames extends JavaPlugin implements Listener {
         resetArena(g); g.state = State.RUNNING; g.started = ps.size(); g.seconds = 0; g.graceUntil = System.currentTimeMillis() + 4000;
         g.alive.clear(); g.team.clear(); g.carrier.clear(); g.score.clear(); g.score.put("red", 0); g.score.put("blue", 0);
         Collections.shuffle(ps, rnd);
+        Map<UUID, String> sides = new HashMap<>();
+        if (g.kind == Kind.SIEGE) {
+            int r = 0, b = 0; for (Player p : ps) { String t = prefTeam.remove(p.getUniqueId()); if (t == null) continue; sides.put(p.getUniqueId(), t); if (t.equals("red")) r++; else b++; }
+            for (Player p : ps) if (!sides.containsKey(p.getUniqueId())) { String t = r <= b ? "red" : "blue"; sides.put(p.getUniqueId(), t); if (t.equals("red")) r++; else b++; }
+            // never start with an empty side or a lopsided match: move players across until the sides are within one of each other
+            for (Player p : ps) { if (Math.abs(r - b) <= 1) break; String t = sides.get(p.getUniqueId()), big = r > b ? "red" : "blue"; if (t.equals(big)) { sides.put(p.getUniqueId(), big.equals("red") ? "blue" : "red"); if (big.equals("red")) { r--; b++; } else { b--; r++; } } }
+        }
         for (int i = 0; i < ps.size(); i++) {
             Player p = ps.get(i); UUID u = p.getUniqueId(); g.alive.add(u);
             p.closeInventory(); stash(p); p.setHealth(p.getMaxHealth()); p.setFoodLevel(20); p.setFallDistance(0); p.setFireTicks(0);
             if (g.kind == Kind.SIEGE) {
-                String t = i % 2 == 0 ? "red" : "blue"; g.team.put(u, t); siegeKit(p, t); p.teleport(loc("siege." + t + "-spawn"));
+                String t = sides.get(u); g.team.put(u, t); siegeKit(p, t); p.teleport(loc("siege." + t + "-spawn"));
                 p.sendMessage(P + "You are on the " + (t.equals("red") ? ChatColor.RED + "Ember" : ChatColor.BLUE + "Tide") + ChatColor.WHITE + " team. Take the enemy flag from their keep and carry it to your own. First to " + getConfig().getInt("siege.captures-to-win", 3) + " wins.");
             } else {
                 Location c = loc(g.id + ".centre"); double sr = getConfig().getDouble(g.id + ".spawn-radius", 14), a = 2 * Math.PI * i / ps.size();
@@ -267,6 +318,7 @@ public final class ValcrestGames extends JavaPlugin implements Listener {
     // ---------- timers ----------
     private void fast() {
         if (world == null) return;
+        if (++tickNo % 5 == 0) gateTick();
         long now = System.currentTimeMillis();
         for (Game g : games.values()) {
             if (g.state != State.RUNNING) continue;
@@ -390,7 +442,7 @@ public final class ValcrestGames extends JavaPlugin implements Listener {
             case "start" -> { if (g == null || g.state == State.RUNNING || g.queue.isEmpty()) s.sendMessage(P + "Pick a game that has someone waiting and is not running."); else { forced.add(g.id); g.state = State.COUNTDOWN; g.count = 5; s.sendMessage(P + "Starting " + g.title + " in 5 seconds with " + g.queue.size() + " player(s)."); } }
             case "stop" -> { if (g == null) s.sendMessage(P + "Which game?"); else { stop(g, g.title + " was stopped.", false); } }
             case "reset" -> { if (g == null || g.state == State.RUNNING) s.sendMessage(P + "Pick a game that is not running."); else { resetArena(g); s.sendMessage(P + g.title + " arena rebuilt."); } }
-            case "reload" -> { reloadConfig(); world = Bukkit.getWorld(getConfig().getString("world", "world")); s.sendMessage(P + "Config reloaded."); }
+            case "reload" -> { reloadConfig(); loadGates(); world = Bukkit.getWorld(getConfig().getString("world", "world")); s.sendMessage(P + "Config reloaded."); }
             default -> s.sendMessage(P + "/games [join|leave|top|start|stop|reset] <game>, /games reload");
         }
         return true;
