@@ -1,0 +1,13 @@
+name: RealmLoot
+main: realmloot.RealmLoot
+version: 1.0.0
+api-version: '1.21'
+description: Drops random treasure into chests and barrels across the capitals.
+commands:
+  loot:
+    description: Fill random chests and barrels with treasure
+    usage: /loot fill <count> [capital|all] [public|hidden|houses|any] | status | where | clear [capital|all] | reload
+    permission: realmloot.admin
+permissions:
+  realmloot.admin:
+    default: op

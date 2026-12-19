@@ -1,0 +1,30 @@
+# RealmLoot: /loot fill <count> [capital|all] [public|hidden|houses|any]
+# Container lists live in plugins/RealmLoot/containers/<capital>.json (one file per capital).
+# public = everything except chests inside houses (the default), hidden = only the tucked-away ones,
+# houses = only house chests and barrels, any = all of them.
+world: world
+# how many different stacks go into each chosen container
+rolls:
+  min: 1
+  max: 3
+# hidden containers get this many extra stacks
+hidden-bonus-rolls: 1
+# tell everyone online when treasure is dropped ("" = stay silent). {count} = containers filled
+broadcast: "&6Treasure has been hidden across the realm. Go and look."
+# weighted loot table: higher weight = more common
+table:
+  - {item: IRON_INGOT, min: 2, max: 6, weight: 20}
+  - {item: GOLD_INGOT, min: 1, max: 4, weight: 14}
+  - {item: EMERALD, min: 1, max: 3, weight: 10}
+  - {item: DIAMOND, min: 1, max: 2, weight: 5}
+  - {item: COOKED_BEEF, min: 3, max: 8, weight: 16}
+  - {item: BREAD, min: 3, max: 8, weight: 14}
+  - {item: ARROW, min: 8, max: 24, weight: 14}
+  - {item: EXPERIENCE_BOTTLE, min: 2, max: 6, weight: 10}
+  - {item: ENDER_PEARL, min: 1, max: 3, weight: 8}
+  - {item: GOLDEN_APPLE, min: 1, max: 1, weight: 5}
+  - {item: NAME_TAG, min: 1, max: 1, weight: 4}
+  - {item: SADDLE, min: 1, max: 1, weight: 4}
+  - {item: LAPIS_LAZULI, min: 3, max: 9, weight: 10}
+  - {item: BOOK, min: 1, max: 3, weight: 8}
+  - {item: NETHERITE_SCRAP, min: 1, max: 1, weight: 1}
