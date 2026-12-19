@@ -1,6 +1,6 @@
 name: ValcrestGames
 main: valcrestgames.ValcrestGames
-version: 1.3.0
+version: 1.4.0
 api-version: '1.21'
 description: Spleef, TNT Run and Siege (capture the flag) at Valcrest.
 commands:

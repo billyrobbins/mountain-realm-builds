@@ -403,9 +403,13 @@ public final class ValcrestGames extends JavaPlugin implements Listener {
         if (b.getY() > loc("siege.field-centre").getBlockY() + getConfig().getInt("siege.build-height", 12)) { e.setCancelled(true); p.sendMessage(P + "That is too high to build."); return; }
         e.setCancelled(false); e.setBuild(true); g.placed.add(b);
     }
+    private boolean onSpleefFloor(Block b) { if (world == null || b.getWorld() != world) return false; Location c = loc("spleef.centre"); return b.getY() == c.getBlockY() && Math.hypot(b.getX() + .5 - c.getX(), b.getZ() + .5 - c.getZ()) <= getConfig().getDouble("spleef.radius", 20.5) + 1; }
     @EventHandler(priority = EventPriority.HIGHEST) public void onBreak(BlockBreakEvent e) {
-        Player p = e.getPlayer(); Game g = playing(p); if (g == null) return;
-        if (g.kind == Kind.SIEGE && g.placed.remove(e.getBlock())) { e.setCancelled(false); e.setDropItems(false); e.setExpToDrop(0); } else e.setCancelled(true);
+        Player p = e.getPlayer(); Game g = playing(p); Block b = e.getBlock();
+        if (g == null) { if (onSpleefFloor(b) && !p.isOp()) e.setCancelled(true); return; }          // the snow floor is only for players in a round
+        if (g.kind == Kind.SIEGE && g.placed.remove(b)) { e.setCancelled(false); e.setDropItems(false); e.setExpToDrop(0); }
+        else if (g.kind == Kind.SPLEEF && g.state == State.RUNNING && System.currentTimeMillis() >= g.graceUntil && b.getType() == Material.SNOW_BLOCK && onSpleefFloor(b)) { e.setCancelled(false); e.setDropItems(false); e.setExpToDrop(0); }
+        else e.setCancelled(true);
     }
     @EventHandler public void onFood(FoodLevelChangeEvent e) { if (e.getEntity() instanceof Player p) { Game g = playing(p); if (g != null && g.kind != Kind.SIEGE) e.setCancelled(true); } }
     @EventHandler public void onDrop(PlayerDropItemEvent e) { if (playing(e.getPlayer()) != null) e.setCancelled(true); }
