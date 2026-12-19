@@ -28,8 +28,23 @@ siege:
   blue-lobby: 6781,133,8362
   field-centre: 7000,133,8250
   field-radius: 300
-# Console commands run for the winner(s). {player} = winner's name. Empty = no prize.
+# Prizes. {player} = the winner's name. Commands run from the console after the winner has their own items back.
+# Every win: ONE of these treats, picked at random.
+win-treats:
+  - give {player} golden_carrot 4
+  - give {player} firework_rocket 3
+  - give {player} experience_bottle 2
+# Extra commands for every win of a game (empty = none).
 win-commands:
   spleef: []
   tntrun: []
   siege: []
+# Win milestones per game = the five cosmetic tiers. The tier reached is saved in records.yml (tier.<game>.<uuid>).
+milestones: [1, 10, 25, 50, 100]
+# Commands to run when a milestone is reached, for when the cosmetics exist, e.g.
+# milestone-commands:
+#   spleef:
+#     10: ["some command {player}"]
+milestone-commands: {}
+# Winning at least one round of every game earns the Valcrest Seal (saved as seal.<uuid> in records.yml).
+seal-commands: []

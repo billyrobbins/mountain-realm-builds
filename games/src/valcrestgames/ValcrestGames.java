@@ -186,13 +186,29 @@ public final class ValcrestGames extends JavaPlugin implements Listener {
         if (g.queue.size() >= getConfig().getInt(g.id + ".min-players", 2)) { g.state = State.COUNTDOWN; g.count = getConfig().getInt("countdown-seconds", 20); }
     }
     private void win(Game g, List<UUID> winners, String msg) {
+        for (UUID u : winners) { rec.set("wins." + g.id + "." + u, rec.getInt("wins." + g.id + "." + u) + 1); Player p = Bukkit.getPlayer(u); if (p != null) rec.set("names." + u, p.getName()); }
+        stop(g, msg, false);                                   // gives everyone their own items back first, so prizes are not wiped
+        List<Integer> miles = getConfig().getIntegerList("milestones");
         for (UUID u : winners) {
-            rec.set("wins." + g.id + "." + u, rec.getInt("wins." + g.id + "." + u) + 1);
-            Player p = Bukkit.getPlayer(u); if (p != null) { rec.set("names." + u, p.getName()); for (String c : getConfig().getStringList("win-commands." + g.id)) Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("{player}", p.getName())); }
+            Player p = Bukkit.getPlayer(u); if (p == null) continue; String nm = p.getName();
+            for (String c : getConfig().getStringList("win-commands." + g.id)) run(c, nm);
+            List<String> treats = getConfig().getStringList("win-treats"); if (!treats.isEmpty()) run(treats.get(rnd.nextInt(treats.size())), nm);
+            int w = rec.getInt("wins." + g.id + "." + u), tier = miles.indexOf(w);
+            if (tier >= 0) {
+                rec.set("tier." + g.id + "." + u, tier + 1);
+                Bukkit.broadcastMessage(P + ChatColor.YELLOW + nm + ChatColor.WHITE + " reached " + w + (w == 1 ? " win" : " wins") + " at " + g.title + " (tier " + (tier + 1) + " of " + miles.size() + ").");
+                for (String c : getConfig().getStringList("milestone-commands." + g.id + "." + w)) run(c, nm);
+            }
+            boolean all = true; for (String id : games.keySet()) if (rec.getInt("wins." + id + "." + u) < 1) all = false;
+            if (all && !rec.getBoolean("seal." + u)) {
+                rec.set("seal." + u, true);
+                Bukkit.broadcastMessage(P + ChatColor.YELLOW + nm + ChatColor.WHITE + " has won every game at Valcrest and earned the " + ChatColor.AQUA + "Valcrest Seal" + ChatColor.WHITE + "!");
+                for (String c : getConfig().getStringList("seal-commands")) run(c, nm);
+            }
         }
         try { rec.save(recFile); } catch (Exception e) { getLogger().warning("records.yml: " + e); }
-        stop(g, msg, false);
     }
+    private void run(String c, String name) { if (c != null && !c.isBlank()) Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("{player}", name)); }
     private void checkWin(Game g) {
         if (g.state != State.RUNNING) return;
         if (g.kind == Kind.SIEGE) {
