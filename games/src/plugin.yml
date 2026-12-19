@@ -1,0 +1,21 @@
+name: ValcrestGames
+main: valcrestgames.ValcrestGames
+version: 1.0.0
+api-version: '1.21'
+description: Spleef, TNT Run and Siege (capture the flag) at Valcrest.
+commands:
+  games:
+    description: Valcrest games
+    usage: /games [join <spleef|tntrun|siege>|leave|top <game>|start <game>|stop <game>|reset <game>|reload]
+    aliases: [game]
+  spleef:
+    description: Join the Spleef queue at the Frostbowl
+  tntrun:
+    description: Join the TNT Run queue at the Tumble Tower
+  siege:
+    description: Join the Siege queue
+  leavegame:
+    description: Leave your game or queue
+permissions:
+  valcrestgames.admin:
+    default: op

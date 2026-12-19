@@ -1,0 +1,35 @@
+# Valcrest games. Coordinates are world x,y,z. Change them here, then /games reload (only while no game is running).
+world: world
+countdown-seconds: 20
+spleef:
+  min-players: 2
+  centre: 7176,150,8450      # y = the snow floor
+  radius: 20.5
+  spawn-radius: 14
+  lobby: 7131,153,8450
+  decay-after-seconds: 120   # after this, the floor starts to crumble on its own
+tntrun:
+  min-players: 2
+  centre: 6824,152,8450      # y = the lowest TNT layer
+  radius: 22
+  layers: [152, 160, 168]    # TNT layers; sand lies on top of each
+  spawn-radius: 15
+  lobby: 6869,153,8450
+  drop-ticks: 8              # how long a block lasts after you step on it
+siege:
+  min-players: 2
+  captures-to-win: 3
+  minutes: 15
+  red-spawn: 7151,133,8288
+  blue-spawn: 6849,133,8288
+  red-flag: 7136,133,8282
+  blue-flag: 6864,133,8282
+  red-lobby: 7219,133,8362
+  blue-lobby: 6781,133,8362
+  field-centre: 7000,133,8250
+  field-radius: 300
+# Console commands run for the winner(s). {player} = winner's name. Empty = no prize.
+win-commands:
+  spleef: []
+  tntrun: []
+  siege: []
