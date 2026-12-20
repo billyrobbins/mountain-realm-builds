@@ -1,0 +1,15 @@
+name: RealmHomes
+main: realmhomes.RealmHomes
+version: 1.0.0
+api-version: '1.21'
+description: Buy capital homes with diamonds. Owners lock their home and add friends.
+commands:
+  homes:
+    description: Buy and manage capital homes
+    usage: /homes [free|buy|visit|mine|friend|abandon|admin]
+    aliases: [house, houses]
+permissions:
+  realmhomes.admin:
+    default: op
+  realmhomes.use:
+    default: true
