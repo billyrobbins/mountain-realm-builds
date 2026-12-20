@@ -420,6 +420,7 @@ public final class RealmHomes extends JavaPlugin implements Listener {
         if (!p.cap.enabled) return;
         if (p.owner == null) {
             pl.sendMessage(PFX.append(t("Home No. " + p.n + ", " + sizeName(p.size) + ". For sale: " + price(p) + " diamonds, once, no rent. ", NamedTextColor.WHITE)).append(button("Buy", "/homes buy " + p.cap.id + " " + p.n, "Pay " + price(p) + " diamonds", NamedTextColor.GREEN)));
+            pl.sendMessage(PFX.append(t("To buy: CROUCH (sneak) and right-click this door. Or type /homes buy " + p.cap.id + " " + p.n, NamedTextColor.YELLOW)));
         } else if (!p.member(pl.getUniqueId())) {
             pl.sendActionBar(t("This is the home of " + p.ownerName + ".", NamedTextColor.RED));
         }
