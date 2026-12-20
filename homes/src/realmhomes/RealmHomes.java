@@ -69,6 +69,7 @@ public final class RealmHomes extends JavaPlugin implements Listener {
 
     private final Map<String, Cap> caps = new LinkedHashMap<>();
     private World world;
+    private YamlConfiguration defCfg;
     private File dataFile; private YamlConfiguration data;
     private List<String> decor = List.of(), locked = List.of();
     private final Map<UUID, Long> infoAt = new HashMap<>();
@@ -96,10 +97,11 @@ public final class RealmHomes extends JavaPlugin implements Listener {
     private void reload() {
         reloadConfig();
         caps.clear();
+        defCfg = null;
         try {   // capitals added in newer versions are copied into an existing config.yml
             var in0 = getResource("config.yml");
             if (in0 != null) {
-                YamlConfiguration def = YamlConfiguration.loadConfiguration(new InputStreamReader(in0));
+                YamlConfiguration def = YamlConfiguration.loadConfiguration(new InputStreamReader(in0)); defCfg = def;
                 ConfigurationSection dc = def.getConfigurationSection("capitals"); boolean ch = false;
                 if (dc != null) for (String id0 : dc.getKeys(false)) if (!getConfig().isConfigurationSection("capitals." + id0)) {
                     for (String k0 : dc.getConfigurationSection(id0).getKeys(true)) { Object v0 = dc.get(id0 + "." + k0); if (!(v0 instanceof ConfigurationSection)) getConfig().set("capitals." + id0 + "." + k0, v0); }
@@ -115,7 +117,7 @@ public final class RealmHomes extends JavaPlugin implements Listener {
         ConfigurationSection cs = getConfig().getConfigurationSection("capitals");
         if (cs != null) for (String id : cs.getKeys(false)) {
             ConfigurationSection c = cs.getConfigurationSection(id);
-            Cap cap = new Cap(); cap.id = id; cap.name = c.getString("name", id); cap.enabled = c.getBoolean("enabled", false); cap.percent = c.getInt("sale-percent", 25);
+            Cap cap = new Cap(); cap.id = id; cap.name = defCfg != null ? defCfg.getString("capitals." + id + ".name", c.getString("name", id)) : c.getString("name", id); cap.enabled = c.getBoolean("enabled", false); cap.percent = c.getInt("sale-percent", 25);
             Material m = Material.matchMaterial(c.getString("marker", "LANTERN"));
             cap.marker = m != null ? m : Material.LANTERN;
             cap.lampForward = c.getInt("lamp-forward", 3); cap.lampUp = c.getInt("lamp-up", 1); cap.strip = c.getBoolean("strip-builtin-lamps", id.equals("hollowmere") || id.equals("crossway") || id.equals("bywater"));
