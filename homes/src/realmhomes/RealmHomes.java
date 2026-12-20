@@ -72,6 +72,7 @@ public final class RealmHomes extends JavaPlugin implements Listener {
     private List<String> decor = List.of(), locked = List.of();
     private final Map<UUID, Long> infoAt = new HashMap<>();
     private final Map<UUID, Long> warnAt = new HashMap<>();
+    private final Map<String, Long> seen = new HashMap<>();
 
     @Override public void onEnable() {
         saveDefaultConfig();
@@ -278,7 +279,7 @@ public final class RealmHomes extends JavaPlugin implements Listener {
         say(s, t(c.name + ": " + free.size() + " free homes" + (size != null ? " (" + sizeName(size) + ")" : "") + ", page " + page + "/" + pages, NamedTextColor.GOLD));
         for (int i = (page - 1) * per; i < Math.min(free.size(), page * per); i++) {
             Plot p = free.get(i);
-            Component line = t("  No. " + p.n + " " + sizeName(p.size) + " " + price(p) + " diamonds ", NamedTextColor.WHITE);
+            Component line = t("  No. " + p.n + " " + sizeName(p.size) + " " + price(p) + " diamonds  (/homes buy " + c.id + " " + p.n + ") ", NamedTextColor.WHITE);
             if (s instanceof Player) line = line.append(button("Visit", "/homes visit " + c.id + " " + p.n, "Walk to its door", NamedTextColor.AQUA)).append(Component.text(" ")).append(button("Buy", "/homes buy " + c.id + " " + p.n, "Buy for " + price(p) + " diamonds", NamedTextColor.GREEN));
             s.sendMessage(line);
         }
@@ -438,7 +439,18 @@ public final class RealmHomes extends JavaPlugin implements Listener {
         if (e.getAction() != Action.RIGHT_CLICK_BLOCK && e.getAction() != Action.LEFT_CLICK_BLOCK) return;
         Plot door = plotAtDoor(b);
         if (door != null && e.getAction() == Action.RIGHT_CLICK_BLOCK) {
-            if (door.owner == null) { showInfo(pl, door); return; }
+            if (door.owner == null) {
+                String key = door.cap.id + ":" + door.n; long now = System.currentTimeMillis();
+                if (pl.isSneaking()) {
+                    Long at = seen.get(pl.getUniqueId() + key);
+                    e.setCancelled(true);
+                    if (at != null && now - at < 90000) { seen.remove(pl.getUniqueId() + key); buy(pl, door); }
+                    else { seen.put(pl.getUniqueId() + key, now); infoAt.remove(pl.getUniqueId()); showInfo(pl, door); }
+                    return;
+                }
+                seen.put(pl.getUniqueId() + key, now);
+                showInfo(pl, door); return;
+            }
             if (!door.member(pl.getUniqueId()) && !admin(pl)) { e.setCancelled(true); showInfo(pl, door); }
             return;
         }
