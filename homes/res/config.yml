@@ -14,15 +14,18 @@ capitals:
   hollowmere:
     name: Hollowmere
     enabled: true
+    sale-percent: 25          # share of the homes that can be bought for now; /homes admin limit <capital> <percent> raises it
     marker: LANTERN           # the lit lamp that appears when a home is bought
     price: {s: 16, m: 32, l: 64}
   valcrest:
     name: Valcrest
     enabled: false            # turn on once the homes are built
+    sale-percent: 25
     marker: COPPER_LANTERN
     price: {s: 16, m: 32, l: 64}
   eldwood:
     name: Eldwood Vale
     enabled: false
+    sale-percent: 25
     marker: SOUL_LANTERN
     price: {s: 16, m: 32, l: 64}

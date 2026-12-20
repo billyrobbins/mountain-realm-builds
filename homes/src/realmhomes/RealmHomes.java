@@ -58,7 +58,7 @@ public final class RealmHomes extends JavaPlugin implements Listener {
         boolean member(UUID u) { return u.equals(owner) || friends.contains(u); }
     }
     static final class Cap {
-        String id, name; boolean enabled; Material marker = Material.LANTERN;
+        String id, name; boolean enabled; int percent = 25; Material marker = Material.LANTERN;
         final Map<String, Integer> price = new HashMap<>();
         final List<Plot> plots = new ArrayList<>();
         int[] bmin = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE}, bmax = {Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
@@ -101,7 +101,7 @@ public final class RealmHomes extends JavaPlugin implements Listener {
         ConfigurationSection cs = getConfig().getConfigurationSection("capitals");
         if (cs != null) for (String id : cs.getKeys(false)) {
             ConfigurationSection c = cs.getConfigurationSection(id);
-            Cap cap = new Cap(); cap.id = id; cap.name = c.getString("name", id); cap.enabled = c.getBoolean("enabled", false);
+            Cap cap = new Cap(); cap.id = id; cap.name = c.getString("name", id); cap.enabled = c.getBoolean("enabled", false); cap.percent = c.getInt("sale-percent", 25);
             Material m = Material.matchMaterial(c.getString("marker", "LANTERN"));
             cap.marker = m != null ? m : Material.LANTERN;
             ConfigurationSection pr = c.getConfigurationSection("price");
@@ -181,6 +181,9 @@ public final class RealmHomes extends JavaPlugin implements Listener {
         return false;
     }
     private boolean admin(Player p) { return p.hasPermission("realmhomes.admin"); }
+    private int owned(Cap c) { int n = 0; for (Plot p : c.plots) if (p.owner != null) n++; return n; }
+    private int limit(Cap c) { return Math.min(c.plots.size(), (int) Math.ceil(c.plots.size() * c.percent / 100.0)); }
+    private boolean soldOut(Cap c) { return owned(c) >= limit(c); }
     private int price(Plot p) { return p.cap.price.getOrDefault(p.size, 32); }
     private static String sizeName(String s) { return s.equals("s") ? "small" : s.equals("l") ? "large" : "medium"; }
 
@@ -249,6 +252,7 @@ public final class RealmHomes extends JavaPlugin implements Listener {
     private void buy(Player pl, Plot p) {
         if (!p.cap.enabled) { err(pl, "Homes in " + p.cap.name + " are not open yet."); return; }
         if (p.owner != null) { err(pl, "Home No. " + p.n + " already has an owner."); return; }
+        if (soldOut(p.cap) && !admin(pl)) { err(pl, "All " + limit(p.cap) + " homes open for sale in " + p.cap.name + " are taken for now. More open as the realm grows."); return; }
         int max = getConfig().getInt("max-homes-per-capital", 1), have = 0;
         for (Plot o : homesOf(pl.getUniqueId())) if (o.cap == p.cap) have++;
         if (have >= max && !admin(pl)) { err(pl, "You already own a home in " + p.cap.name + "."); return; }
@@ -276,7 +280,8 @@ public final class RealmHomes extends JavaPlugin implements Listener {
         for (Plot p : c.plots) if (p.owner == null && (size == null || p.size.equals(size))) free.add(p);
         int per = 10, pages = Math.max(1, (free.size() + per - 1) / per);
         page = Math.max(1, Math.min(page, pages));
-        say(s, t(c.name + ": " + free.size() + " free homes" + (size != null ? " (" + sizeName(size) + ")" : "") + ", page " + page + "/" + pages, NamedTextColor.GOLD));
+        if (soldOut(c)) { say(s, t(c.name + ": all " + limit(c) + " homes open for sale are taken for now. More open as the realm grows.", NamedTextColor.YELLOW)); return; }
+        say(s, t(c.name + ": " + (limit(c) - owned(c)) + " homes can still be bought" + (size != null ? " (showing " + sizeName(size) + " only)" : "") + ", page " + page + "/" + pages, NamedTextColor.GOLD));
         for (int i = (page - 1) * per; i < Math.min(free.size(), page * per); i++) {
             Plot p = free.get(i);
             Component line = t("  No. " + p.n + " " + sizeName(p.size) + " " + price(p) + " diamonds  (/homes buy " + c.id + " " + p.n + ") ", NamedTextColor.WHITE);
@@ -393,8 +398,15 @@ public final class RealmHomes extends JavaPlugin implements Listener {
                 data.set("ledger." + c.id, List.of(b.getX(), b.getY(), b.getZ())); flush(); c.ledger = new int[]{b.getX(), b.getY(), b.getZ()};
                 say(s, "Right-clicking that block now lists free " + c.name + " homes.");
             }
-            case "info" -> { int tot = 0; for (Cap c : caps.values()) { int o = 0; for (Plot p : c.plots) if (p.owner != null) o++; say(s, c.id + (c.enabled ? "" : " (off)") + ": " + o + "/" + c.plots.size() + " owned"); tot += o; } }
-            default -> say(s, "admin: reload | reset <cap> <no> | setowner <cap> <no> <player> | marker <cap> <no> | setledger <cap> | info");
+            case "limit" -> {
+                Cap c = a.length > 2 ? cap(a[2]) : null; int pct = -1;
+                try { pct = Integer.parseInt(a[3].replace("%", "")); } catch (Exception ignored) { }
+                if (c == null || pct < 0 || pct > 100) { err(s, "limit <capital> <percent 0-100>"); return; }
+                c.percent = pct; getConfig().set("capitals." + c.id + ".sale-percent", pct); saveConfig();
+                say(s, c.name + ": " + limit(c) + " of " + c.plots.size() + " homes can be bought (" + owned(c) + " sold).");
+            }
+            case "info" -> { int tot = 0; for (Cap c : caps.values()) { int o = 0; for (Plot p : c.plots) if (p.owner != null) o++; say(s, c.id + (c.enabled ? "" : " (off)") + ": " + o + " sold, limit " + limit(c) + " (" + c.percent + "%) of " + c.plots.size()); tot += o; } }
+            default -> say(s, "admin: reload | limit <cap> <percent> | reset <cap> <no> | setowner <cap> <no> <player> | marker <cap> <no> | setledger <cap> | info");
         }
     }
 
@@ -418,7 +430,9 @@ public final class RealmHomes extends JavaPlugin implements Listener {
     private void showInfo(Player pl, Plot p) {
         if (!cool(infoAt, pl, 2500)) return;
         if (!p.cap.enabled) return;
-        if (p.owner == null) {
+        if (p.owner == null && soldOut(p.cap)) {
+            pl.sendMessage(PFX.append(t("Home No. " + p.n + " is not for sale yet. All " + limit(p.cap) + " homes open for sale in " + p.cap.name + " are taken. More open as the realm grows.", NamedTextColor.YELLOW)));
+        } else if (p.owner == null) {
             pl.sendMessage(PFX.append(t("Home No. " + p.n + ", " + sizeName(p.size) + ". For sale: " + price(p) + " diamonds, once, no rent. ", NamedTextColor.WHITE)).append(button("Buy", "/homes buy " + p.cap.id + " " + p.n, "Pay " + price(p) + " diamonds", NamedTextColor.GREEN)));
             pl.sendMessage(PFX.append(t("To buy: CROUCH (sneak) and right-click this door. Or type /homes buy " + p.cap.id + " " + p.n, NamedTextColor.YELLOW)));
         } else if (!p.member(pl.getUniqueId())) {
