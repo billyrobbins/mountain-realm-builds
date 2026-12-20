@@ -51,6 +51,7 @@ public final class RealmHomes extends JavaPlugin implements Listener {
         UUID owner; String ownerName; long since;
         final Set<UUID> friends = new LinkedHashSet<>();
         final List<int[]> marks = new ArrayList<>();   // the two gate lamps
+        int[] hook;               // fixed lamp spot from the plot data (Crossway), else null
         int[] legacy;             // old single lamp from 1.0/1.1, removed on first sync
         final Set<String> placed = new HashSet<>();
         boolean has(int x, int y, int z) { return x >= min[0] && x <= max[0] && y >= min[1] && y <= max[1] && z >= min[2] && z <= max[2]; }
@@ -95,6 +96,18 @@ public final class RealmHomes extends JavaPlugin implements Listener {
     private void reload() {
         reloadConfig();
         caps.clear();
+        try {   // capitals added in newer versions are copied into an existing config.yml
+            var in0 = getResource("config.yml");
+            if (in0 != null) {
+                YamlConfiguration def = YamlConfiguration.loadConfiguration(new InputStreamReader(in0));
+                ConfigurationSection dc = def.getConfigurationSection("capitals"); boolean ch = false;
+                if (dc != null) for (String id0 : dc.getKeys(false)) if (!getConfig().isConfigurationSection("capitals." + id0)) {
+                    for (String k0 : dc.getConfigurationSection(id0).getKeys(true)) { Object v0 = dc.get(id0 + "." + k0); if (!(v0 instanceof ConfigurationSection)) getConfig().set("capitals." + id0 + "." + k0, v0); }
+                    ch = true;
+                }
+                if (ch) saveConfig();
+            }
+        } catch (Exception ex) { getLogger().warning("Config merge failed: " + ex); }
         world = Bukkit.getWorld(getConfig().getString("world", "world"));
         decor = getConfig().getStringList("decor").stream().map(String::toUpperCase).toList();
         locked = getConfig().getStringList("locked").stream().map(String::toUpperCase).toList();
@@ -105,7 +118,7 @@ public final class RealmHomes extends JavaPlugin implements Listener {
             Cap cap = new Cap(); cap.id = id; cap.name = c.getString("name", id); cap.enabled = c.getBoolean("enabled", false); cap.percent = c.getInt("sale-percent", 25);
             Material m = Material.matchMaterial(c.getString("marker", "LANTERN"));
             cap.marker = m != null ? m : Material.LANTERN;
-            cap.lampForward = c.getInt("lamp-forward", 3); cap.lampUp = c.getInt("lamp-up", 1); cap.strip = c.getBoolean("strip-builtin-lamps", id.equals("hollowmere"));
+            cap.lampForward = c.getInt("lamp-forward", 3); cap.lampUp = c.getInt("lamp-up", 1); cap.strip = c.getBoolean("strip-builtin-lamps", id.equals("hollowmere") || id.equals("crossway"));
             ConfigurationSection pr = c.getConfigurationSection("price");
             if (pr != null) for (String k : pr.getKeys(false)) cap.price.put(k, pr.getInt(k));
             var in = getResource("capitals/" + id + ".yml");
@@ -118,11 +131,16 @@ public final class RealmHomes extends JavaPlugin implements Listener {
                 List<Integer> d = p.getIntegerList("door"), a = p.getIntegerList("min"), b = p.getIntegerList("max");
                 pl.door = new int[]{d.get(0), d.get(1), d.get(2)};
                 pl.min = new int[]{a.get(0), a.get(1), a.get(2)}; pl.max = new int[]{b.get(0), b.get(1), b.get(2)};
+                List<Integer> hk = p.getIntegerList("lamp"); if (hk.size() == 3) pl.hook = new int[]{hk.get(0), hk.get(1), hk.get(2)};
                 // which side the door is on
                 if (pl.door[2] > pl.max[2]) { pl.nz = 1; } else if (pl.door[2] < pl.min[2]) { pl.nz = -1; }
                 else if (pl.door[0] > pl.max[0]) { pl.nx = 1; } else if (pl.door[0] < pl.min[0]) { pl.nx = -1; }
-                else if (pl.door[2] == pl.max[2]) pl.nz = 1; else if (pl.door[2] == pl.min[2]) pl.nz = -1;
-                else if (pl.door[0] == pl.max[0]) pl.nx = 1; else pl.nx = -1;
+                else {   // door inside the box: the nearest face is the front
+                    int[] dd = {pl.door[0] - pl.min[0], pl.max[0] - pl.door[0], pl.door[2] - pl.min[2], pl.max[2] - pl.door[2]};
+                    int bi = 0; for (int i = 1; i < 4; i++) if (dd[i] < dd[bi]) bi = i;
+                    if (bi == 0) pl.nx = -1; else if (bi == 1) pl.nx = 1; else if (bi == 2) pl.nz = -1; else pl.nz = 1;
+                }
+                if (pl.hook != null) { for (int i = 0; i < 3; i++) { pl.min[i] = Math.min(pl.min[i], pl.hook[i]); pl.max[i] = Math.max(pl.max[i], pl.hook[i]); } }
                 // widen to include the door cells and the lintel above
                 pl.min[0] = Math.min(pl.min[0], pl.door[0]); pl.max[0] = Math.max(pl.max[0], pl.door[0]);
                 pl.min[2] = Math.min(pl.min[2], pl.door[2]); pl.max[2] = Math.max(pl.max[2], pl.door[2]);
@@ -192,6 +210,7 @@ public final class RealmHomes extends JavaPlugin implements Listener {
     // ---------- the lit lamp ----------
     private boolean isLamp(Material m) { return m.name().endsWith("LANTERN"); }
     private int[][] lampSpots(Plot p) {
+        if (p.hook != null) return new int[][]{p.hook};
         int fw = p.cap.lampForward, up = p.cap.lampUp;
         int sx = p.nz, sz = p.nx;   // sideways, perpendicular to the door direction
         return new int[][]{
@@ -203,6 +222,12 @@ public final class RealmHomes extends JavaPlugin implements Listener {
         p.marks.clear();
         for (int[] o : lampSpots(p)) {
             Block b = world.getBlockAt(o[0], o[1], o[2]);
+            if (p.hook != null) {
+                b.setType(p.cap.marker, false);
+                if (b.getBlockData() instanceof Lantern l) { l.setHanging(true); b.setBlockData(l, false); }
+                p.marks.add(new int[]{o[0], o[1], o[2]});
+                continue;
+            }
             Block below = b.getRelative(0, -1, 0);
             if (!(b.getType().isAir() || isLamp(b.getType()) || b.isReplaceable())) continue;
             if (!below.getType().isSolid() && !below.getType().name().endsWith("FENCE")) continue;
