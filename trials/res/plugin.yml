@@ -1,6 +1,6 @@
 name: DunmarrowTrials
 main: dunmarrowtrials.DunmarrowTrials
-version: 1.0.0
+version: 1.1.0
 api-version: '1.21'
 description: The Trials of Dunmarrow. Seven timed lava parkour stages with stage locks, checkpoints and leaderboards.
 commands:

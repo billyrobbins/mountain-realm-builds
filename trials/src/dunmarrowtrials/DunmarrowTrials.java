@@ -39,6 +39,8 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
 
     static class Stage {
         int n; String name; int[] start, finish, region; Location spawn, board; List<int[]> cps = new ArrayList<>();
+        int maxFalls;                                   // 0 = no limit; otherwise this many falls send the runner back to the start
+        Set<Long> crumble = new HashSet<>();            // plank blocks that fall away a second after a runner steps on them
     }
     static class Run {
         int stage; boolean running; long startMs; int falls; int cp = -1; Location cpLoc; long lastFall;
@@ -63,7 +65,33 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
         Bukkit.getScheduler().runTaskTimer(this, this::tickTrails, 40L, 3L);
         getLogger().info("Loaded " + stages.size() + " stages, " + boards.size() + " boards.");
     }
-    @Override public void onDisable() { removeBoards(); saveRec(); }
+    @Override public void onDisable() { restorePlanks(); removeBoards(); saveRec(); }
+
+    // ---------- crumbling planks ----------
+    final Set<Long> gone = new HashSet<>(), shaking = new HashSet<>();
+    static long key(int x, int y, int z) { return ((long) (x & 0x3FFFFFF) << 38) | ((long) (z & 0x3FFFFFF) << 12) | (y & 0xFFF); }
+    void restorePlanks() {
+        World w = Bukkit.getWorld(worldName); if (w == null) return;
+        for (long k : gone) { int x = (int) (k >> 38), z = (int) (k << 26 >> 38), y = (int) (k & 0xFFF); if (w.getBlockAt(x, y, z).getType() == Material.AIR) w.getBlockAt(x, y, z).setType(Material.SPRUCE_PLANKS, false); }
+        gone.clear(); shaking.clear();
+    }
+    void crumble(Stage s, Location to) {
+        if (s.crumble.isEmpty()) return;
+        World w = to.getWorld(); int y = (int) Math.floor(to.getY() - 0.2);
+        for (double ox : new double[] { -0.3, 0.3 }) for (double oz : new double[] { -0.3, 0.3 }) {
+            final int x = (int) Math.floor(to.getX() + ox), z = (int) Math.floor(to.getZ() + oz); final long k = key(x, y, z);
+            if (!s.crumble.contains(k) || shaking.contains(k) || w.getBlockAt(x, y, z).getType() != Material.SPRUCE_PLANKS) continue;
+            shaking.add(k);
+            w.playSound(new Location(w, x + .5, y + .5, z + .5), Sound.BLOCK_WOOD_HIT, 0.8f, 0.7f);
+            Bukkit.getScheduler().runTaskLater(this, () -> {
+                if (w.getBlockAt(x, y, z).getType() == Material.SPRUCE_PLANKS) { w.getBlockAt(x, y, z).setType(Material.AIR, false); gone.add(k); w.playSound(new Location(w, x + .5, y + .5, z + .5), Sound.BLOCK_WOOD_BREAK, 0.9f, 0.8f); }
+            }, 20L);
+            Bukkit.getScheduler().runTaskLater(this, () -> {
+                if (gone.remove(k) && w.getBlockAt(x, y, z).getType() == Material.AIR) w.getBlockAt(x, y, z).setType(Material.SPRUCE_PLANKS, false);
+                shaking.remove(k);
+            }, 120L);
+        }
+    }
 
     void load() {
         reloadConfig();
@@ -81,6 +109,8 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
             s.start = ints(c.getString("start")); s.finish = ints(c.getString("finish")); s.region = ints(c.getString("region"));
             s.spawn = loc(w, c.getString("spawn")); s.board = c.getString("board") == null ? null : loc(w, c.getString("board"));
             for (String cp : c.getStringList("checkpoints")) s.cps.add(ints(cp));
+            s.maxFalls = c.getInt("max-falls", 0);
+            for (String b : c.getStringList("crumble")) { int[] q = ints(b); if (q.length == 3) s.crumble.add(key(q[0], q[1], q[2])); }
             if (s.start.length != 6 || s.finish.length != 6 || s.region.length != 4) { getLogger().warning("Stage " + k + " has a bad box, skipped."); continue; }
             stages.put(s.n, s);
             if (s.board != null) { Board b = new Board(); b.loc = s.board; b.what = "stage"; b.stage = s.n; boards.add(b); }
@@ -176,6 +206,7 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
         }
         if (in(s.finish, to)) { finish(p, r, s); return; }
         if (to.getBlock().getType() == Material.LAVA) { fall(p, r, s); return; }
+        if (p.isOnGround()) crumble(s, to);
         if (p.isOnGround()) for (int i = r.cp + 1; i < s.cps.size(); i++) {
             int[] c = s.cps.get(i);
             if (Math.abs(to.getX() - (c[0] + .5)) <= 1.5 && Math.abs(to.getZ() - (c[1] + .5)) <= 1.5) {
@@ -200,13 +231,16 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
         long b = best(id, s.n);
         p.sendTitle("\u00a76Stage " + s.n, "\u00a7f" + s.name, 5, 40, 10);
         p.sendMessage(PRE + "Stage " + s.n + ", \u00a7e" + s.name + "\u00a7f. The clock starts when you step off the ledge." + (b > 0 ? " Your best: \u00a7e" + fmt(b) : "")
-            + (s.cps.isEmpty() ? " \u00a7cNo checkpoints here: a fall sends you back to the start." : ""));
+            + (s.cps.isEmpty() ? " \u00a7cNo checkpoints here: a fall sends you back to the start." : s.maxFalls > 0 ? " \u00a7c" + s.maxFalls + " falls and you start the stage over." : ""));
     }
 
     void fall(Player p, Run r, Stage s) {
         long now = System.currentTimeMillis();
         if (now - r.lastFall < 400) return;
         r.lastFall = now; r.falls++;
+        boolean out = s.maxFalls > 0 && r.falls >= s.maxFalls;
+        if (out) { r.cpLoc = null; p.sendMessage(PRE + "\u00a7cThat was fall " + r.falls + " of " + s.maxFalls + ". \u00a7fBack to the start of the stage, with a fresh clock."); }
+        else if (s.maxFalls > 0 && r.cpLoc != null) p.sendActionBar(Component.text("\u00a7cFall " + r.falls + " of " + s.maxFalls));
         Location back = r.cpLoc != null ? r.cpLoc : s.spawn;
         p.setFallDistance(0f); p.setFireTicks(0);
         tp(p, back);
@@ -328,7 +362,7 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
     String boardText(Board b) {
         StringBuilder sb = new StringBuilder();
         if (b.what.equals("help")) {
-            sb.append("\u00a76\u00a7lThe Trials of Dunmarrow\n\u00a7fSeven stages. Each one opens the next.\n\u00a7fThe clock starts when you step off the first ledge.\n\u00a7fFall in the lava and you go back to your last checkpoint.\n\u00a7eBeat stage ").append(missionStage)
+            sb.append("\u00a76\u00a7lThe Trials of Dunmarrow\n\u00a7fSeven stages. Each one opens the next.\n\u00a7fThe clock starts when you step off the first ledge.\n\u00a7fFall in the lava and you go back to your last checkpoint.\n\u00a7fFrom stage 4 on, three falls send you back to the start.\n\u00a7eBeat stage ").append(missionStage)
               .append(" to earn the Dunmarrow Shard.\n\u00a7cThe stages after it have no checkpoints.\n\u00a77/trials shows your times. /trials top <stage> shows the best.");
             return sb.toString();
         }
