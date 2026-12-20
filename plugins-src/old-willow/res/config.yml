@@ -1,0 +1,23 @@
+world: world
+willow:
+  x: 0
+  z: 0
+  y: 64
+  y-range: 10
+  grab-radius: 9
+  hold-radius: 12
+  grab-seconds: 3
+  free-seconds: 120
+hollow:
+  spawn: [0.5, 60, 0.5, 0]
+  exit-box: [0, 0, 0, 0, 0, 0]
+  relic-block: [0, 0, 0]
+outside:
+  spawn: [0.5, 64, 0.5, 0]
+relic:
+  item: MANGROVE_PROPAGULE
+  name: "§2Heart of the Old Willow"
+  lore:
+    - "§7A seed that was warm when you took it."
+    - "§8Old Forest relic"
+  commands: []
