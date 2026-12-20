@@ -15,7 +15,10 @@ capitals:
     name: Hollowmere
     enabled: true
     sale-percent: 25          # share of the homes that can be bought for now; /homes admin limit <capital> <percent> raises it
-    marker: LANTERN           # the lit lamp that appears when a home is bought
+    marker: LANTERN           # the pair of lit lamps on the gate posts that appear when a home is bought
+    lamp-forward: 3           # how far in front of the door the gate posts stand
+    lamp-up: 1                # lamp height above the door's lower block
+    strip-builtin-lamps: true # unsold homes get their built-in gate lanterns removed
     price: {s: 16, m: 32, l: 64}
   valcrest:
     name: Valcrest

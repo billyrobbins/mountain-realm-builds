@@ -50,15 +50,15 @@ public final class RealmHomes extends JavaPlugin implements Listener {
         int nx, nz;               // outward direction from the house to its door
         UUID owner; String ownerName; long since;
         final Set<UUID> friends = new LinkedHashSet<>();
-        int[] mark;               // lamp position or null
-        String markOrig;          // block data the lamp replaced
+        final List<int[]> marks = new ArrayList<>();   // the two gate lamps
+        int[] legacy;             // old single lamp from 1.0/1.1, removed on first sync
         final Set<String> placed = new HashSet<>();
         boolean has(int x, int y, int z) { return x >= min[0] && x <= max[0] && y >= min[1] && y <= max[1] && z >= min[2] && z <= max[2]; }
         boolean isDoor(int x, int y, int z) { return x == door[0] && z == door[2] && (y == door[1] || y == door[1] + 1); }
         boolean member(UUID u) { return u.equals(owner) || friends.contains(u); }
     }
     static final class Cap {
-        String id, name; boolean enabled; int percent = 25; Material marker = Material.LANTERN;
+        String id, name; boolean enabled; int percent = 25; Material marker = Material.LANTERN; int lampForward = 3, lampUp = 1; boolean strip = false;
         final Map<String, Integer> price = new HashMap<>();
         final List<Plot> plots = new ArrayList<>();
         int[] bmin = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE}, bmax = {Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
@@ -79,6 +79,7 @@ public final class RealmHomes extends JavaPlugin implements Listener {
         dataFile = new File(getDataFolder(), "homes.yml");
         reload();
         getServer().getPluginManager().registerEvents(this, this);
+        Bukkit.getScheduler().runTask(this, () -> { if (world != null) for (org.bukkit.Chunk ch : world.getLoadedChunks()) syncChunk(ch.getX(), ch.getZ()); });
     }
 
     private static Component t(String s, NamedTextColor c) { return Component.text(s, c); }
@@ -104,6 +105,7 @@ public final class RealmHomes extends JavaPlugin implements Listener {
             Cap cap = new Cap(); cap.id = id; cap.name = c.getString("name", id); cap.enabled = c.getBoolean("enabled", false); cap.percent = c.getInt("sale-percent", 25);
             Material m = Material.matchMaterial(c.getString("marker", "LANTERN"));
             cap.marker = m != null ? m : Material.LANTERN;
+            cap.lampForward = c.getInt("lamp-forward", 3); cap.lampUp = c.getInt("lamp-up", 1); cap.strip = c.getBoolean("strip-builtin-lamps", id.equals("hollowmere"));
             ConfigurationSection pr = c.getConfigurationSection("price");
             if (pr != null) for (String k : pr.getKeys(false)) cap.price.put(k, pr.getInt(k));
             var in = getResource("capitals/" + id + ".yml");
@@ -132,8 +134,8 @@ public final class RealmHomes extends JavaPlugin implements Listener {
                     pl.since = data.getLong(base + ".since");
                     for (String f : data.getStringList(base + ".friends")) pl.friends.add(UUID.fromString(f));
                     List<Integer> mk = data.getIntegerList(base + ".mark");
-                    if (mk.size() == 3) pl.mark = new int[]{mk.get(0), mk.get(1), mk.get(2)};
-                    pl.markOrig = data.getString(base + ".markOrig");
+                    if (mk.size() == 3) pl.legacy = new int[]{mk.get(0), mk.get(1), mk.get(2)};
+                    for (String m2 : data.getStringList(base + ".marks")) { String[] q = m2.split(","); pl.marks.add(new int[]{Integer.parseInt(q[0]), Integer.parseInt(q[1]), Integer.parseInt(q[2])}); }
                     pl.placed.addAll(data.getStringList(base + ".placed"));
                 }
                 cap.plots.add(pl);
@@ -152,8 +154,8 @@ public final class RealmHomes extends JavaPlugin implements Listener {
         else {
             data.set(base + ".owner", p.owner.toString()); data.set(base + ".name", p.ownerName); data.set(base + ".since", p.since);
             data.set(base + ".friends", p.friends.stream().map(UUID::toString).toList());
-            data.set(base + ".mark", p.mark == null ? null : List.of(p.mark[0], p.mark[1], p.mark[2]));
-            data.set(base + ".markOrig", p.markOrig);
+            data.set(base + ".mark", p.legacy == null ? null : List.of(p.legacy[0], p.legacy[1], p.legacy[2]));
+            data.set(base + ".marks", p.marks.stream().map(m -> m[0] + "," + m[1] + "," + m[2]).toList());
             data.set(base + ".placed", new ArrayList<>(p.placed));
         }
         flush();
@@ -188,38 +190,61 @@ public final class RealmHomes extends JavaPlugin implements Listener {
     private static String sizeName(String s) { return s.equals("s") ? "small" : s.equals("l") ? "large" : "medium"; }
 
     // ---------- the lit lamp ----------
+    private boolean isLamp(Material m) { return m.name().endsWith("LANTERN"); }
+    private int[][] lampSpots(Plot p) {
+        int fw = p.cap.lampForward, up = p.cap.lampUp;
+        int sx = p.nz, sz = p.nx;   // sideways, perpendicular to the door direction
+        return new int[][]{
+            {p.door[0] + p.nx * fw + sx, p.door[1] + up, p.door[2] + p.nz * fw + sz},
+            {p.door[0] + p.nx * fw - sx, p.door[1] + up, p.door[2] + p.nz * fw - sz}};
+    }
+    /** Lit lanterns on the gate posts: they appear when a home is bought. */
     private void placeMarker(Plot p) {
-        int[][] opts = {
-            {p.door[0] + p.nx, p.door[1] + 2, p.door[2] + p.nz, 1},                       // hanging over the door
-            {p.door[0] + p.nx + p.nz, p.door[1], p.door[2] + p.nz + p.nx, 0},             // standing beside the door, one side
-            {p.door[0] + p.nx - p.nz, p.door[1], p.door[2] + p.nz - p.nx, 0},             // the other side
-            {p.door[0] + p.nx * 2 + p.nz, p.door[1], p.door[2] + p.nz * 2 + p.nx, 0},
-        };
-        for (int[] o : opts) {
+        p.marks.clear();
+        for (int[] o : lampSpots(p)) {
             Block b = world.getBlockAt(o[0], o[1], o[2]);
-            Material cur = b.getType();
-            boolean free = cur.isAir() || cur == Material.SHORT_GRASS || cur == Material.TALL_GRASS || cur.name().contains("FLOWER") || cur.name().contains("TULIP") || cur.name().equals("FERN") || cur == Material.POPPY || cur == Material.DANDELION;
-            if (!free) continue;
-            boolean hang = o[3] == 1;
-            Block sup = hang ? b.getRelative(0, 1, 0) : b.getRelative(0, -1, 0);
-            if (!sup.getType().isSolid()) continue;
-            p.markOrig = b.getBlockData().getAsString();
+            Block below = b.getRelative(0, -1, 0);
+            if (!(b.getType().isAir() || isLamp(b.getType()) || b.isReplaceable())) continue;
+            if (!below.getType().isSolid() && !below.getType().name().endsWith("FENCE")) continue;
             b.setType(p.cap.marker, false);
-            BlockData bd = b.getBlockData();
-            if (bd instanceof Lantern l) { l.setHanging(hang); b.setBlockData(l, false); }
-            p.mark = new int[]{o[0], o[1], o[2]};
-            return;
+            if (b.getBlockData() instanceof Lantern l) { l.setHanging(false); b.setBlockData(l, false); }
+            p.marks.add(new int[]{o[0], o[1], o[2]});
         }
-        p.mark = null; p.markOrig = null;
-        getLogger().warning("No spot for the lamp at " + p.cap.id + " home " + p.n + " (door " + Arrays.toString(p.door) + ")");
+        if (p.marks.isEmpty()) getLogger().warning("No spot for the gate lamps at " + p.cap.id + " home " + p.n);
     }
     private void removeMarker(Plot p) {
-        if (p.mark == null) return;
-        Block b = world.getBlockAt(p.mark[0], p.mark[1], p.mark[2]);
-        if (b.getType() == p.cap.marker) {
-            try { b.setBlockData(Bukkit.createBlockData(p.markOrig == null ? "minecraft:air" : p.markOrig), false); } catch (Exception e) { b.setType(Material.AIR, false); }
+        for (int[] m : p.marks) { Block b = world.getBlockAt(m[0], m[1], m[2]); if (isLamp(b.getType())) b.setType(Material.AIR, false); }
+        p.marks.clear();
+    }
+    private void stripUnsold(Plot p) {
+        if (!p.cap.strip) return;
+        for (int[] o : lampSpots(p)) { Block b = world.getBlockAt(o[0], o[1], o[2]); if (isLamp(b.getType())) b.setType(Material.AIR, false); }
+    }
+    private boolean isMark(Plot p, Block b) {
+        for (int[] m : p.marks) if (b.getX() == m[0] && b.getY() == m[1] && b.getZ() == m[2]) return true;
+        return false;
+    }
+    /** Bring a home's lamps in line with its owner state; runs as its chunk loads. */
+    private void sync(Plot p) {
+        if (p.legacy != null) {
+            Block b = world.getBlockAt(p.legacy[0], p.legacy[1], p.legacy[2]);
+            if (isLamp(b.getType())) b.setType(Material.AIR, false);
+            p.legacy = null;
+            if (p.owner != null) { placeMarker(p); }
+            save(p);
+            return;
         }
-        p.mark = null; p.markOrig = null;
+        if (p.owner == null) { stripUnsold(p); return; }
+        if (p.marks.isEmpty()) { placeMarker(p); save(p); return; }
+        for (int[] m : p.marks) { Block b = world.getBlockAt(m[0], m[1], m[2]); if (b.getType().isAir()) { b.setType(p.cap.marker, false); } }
+    }
+    private void syncChunk(int cx, int cz) {
+        for (Cap c : caps.values()) { if (!c.enabled) continue; for (Plot p : c.plots) if ((p.door[0] >> 4) == cx && (p.door[2] >> 4) == cz && world.isChunkLoaded(cx, cz)) sync(p); }
+    }
+    @EventHandler public void onChunk(org.bukkit.event.world.ChunkLoadEvent e) {
+        if (e.getWorld() != world) return;
+        int cx = e.getChunk().getX(), cz = e.getChunk().getZ();
+        Bukkit.getScheduler().runTask(this, () -> syncChunk(cx, cz));
     }
 
     // ---------- money ----------
@@ -390,7 +415,7 @@ public final class RealmHomes extends JavaPlugin implements Listener {
                 else { p.owner = op.getUniqueId(); p.ownerName = op.getName(); }
                 save(p); say(s, "Owner set.");
             }
-            case "marker" -> { Cap c = a.length > 2 ? cap(a[2]) : null; Plot p = c != null && a.length > 3 ? plot(c, a[3]) : null; if (p == null || p.owner == null) { err(s, "marker <capital> <no> (home must be owned)"); return; } removeMarker(p); placeMarker(p); save(p); say(s, p.mark == null ? "No spot found." : "Lamp placed at " + Arrays.toString(p.mark)); }
+            case "marker" -> { Cap c = a.length > 2 ? cap(a[2]) : null; Plot p = c != null && a.length > 3 ? plot(c, a[3]) : null; if (p == null || p.owner == null) { err(s, "marker <capital> <no> (home must be owned)"); return; } removeMarker(p); placeMarker(p); save(p); say(s, p.marks.isEmpty() ? "No spot found." : p.marks.size() + " lamps placed"); }
             case "setledger" -> {
                 if (!(s instanceof Player pl)) return;
                 Cap c = a.length > 2 ? cap(a[2]) : null; Block b = pl.getTargetBlockExact(6);
@@ -492,7 +517,7 @@ public final class RealmHomes extends JavaPlugin implements Listener {
         Plot p = plotAt(e.getBlock()); if (p == null || p.owner == null) return;
         Player pl = e.getPlayer();
         if (p.member(pl.getUniqueId())) {
-            if (p.mark != null && e.getBlock().getX() == p.mark[0] && e.getBlock().getY() == p.mark[1] && e.getBlock().getZ() == p.mark[2]) { e.setCancelled(true); return; }
+            if (isMark(p, e.getBlock())) { e.setCancelled(true); return; }
             e.setCancelled(false);
             p.placed.add(key(e.getBlock())); save(p);
         } else if (!admin(pl)) e.setCancelled(true);
@@ -502,7 +527,7 @@ public final class RealmHomes extends JavaPlugin implements Listener {
     public void onBreak(BlockBreakEvent e) {
         Plot p = plotAt(e.getBlock()); if (p == null || p.owner == null) return;
         Player pl = e.getPlayer(); Block b = e.getBlock();
-        if (p.mark != null && b.getX() == p.mark[0] && b.getY() == p.mark[1] && b.getZ() == p.mark[2] && !admin(pl)) { e.setCancelled(true); return; }
+        if (isMark(p, b) && !admin(pl)) { e.setCancelled(true); return; }
         if (admin(pl)) return;
         if (p.member(pl.getUniqueId())) {
             String k = key(b);
