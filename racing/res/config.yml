@@ -1,0 +1,32 @@
+# RealmRaces. Coordinates are world coordinates.
+world: world
+countdown-seconds: 20      # head-to-head lobby wait once 2 players are queued
+max-racers: 4
+max-run-seconds: 900
+reset-penalty-seconds: 5
+# commands run when a player reaches 1/10/25/50/100 finished runs on any course (%player%)
+tier-commands:
+  1: []
+  10: []
+  25: []
+  50: []
+  100: []
+courses:
+  highmead-oval:
+    title: "Highmead Oval"
+    type: horse
+    laps: 3
+    start: [12958.5, 71, 150.5, -90]
+    checkpoints:
+      - [13009.0, 71, 142.6, 9]
+      - [13038.3, 71, 122.5, 9]
+      - [13049.0, 71, 95.0, 9]
+      - [13038.3, 71, 67.5, 9]
+      - [13009.0, 71, 47.4, 9]
+      - [12969.0, 71, 40.0, 9]
+      - [12929.0, 71, 47.4, 9]
+      - [12899.7, 71, 67.5, 9]
+      - [12889.0, 71, 95.0, 9]
+      - [12899.7, 71, 122.5, 9]
+      - [12929.0, 71, 142.6, 9]
+      - [12969.0, 71, 150.0, 9]

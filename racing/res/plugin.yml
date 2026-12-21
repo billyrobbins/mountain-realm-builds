@@ -1,0 +1,13 @@
+name: RealmRaces
+main: realmraces.RealmRaces
+version: 1.0.0
+api-version: '1.21'
+description: Horse and boat races with checkpoints, time trials, head-to-head and leaderboards.
+commands:
+  race:
+    description: Races
+    usage: /race [join <course> [solo|h2h]|leave|reset|top <course>|list|me]
+    aliases: [races]
+permissions:
+  realmraces.admin:
+    default: op
