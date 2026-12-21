@@ -1,0 +1,14 @@
+{
+ "pack": {
+  "description": "Crownfall: golden-leaf biome for Aurelwood",
+  "pack_format": 121,
+  "min_format": [
+   121,
+   0
+  ],
+  "max_format": [
+   121,
+   0
+  ]
+ }
+}
