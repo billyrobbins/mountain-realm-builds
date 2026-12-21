@@ -1,0 +1,58 @@
+world: world
+# Where players land when they leave, win or lose (the Hall of Arms centre).
+hall: {x: -9936.5, y: 97.0, z: -3214.5, yaw: 90.0}
+# Multiplies mob health. 1.0 = as designed. Raise or lower after playtests.
+difficulty: 1.0
+round-time-seconds: 300
+allowed-commands: [tournament, tour, msg, tell, r, w]
+# Console commands when a player wins (placeholder %player%). Seal/shard hook, empty until that system exists.
+win-commands: []
+first-win-commands: []
+crowd:
+  count: 300
+  min-gap: 2.3
+  banner-every: 14
+crucible:
+  center-x: -10060.0
+  center-z: -3215.0
+  floor-y: 89.0
+  box: [-10094, 89, -3261, -10026, 101, -3169]
+rounds:
+  "1":
+    title: "Zombie Brutes (Sword Pit)"
+    tip: "Hit, step back, hit again. Keep your shield up between swings. Two brutes: fight them one at a time."
+    pit: SwordPit
+    player: [-9989.5, 93, -3084.5, 180]
+    mob: [-9989.5, 93, -3098.5]
+    spread-x: 4
+    box: [-10002, 93, -3105, -9978, 104, -3081]
+  "2":
+    title: "Skeleton Archers (Archery Pit)"
+    tip: "Do not stand still. Use cover and strafe, shield up when they draw. Bow and arrows are in your hotbar."
+    pit: ArcheryPit
+    player: [-10005.5, 93, -3336.5, -90]
+    mob: [-9975.5, 93, -3336.5]
+    spread-z: 4
+    box: [-10010, 93, -3349, -9970, 104, -3325]
+  "3":
+    title: "Pillager Squad (Mace Pit)"
+    tip: "Three crossbows. Climb the pillars, then smash down with the mace. Wind charges launch you up."
+    pit: MacePit
+    player: [-10069.5, 93, -3333.5, -90]
+    mob: [-10051.5, 93, -3333.5]
+    spread-z: 3
+    box: [-10072, 93, -3349, -10048, 112, -3325]
+  "4":
+    title: "Vindicator Duelist (Netherite Pit)"
+    tip: "Fast and hard-hitting. Block, wait for the swing, hit back. Golden apples in your hotbar."
+    pit: NetheritePit
+    player: [-10059.5, 93, -3084.5, 180]
+    mob: [-10059.5, 93, -3098.5]
+    box: [-10072, 93, -3105, -10048, 104, -3081]
+  "5":
+    title: "The Champion of Deepwall (the Crucible)"
+    tip: "The whole crowd is watching. At half health the Champion enrages and calls two guards."
+    pit: Crucible
+    player: [-10059.5, 89, -3184.5, 180]
+    mob: [-10059.5, 89, -3238.5]
+    box: [-10094, 89, -3261, -10026, 101, -3169]
