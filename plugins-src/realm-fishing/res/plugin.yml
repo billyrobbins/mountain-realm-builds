@@ -1,0 +1,23 @@
+name: RealmFishing
+main: fishing.RealmFishing
+version: 1.0.0
+api-version: '1.21'
+description: Fishing spots with rare named fish, a fishing journal, and timed derbies.
+commands:
+  journal:
+    description: Open your fishing journal
+    usage: /journal
+    aliases: [fishjournal, fj]
+  fishtop:
+    description: Fishing leaderboards
+    usage: /fishtop [spot]
+  derby:
+    description: Fishing derby
+    usage: /derby | /derby start <spot|all> <minutes> <biggest|most> | stop | status
+  fishing:
+    description: Fishing admin
+    usage: /fishing spots | setspot <id> [radius] | give <player> <fish> | reset <player> | reload
+    permission: realmfishing.admin
+permissions:
+  realmfishing.admin:
+    default: op

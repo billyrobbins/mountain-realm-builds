@@ -1,0 +1,245 @@
+# RealmFishing config
+# Chance that a normal catch inside a spot becomes a named fish
+named-chance: 0.25
+# extra chance per Luck of the Sea level
+luck-named-bonus: 0.02
+# Relative weight of each tier among the fish a spot can give right now
+tier-weights:
+  common: 60
+  uncommon: 28
+  rare: 10
+  legendary: 2
+# Luck of the Sea level L multiplies rare and legendary weights by (1 + L * this)
+luck-rare-multiplier: 0.25
+# Hooks (commands run as console; %player% %spot% %place% replaced). Empty = nothing but the trophy item.
+rewards:
+  give-trophies: true
+  spot-complete-commands: []
+  grand-commands: []
+derby:
+  win-commands: []
+spots:
+  bywater-pond:
+    name: "Hamlet Pond (Bywater)"
+    world: world
+    x: -4058
+    z: -2367
+    radius: 22
+    hidden: false
+    active: true
+    hint: "The hamlet's quiet pond."
+    fish:
+      - {id: mudcap-carp, name: "Mudcap Carp", tier: common, min: 20, max: 45, cond: "always"}
+      - {id: lantern-tench, name: "Lantern Tench", tier: uncommon, min: 30, max: 60, cond: "always"}
+      - {id: burrow-perch, name: "Burrow Perch", tier: rare, min: 40, max: 75, cond: "dawn"}
+      - {id: old-hob, name: "Old Hob the Pond King", tier: legendary, min: 90, max: 170, cond: "night+rain"}
+  bywater-lake:
+    name: "Ferry Lake (Bywater)"
+    world: world
+    x: -3463
+    z: -2402
+    radius: 55
+    hidden: false
+    active: true
+    hint: "The wide lake the ferry crosses."
+    fish:
+      - {id: ferrymans-roach, name: "Ferryman's Roach", tier: common, min: 20, max: 45, cond: "always"}
+      - {id: bellwater-pike, name: "Bellwater Pike", tier: uncommon, min: 35, max: 75, cond: "always"}
+      - {id: silt-eel, name: "Silt Eel", tier: rare, min: 50, max: 100, cond: "night"}
+      - {id: lady-of-the-lake-trout, name: "Lady of the Lake Trout", tier: legendary, min: 90, max: 170, cond: "dawn+rain"}
+  old-forest-pond:
+    name: "Old Forest Stream (Withywindle)"
+    world: world
+    x: -2866
+    z: -2350
+    radius: 40
+    hidden: false
+    active: true
+    hint: "The slow stream under the Old Willow."
+    fish:
+      - {id: willow-root-chub, name: "Willow-root Chub", tier: common, min: 20, max: 45, cond: "always"}
+      - {id: mossback-catfish, name: "Mossback Catfish", tier: uncommon, min: 35, max: 80, cond: "always"}
+      - {id: greybark-eel, name: "Greybark Eel", tier: rare, min: 50, max: 110, cond: "night"}
+      - {id: withy-sturgeon, name: "Withy Sturgeon", tier: legendary, min: 110, max: 200, cond: "night+rain"}
+  crossway-lake:
+    name: "Crossway Lake (Bree)"
+    world: world
+    x: -335
+    z: 225
+    radius: 70
+    hidden: false
+    active: true
+    hint: "The lake by the west jetty."
+    fish:
+      - {id: wayfarers-bream, name: "Wayfarer's Bream", tier: common, min: 20, max: 45, cond: "always"}
+      - {id: lamplight-perch, name: "Lamplight Perch", tier: uncommon, min: 30, max: 60, cond: "night"}
+      - {id: mirebrook-pike, name: "Mirebrook Pike", tier: rare, min: 50, max: 100, cond: "always"}
+      - {id: prancing-pike, name: "The Prancing Pike", tier: legendary, min: 100, max: 190, cond: "night"}
+  eldwood-river:
+    name: "Eldwood River (Rivendell)"
+    world: world
+    x: -1250
+    z: -2400
+    radius: 150
+    hidden: false
+    active: true
+    hint: "The bright river below the waterfalls."
+    fish:
+      - {id: silverfin-trout, name: "Silverfin Trout", tier: common, min: 20, max: 50, cond: "always"}
+      - {id: mistfall-salmon, name: "Mistfall Salmon", tier: uncommon, min: 40, max: 80, cond: "always"}
+      - {id: elvenglass-minnow, name: "Elvenglass Minnow", tier: rare, min: 15, max: 30, cond: "dawn"}
+      - {id: evenstar-salmon, name: "Evenstar Salmon", tier: legendary, min: 100, max: 190, cond: "night"}
+  aurelwood-lake:
+    name: "Aurelwood Lake (Lothlorien)"
+    world: world
+    x: -3253
+    z: 11235
+    radius: 80
+    hidden: false
+    active: true
+    hint: "Beneath the golden trees."
+    fish:
+      - {id: goldleaf-carp, name: "Goldleaf Carp", tier: common, min: 20, max: 50, cond: "always"}
+      - {id: moonpool-bream, name: "Moonpool Bream", tier: uncommon, min: 30, max: 65, cond: "night"}
+      - {id: lamp-eyed-perch, name: "Lamp-eyed Perch", tier: rare, min: 40, max: 80, cond: "always"}
+      - {id: mallorn-koi, name: "Mallorn Koi", tier: legendary, min: 90, max: 170, cond: "dawn"}
+  deepwall-pool:
+    name: "Deepwall Waterfall Pool (Helm's Deep)"
+    world: world
+    x: -10025
+    z: -3215
+    radius: 250
+    hidden: false
+    active: true
+    hint: "Where the falls meet the gorge."
+    fish:
+      - {id: cragwater-trout, name: "Cragwater Trout", tier: common, min: 20, max: 50, cond: "always"}
+      - {id: stonebiter-pike, name: "Stonebiter Pike", tier: uncommon, min: 40, max: 85, cond: "always"}
+      - {id: aglarond-cave-fish, name: "Aglarond Cave-fish", tier: rare, min: 20, max: 45, cond: "night"}
+      - {id: hornburg-sturgeon, name: "Hornburg Sturgeon", tier: legendary, min: 110, max: 200, cond: "rain"}
+  ironspire-pits:
+    name: "Ironspire Flooded Pits (Isengard)"
+    world: world
+    x: 0
+    z: 6050
+    radius: 120
+    hidden: false
+    active: true
+    hint: "The drowned works below the spire."
+    fish:
+      - {id: ent-flood-pike, name: "Ent-flood Pike", tier: common, min: 25, max: 55, cond: "always"}
+      - {id: smokewater-chub, name: "Smokewater Chub", tier: uncommon, min: 25, max: 55, cond: "always"}
+      - {id: rusted-perch, name: "Rusted Perch", tier: rare, min: 40, max: 80, cond: "thunder"}
+      - {id: drowned-wizard-carp, name: "The Drowned Wizard Carp", tier: legendary, min: 100, max: 190, cond: "night+rain"}
+  highmead-river:
+    name: "Highmead River (Snowbourn)"
+    world: world
+    x: 13284
+    z: 170
+    radius: 250
+    hidden: false
+    active: true
+    hint: "The cold stream below the golden hall."
+    fish:
+      - {id: horsemarch-trout, name: "Horsemarch Trout", tier: common, min: 20, max: 50, cond: "always"}
+      - {id: windgrass-bream, name: "Windgrass Bream", tier: uncommon, min: 30, max: 65, cond: "always"}
+      - {id: banner-salmon, name: "Banner Salmon", tier: rare, min: 50, max: 100, cond: "dawn"}
+      - {id: golden-hall-salmon, name: "Golden Hall Salmon", tier: legendary, min: 100, max: 190, cond: "dawn+rain"}
+  kingsfell-lake:
+    name: "Kingsfell Lake (Esgaroth)"
+    world: world
+    x: 8200
+    z: -9330
+    radius: 250
+    hidden: false
+    active: true
+    hint: "The long lake in the shadow of the mountain."
+    fish:
+      - {id: dalewater-bream, name: "Dalewater Bream", tier: common, min: 20, max: 50, cond: "always"}
+      - {id: raftmans-perch, name: "Raftman's Perch", tier: uncommon, min: 30, max: 65, cond: "always"}
+      - {id: ember-trout, name: "Ember Trout", tier: rare, min: 40, max: 85, cond: "night"}
+      - {id: smaug-scale-pike, name: "The Drake-scale Pike", tier: legendary, min: 100, max: 200, cond: "night+thunder"}
+  dunmarrow-deeps:
+    name: "Dunmarrow Deeps (Moria)"
+    world: world
+    x: -9000
+    z: 3500
+    radius: 200
+    hidden: false
+    active: true
+    hint: "Black water under the mountain."
+    fish:
+      - {id: deepdelver-eel, name: "Deepdelver Eel", tier: common, min: 30, max: 70, cond: "always"}
+      - {id: lampless-tench, name: "Lampless Tench", tier: uncommon, min: 25, max: 55, cond: "always"}
+      - {id: mithril-scale-trout, name: "Mithril-scale Trout", tier: rare, min: 40, max: 80, cond: "thunder"}
+      - {id: watchers-lure-fish, name: "The Watcher's Lure Fish", tier: legendary, min: 100, max: 200, cond: "night"}
+  silverhaven-coast:
+    name: "Silverhaven Coast (Grey Havens)"
+    world: world
+    x: -13750
+    z: 7750
+    radius: 200
+    hidden: false
+    active: true
+    hint: "The grey sea west of the harbour."
+    fish:
+      - {id: tidewalker-cod, name: "Tidewalker Cod", tier: common, min: 30, max: 70, cond: "always"}
+      - {id: lantern-mackerel, name: "Lantern Mackerel", tier: uncommon, min: 25, max: 50, cond: "night"}
+      - {id: greyhaven-herring, name: "Greyhaven Herring", tier: rare, min: 20, max: 40, cond: "dawn"}
+      - {id: last-ship-swordfish, name: "Last Ship Swordfish", tier: legendary, min: 150, max: 300, cond: "dawn+thunder"}
+  gollum-pool:
+    name: "Gollum's Cave Pool"
+    world: world
+    x: -3775
+    z: -2440
+    radius: 30
+    hidden: true
+    active: true
+    hint: "Something pale waits in the dark below the hills of the east road."
+    fish:
+      - {id: pale-cave-fish, name: "Pale Cave-fish", tier: common, min: 15, max: 35, cond: "always"}
+      - {id: blind-eel, name: "Blind Eel", tier: uncommon, min: 30, max: 70, cond: "always"}
+      - {id: riddle-carp, name: "Riddle Carp", tier: rare, min: 40, max: 80, cond: "always"}
+      - {id: the-slimy-precious, name: "The Slimy Precious", tier: legendary, min: 20, max: 60, cond: "night"}
+  gloomweald-stream:
+    name: "Gloomweald Black Stream (Mirkwood)"
+    world: world
+    x: 4500
+    z: -6500
+    radius: 250
+    hidden: true
+    active: true
+    hint: "A dark water beneath a darker forest; spiders watch the banks."
+    fish:
+      - {id: webshade-chub, name: "Webshade Chub", tier: common, min: 20, max: 45, cond: "always"}
+      - {id: spiderbite-eel, name: "Spiderbite Eel", tier: uncommon, min: 35, max: 75, cond: "always"}
+      - {id: darkwater-perch, name: "Darkwater Perch", tier: rare, min: 40, max: 80, cond: "night"}
+      - {id: black-stream-sturgeon, name: "Black Stream Sturgeon", tier: legendary, min: 110, max: 200, cond: "rain"}
+  argonath-river:
+    name: "Argonath Gorge River"
+    world: world
+    x: 6032
+    z: 6532
+    radius: 150
+    hidden: true
+    active: true
+    hint: "Between two silent kings the river runs deep."
+    fish:
+      - {id: kingsgate-salmon, name: "Kingsgate Salmon", tier: common, min: 25, max: 60, cond: "always"}
+      - {id: gorge-pike, name: "Gorge Pike", tier: uncommon, min: 40, max: 85, cond: "always"}
+      - {id: stonehand-bass, name: "Stonehand Bass", tier: rare, min: 40, max: 85, cond: "dawn"}
+      - {id: isildurs-sturgeon, name: "Isildur's Sturgeon", tier: legendary, min: 120, max: 220, cond: "night"}
+  henneth-pool:
+    name: "Hidden Ranger Pool (Henneth Annun)"
+    world: world
+    x: 0
+    z: 0
+    radius: 40
+    hidden: true
+    active: false
+    hint: "Behind the falls the rangers keep their last secret."
+    fish:
+      - {id: falls-trout, name: "Falls Trout", tier: common, min: 20, max: 50, cond: "always"}
+      - {id: rangers-char, name: "Ranger's Char", tier: uncommon, min: 25, max: 55, cond: "always"}
+      - {id: hollowfall-salmon, name: "Hollowfall Salmon", tier: rare, min: 45, max: 90, cond: "dawn"}
+      - {id: faramirs-silver-trout, name: "Faramir's Silver Trout", tier: legendary, min: 90, max: 170, cond: "night"}
