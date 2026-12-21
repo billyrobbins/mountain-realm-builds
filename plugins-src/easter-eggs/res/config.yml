@@ -1,0 +1,61 @@
+world: world
+night-from: 13000
+night-to: 23000
+weathertop:
+  centre: [-3630, 151, -2295]
+  ring-radius: 13
+  rune: [-3630, 153, -2311]
+  cap: [-3630, 151, -2309]
+  chest: [-3627, 143, -2308]
+  open-seconds: 12
+trolls:
+  chests:
+    - [-3513, 129, -2276]
+    - [-3514, 129, -2276]
+    - [-3518, 129, -2276]
+shelob:
+  trigger: [-3799, 94, -2362]
+  deck-y: 93
+  deck-x-min: -3800
+  deck-x-max: -3784
+  deck-z-min: -2363
+  deck-z-max: -2361
+  rebuild-seconds: 240
+  nest: [-3772, 95, -2362]
+  nest-radius: 11
+  boss-cooldown-minutes: 30
+  chests:
+    - [-3770, 95, -2371]
+    - [-3769, 95, -2371]
+gollum:
+  pool: [-3781, 82, -2431]
+  radius: 10
+  island: [-3781, 83, -2431]
+  door-min: [-3782, 82, -2419]
+  door-max: [-3780, 84, -2419]
+  door-block: DEEPSLATE_BRICKS
+  open-seconds: 30
+  chest: [-3781, 83, -2413]
+fireworks:
+  pedestal: [-3887, 138, -2442]
+  cooldown-minutes: 10
+  tubes:
+    - [-3847, 149, -2443]
+    - [-3852, 150, -2435]
+    - [-3860, 150, -2432]
+    - [-3868, 150, -2435]
+    - [-3873, 149, -2443]
+    - [-3871, 150, -2451]
+    - [-3864, 150, -2457]
+    - [-3856, 150, -2457]
+    - [-3849, 150, -2452]
+treebeard:
+  face-min: [-3628, 133, -2504]
+  face-max: [-3622, 140, -2502]
+  bowl: [-3625, 121, -2513]
+barrow:
+  centre: [-3260, 76, -2205]
+  downs-radius: 50
+  chamber: [-3261, 61, -2205]
+  chest: [-3268, 61, -2205]
+  wight-cooldown-minutes: 10
