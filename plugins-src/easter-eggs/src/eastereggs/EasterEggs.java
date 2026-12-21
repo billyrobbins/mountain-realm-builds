@@ -272,10 +272,37 @@ public class EasterEggs extends JavaPlugin implements Listener {
         Bukkit.getScheduler().runTaskLater(this, () -> { for (var en : old.entrySet()) en.getKey().setBlockData(en.getValue()); goOpened = false; }, goOpen * 20L);
     }
 
+    // ---------- Gollum's figure: a small pale thing crouched on the island, watching ----------
+    static final String FIG_TAG = "egg_gollum_fig"; UUID goFig; long goHiss;
+    void gollumFigure() {
+        if (goIsland == null) return; Location at = loc(goIsland);
+        Entity cur = goFig == null ? null : Bukkit.getEntity(goFig);
+        boolean near = false; for (Player p : world.getPlayers()) if (within(p.getLocation(), goPool, goR + 30)) { near = true; break; }
+        if (!near) return;
+        if (cur == null || cur.isDead()) {
+            for (Entity en : world.getNearbyEntities(at, 6, 6, 6)) if (en.getScoreboardTags().contains(FIG_TAG)) en.remove();
+            Stray st = world.spawn(at, Stray.class, z -> {
+                z.addScoreboardTag(FIG_TAG); z.setAI(false); z.setSilent(true); z.setInvulnerable(true); z.setPersistent(false); z.setRemoveWhenFarAway(false); z.setCanPickupItems(false);
+                z.getEquipment().clear(); z.setCollidable(false);
+                var sc = z.getAttribute(Attribute.SCALE); if (sc != null) sc.setBaseValue(.7);
+            });
+            goFig = st.getUniqueId(); cur = st;
+        }
+        Player best = null; double bd = 18 * 18;
+        for (Player p : world.getPlayers()) { if (p.getGameMode() == GameMode.SPECTATOR) continue; double d = p.getLocation().distanceSquared(cur.getLocation()); if (d < bd) { bd = d; best = p; } }
+        if (best == null) return;
+        Location a = cur.getLocation(), b = best.getEyeLocation(); double dx = b.getX() - a.getX(), dz = b.getZ() - a.getZ(), dy = b.getY() - (a.getY() + 1.2);
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz)), pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
+        cur.setRotation(yaw, pitch);
+        if (cur instanceof LivingEntity le) le.setBodyYaw(yaw);
+        if (bd < 7 * 7 && System.currentTimeMillis() > goHiss) { goHiss = System.currentTimeMillis() + 9000; world.playSound(cur.getLocation(), Sound.ENTITY_CAT_HISS, 1.4f, .55f); world.spawnParticle(Particle.SPLASH, cur.getLocation().add(0, 1, 0), 12, .3, .3, .3, .02); }
+    }
+    @Override public void onDisable() { if (goFig != null) { Entity e = Bukkit.getEntity(goFig); if (e != null) e.remove(); } }
+
     // ---------- the tick ----------
     int n = 0;
     void tick() {
-        if (world == null) { world = Bukkit.getWorld(worldName); if (world == null) return; } n++; boolean nt = night(), sec = n % 2 == 0;
+        if (world == null) { world = Bukkit.getWorld(worldName); if (world == null) return; } n++; boolean nt = night(), sec = n % 2 == 0; try { gollumFigure(); } catch (Exception ex) { getLogger().warning("gollum figure: " + ex); }
         for (Player p : world.getPlayers()) {
             Location l = p.getLocation();
             if (nt && within(l, wtCentre, 60)) for (int k = 0; k < 3; k++) { double a = rnd.nextDouble() * Math.PI * 2, r = wtRing - 2 + rnd.nextDouble() * 3;
