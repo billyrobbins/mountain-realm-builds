@@ -103,7 +103,8 @@ public final class RealmHomes extends JavaPlugin implements Listener {
             if (in0 != null) {
                 YamlConfiguration def = YamlConfiguration.loadConfiguration(new InputStreamReader(in0)); defCfg = def;
                 ConfigurationSection dc = def.getConfigurationSection("capitals"); boolean ch = false;
-                if (dc != null) for (String id0 : dc.getKeys(false)) if (!getConfig().isConfigurationSection("capitals." + id0)) {
+                ConfigurationSection uc = getConfig().getConfigurationSection("capitals");
+                if (dc != null) for (String id0 : dc.getKeys(false)) if (uc == null || !uc.getKeys(false).contains(id0)) {
                     for (String k0 : dc.getConfigurationSection(id0).getKeys(true)) { Object v0 = dc.get(id0 + "." + k0); if (!(v0 instanceof ConfigurationSection)) getConfig().set("capitals." + id0 + "." + k0, v0); }
                     ch = true;
                 }
