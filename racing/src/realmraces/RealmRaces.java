@@ -30,7 +30,7 @@ public final class RealmRaces extends JavaPlugin implements Listener {
 
     final class Course {
         String id, title, type; int laps = 1;
-        double sx, sy, sz; float syaw;
+        double sx, sy, sz; float syaw; double[] exit;
         final List<double[]> cps = new ArrayList<>();
         final List<double[]> pickups = new ArrayList<>(), slowZones = new ArrayList<>(), speedZones = new ArrayList<>(), gates = new ArrayList<>();
         final Set<Material> slowBlocks = new HashSet<>(), speedBlocks = new HashSet<>();
@@ -92,6 +92,7 @@ public final class RealmRaces extends JavaPlugin implements Listener {
             c.laps = Math.max(1, s.getInt("laps", 1));
             List<Double> st = s.getDoubleList("start");
             if (st.size() < 4) continue;
+            List<Double> ex = s.getDoubleList("exit"); if (ex.size() >= 4) c.exit = new double[]{ex.get(0), ex.get(1), ex.get(2), ex.get(3)};
             c.sx = st.get(0); c.sy = st.get(1); c.sz = st.get(2); c.syaw = st.get(3).floatValue();
             for (List<?> l : s.getList("checkpoints", List.of()).stream().filter(o -> o instanceof List).map(o -> (List<?>) o).toList()) {
                 double[] d = new double[4];
@@ -414,13 +415,13 @@ public final class RealmRaces extends JavaPlugin implements Listener {
         rc.finishMs = Long.MAX_VALUE / 4;
         p.sendMessage(P + ChatColor.RED + why + " Run over.");
         if (rc.mount != null) { rc.mount.eject(); rc.mount.remove(); }
-        p.teleport(new Location(world, r.c.sx, r.c.sy, r.c.sz, r.c.syaw, 0), PlayerTeleportEvent.TeleportCause.PLUGIN);
+        p.teleport(exitLoc(r.c), PlayerTeleportEvent.TeleportCause.PLUGIN);
     }
 
     void finish(Run r, Racer rc, Player p, long ms) {
         rc.finishMs = ms;
         if (rc.mount != null) { rc.mount.eject(); rc.mount.remove(); rc.mount = null; }
-        p.teleport(new Location(world, r.c.sx, r.c.sy, r.c.sz, r.c.syaw, 0), PlayerTeleportEvent.TeleportCause.PLUGIN);
+        p.teleport(exitLoc(r.c), PlayerTeleportEvent.TeleportCause.PLUGIN);
         String base = "best." + r.c.id + "." + rc.id;
         long old = rec.getLong(base + ".ms", Long.MAX_VALUE);
         boolean pb = ms < old;
@@ -461,10 +462,12 @@ public final class RealmRaces extends JavaPlugin implements Listener {
             Player p = Bukkit.getPlayer(rc.id);
             if (p != null) {
                 if (why != null) p.sendMessage(P + why);
-                if (rc.finishMs < 0) p.teleport(new Location(world, r.c.sx, r.c.sy, r.c.sz, r.c.syaw, 0), PlayerTeleportEvent.TeleportCause.PLUGIN);
+                if (rc.finishMs < 0) p.teleport(exitLoc(r.c), PlayerTeleportEvent.TeleportCause.PLUGIN);
             }
         }
     }
+
+    Location exitLoc(Course c) { return c.exit != null ? new Location(world, c.exit[0], c.exit[1], c.exit[2], (float) c.exit[3], 0) : new Location(world, c.sx, c.sy, c.sz, c.syaw, 0); }
 
     static String fmt(long ms) {
         long m = ms / 60000, s = (ms / 1000) % 60, t = (ms % 1000) / 10;
@@ -494,7 +497,7 @@ public final class RealmRaces extends JavaPlugin implements Listener {
         if (r == null) { p.sendMessage(P + "You're not in a race."); return; }
         Racer rc = r.racers.remove(p.getUniqueId()); byPlayer.remove(p.getUniqueId());
         if (rc != null && rc.mount != null) { rc.mount.eject(); rc.mount.remove(); }
-        p.teleport(new Location(world, r.c.sx, r.c.sy, r.c.sz, r.c.syaw, 0), PlayerTeleportEvent.TeleportCause.PLUGIN);
+        p.teleport(exitLoc(r.c), PlayerTeleportEvent.TeleportCause.PLUGIN);
         p.sendMessage(P + "You left the race.");
         if (r.racers.isEmpty()) runs.remove(r);
     }
