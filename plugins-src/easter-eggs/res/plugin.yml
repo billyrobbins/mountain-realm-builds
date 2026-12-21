@@ -1,6 +1,6 @@
 name: EasterEggs
 main: eastereggs.EasterEggs
-version: 1.0.1
+version: 1.0.2
 api-version: '1.21'
 description: Seven hidden Lord of the Rings places in the Shire country, and their relics.
 commands:

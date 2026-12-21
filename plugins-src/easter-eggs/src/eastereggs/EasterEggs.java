@@ -119,10 +119,10 @@ public class EasterEggs extends JavaPlugin implements Listener {
     // ---------- the relics ----------
     void relicWeathertop(Player p) {
         if (got(p, "weathertop")) { say(p, "\u00a78The chest holds only dust now."); return; } mark(p, "weathertop");
-        give(p, item(Material.AMETHYST_SHARD, 1, "\u00a7bThe Ranger's Brooch", "brooch", "\u00a77A pin of cold green stone.", "\u00a78Weathertop"));
+        give(p, item(Material.AMETHYST_SHARD, 1, "\u00a7bThe Ranger's Brooch", "brooch", "\u00a77A pin of cold green stone.", "\u00a78The Watch Hill"));
         give(p, item(Material.BREAD, 8, "\u00a76Waybread", "waybread", "\u00a77Thin, and it keeps."));
         give(p, book("A Ranger's Journal", "\u00a70Three came out of the dark and the dawn caught them, and they stand there yet.\n\n\u00a70Look east of this hill, on the high ground, where something very large once argued over a pot."));
-        say(p, "\u00a7b[Weathertop] \u00a7fThe rangers' cache is yours.");
+        say(p, "\u00a7b[The Watch Hill] \u00a7fThe rangers' cache is yours.");
     }
     void relicTrolls(Player p) {
         if (got(p, "trolls")) { say(p, "\u00a78You have already taken what you came for."); return; } mark(p, "trolls");
@@ -134,42 +134,42 @@ public class EasterEggs extends JavaPlugin implements Listener {
     }
     void relicShelob(Player p) {
         if (got(p, "shelob")) { say(p, "\u00a78Only old webs and bones."); return; } mark(p, "shelob");
-        ItemStack ph = item(Material.POTION, 1, "\u00a7fThe Phial of Light", "phial", "\u00a77Starlight, caught in glass.", "\u00a78Shelob's lair");
+        ItemStack ph = item(Material.POTION, 1, "\u00a7fThe Vial of Starlight", "phial", "\u00a77Starlight, caught in glass.", "\u00a78The Great Weaver's lair");
         PotionMeta pm = (PotionMeta) ph.getItemMeta(); pm.addCustomEffect(new PotionEffect(PotionEffectType.NIGHT_VISION, 20 * 60 * 8, 0), true); pm.setColor(Color.fromRGB(230, 240, 255)); ph.setItemMeta(pm); give(p, ph);
         give(p, book("Wrapped in Silk", "\u00a70Something small sits on an island in black water, north of the stair, and it speaks to those who come quietly.\n\n\u00a70It asks. Answer it, and not with a sword."));
-        say(p, "\u00a7f[Shelob's lair] \u00a7fThe Phial still glows.");
+        say(p, "\u00a7f[The Great Weaver's lair] \u00a7fThe vial still glows.");
     }
     void relicGollum(Player p) {
         if (got(p, "gollum")) { say(p, "\u00a78The plinth is bare."); return; } mark(p, "gollum");
-        give(p, item(Material.GOLD_NUGGET, 1, "\u00a76The Ring", "ring", "\u00a77Warm. It wants to go home.", "\u00a77Right-click: vanish for 30 seconds.", "\u00a78Gollum's pool"));
+        give(p, item(Material.GOLD_NUGGET, 1, "\u00a76The Wretch's Ring", "ring", "\u00a77Warm. It wants to go home.", "\u00a77Right-click: vanish for 30 seconds.", "\u00a78The Wretch's pool"));
         give(p, book("The Pale Eyes Say", "\u00a70The oldest trees are east and north of here, and they have not finished their sentence.\n\n\u00a70Speak to the one with a face."));
-        say(p, "\u00a76[Gollum's pool] \u00a7fIt is cold, and then warm.");
+        say(p, "\u00a76[The Wretch's pool] \u00a7fIt is cold, and then warm.");
     }
     void relicTreebeard(Player p) {
         if (got(p, "treebeard")) return; mark(p, "treebeard");
-        ItemStack d = item(Material.POTION, 1, "\u00a72Ent-draught", "ent_draught", "\u00a77Cold, green, and very slow to swallow.", "\u00a77Drink: regenerate and stand taller for a while.", "\u00a78Treebeard's grove");
+        ItemStack d = item(Material.POTION, 1, "\u00a72Bark-draught", "ent_draught", "\u00a77Cold, green, and very slow to swallow.", "\u00a77Drink: regenerate and stand taller for a while.", "\u00a78Old Barkbeard's grove");
         PotionMeta pm = (PotionMeta) d.getItemMeta(); pm.setColor(Color.fromRGB(70, 140, 60)); d.setItemMeta(pm); give(p, d);
     }
     void relicBarrow(Player p) {
         if (got(p, "barrow")) { say(p, "\u00a78Nothing is left in the hoard."); return; } mark(p, "barrow");
-        ItemStack s = item(Material.IRON_SWORD, 1, "\u00a73The Barrow-blade", "barrow_blade", "\u00a77Made for those who do not stay dead.", "\u00a78The Barrow-downs");
+        ItemStack s = item(Material.IRON_SWORD, 1, "\u00a73The Barrow-blade", "barrow_blade", "\u00a77Made for those who do not stay dead.", "\u00a78The Old Barrows");
         ItemMeta m = s.getItemMeta(); m.addEnchant(Enchantment.SMITE, 5, true); m.addEnchant(Enchantment.UNBREAKING, 3, true); s.setItemMeta(m); give(p, s);
         give(p, book("Words on a Cold Stone", "\u00a70Far to the west, near the hamlet, a wizard's hill stands bare.\n\n\u00a70On its side, among the thorns, three stones keep a lodestone.\n\n\u00a70Be kind to it."));
-        say(p, "\u00a73[The Barrow-downs] \u00a7fYou take the blade from the hoard.");
+        say(p, "\u00a73[The Old Barrows] \u00a7fYou take the blade from the hoard.");
     }
     void relicFireworks(Player p) {
         if (got(p, "fireworks")) return; mark(p, "fireworks");
-        ItemStack r = item(Material.FIREWORK_ROCKET, 8, "\u00a7eThe Wizard's Cracker", "cracker", "\u00a77Goes off with a great deal of noise.", "\u00a78Gandalf's fireworks");
+        ItemStack r = item(Material.FIREWORK_ROCKET, 8, "\u00a7eThe Wizard's Cracker", "cracker", "\u00a77Goes off with a great deal of noise.", "\u00a78The Grey Wanderer's fireworks");
         FireworkMeta fm = (FireworkMeta) r.getItemMeta(); fm.setPower(2); fm.addEffect(FireworkEffect.builder().with(FireworkEffect.Type.BALL_LARGE).withColor(Color.RED, Color.ORANGE).withFade(Color.YELLOW).trail(true).flicker(true).build()); r.setItemMeta(fm); give(p, r);
         give(p, book("A Note, Smelling of Smoke", "\u00a70Well done. You found all of it, or you found enough.\n\n\u00a70Light them where you like, but not in the hay."));
-        say(p, "\u00a7e[Gandalf's fireworks] \u00a7fA note, and rather a lot of rockets.");
+        say(p, "\u00a7e[The Grey Wanderer's fireworks] \u00a7fA note, and rather a lot of rockets.");
     }
     void treebeardSpeak(Player p) {
         long now = System.currentTimeMillis(); if (tbCool.getOrDefault(p.getUniqueId(), 0L) > now) return; tbCool.put(p.getUniqueId(), now + 30000);
         String[] l = {"\u00a72Hrum... hoom... a hasty one. Everybody is in a hurry.", "\u00a72You have been walking among the old stones. I can smell them on you.",
             "\u00a72Far away, to the south and east, under white mist, there are mounds where the dead lie badly.", "\u00a72There is a blade there for anyone who does not run from the cold. Hoom."};
         for (int i = 0; i < l.length; i++) { final String s = l[i]; Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline()) say(p, s); }, 60L * i); }
-        if (!got(p, "treebeard")) Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline()) { relicTreebeard(p); say(p, "\u00a72[Treebeard's grove] \u00a7fA bowl of green water is pressed into your hands."); } }, 60L * l.length);
+        if (!got(p, "treebeard")) Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline()) { relicTreebeard(p); say(p, "\u00a72[Old Barkbeard's grove] \u00a7fA bowl of green water is pressed into your hands."); } }, 60L * l.length);
     }
 
     // ---------- fireworks show ----------
@@ -188,7 +188,7 @@ public class EasterEggs extends JavaPlugin implements Listener {
                 if (kk % 15 == 0) world.playSound(l, Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 2f, .8f);
             }, 10L + k * 12L);   // about 54 seconds
         }
-        for (Player o : world.getPlayers()) if (within(o.getLocation(), fwPed, 70)) say(o, "\u00a7e[Gandalf's fireworks] \u00a7fThe hill erupts.");
+        for (Player o : world.getPlayers()) if (within(o.getLocation(), fwPed, 70)) say(o, "\u00a7e[The Grey Wanderer's fireworks] \u00a7fThe hill erupts.");
     }
 
     // ---------- shelob's bridge and boss ----------
@@ -210,7 +210,7 @@ public class EasterEggs extends JavaPlugin implements Listener {
     }
     void spawnShelob(Location l) {
         Spider s = world.spawn(l, Spider.class, sp -> {
-            sp.customName(LEG.deserialize("\u00a74Shelob")); sp.setCustomNameVisible(true); sp.setPersistent(false); sp.setRemoveWhenFarAway(false);
+            sp.customName(LEG.deserialize("\u00a74The Great Weaver")); sp.setCustomNameVisible(true); sp.setPersistent(false); sp.setRemoveWhenFarAway(false);
             var sc = sp.getAttribute(Attribute.SCALE); if (sc != null) sc.setBaseValue(3.0);
             var hp = sp.getAttribute(Attribute.MAX_HEALTH); if (hp != null) hp.setBaseValue(160); sp.setHealth(160);
             var dm = sp.getAttribute(Attribute.ATTACK_DAMAGE); if (dm != null) dm.setBaseValue(7);
@@ -219,7 +219,7 @@ public class EasterEggs extends JavaPlugin implements Listener {
     }
     void wight(Location l) {
         WitherSkeleton w = world.spawn(l, WitherSkeleton.class, sk -> {
-            sk.customName(LEG.deserialize("\u00a73Barrow-wight")); sk.setCustomNameVisible(true); sk.setPersistent(false); sk.setRemoveWhenFarAway(false);
+            sk.customName(LEG.deserialize("\u00a73Barrow Shade")); sk.setCustomNameVisible(true); sk.setPersistent(false); sk.setRemoveWhenFarAway(false);
             var sc = sk.getAttribute(Attribute.SCALE); if (sc != null) sc.setBaseValue(1.3);
             var hp = sk.getAttribute(Attribute.MAX_HEALTH); if (hp != null) hp.setBaseValue(90); sk.setHealth(90);
             sk.getEquipment().setHelmet(new ItemStack(Material.IRON_HELMET)); sk.getEquipment().setItemInMainHand(new ItemStack(Material.IRON_SWORD));
@@ -232,7 +232,7 @@ public class EasterEggs extends JavaPlugin implements Listener {
         if (e.getAction() != Action.RIGHT_CLICK_BLOCK && e.getAction() != Action.RIGHT_CLICK_AIR) return;
         if (e.getHand() != EquipmentSlot.HAND) return; Player p = e.getPlayer();
         ItemStack held = p.getInventory().getItemInMainHand();
-        if (idOf(held).equals("ring") && p.getWorld() == world) { long now = System.currentTimeMillis(); if (ringCool.getOrDefault(p.getUniqueId(), 0L) > now) { say(p, "\u00a78The Ring is sullen. Wait."); } else {
+        if (idOf(held).equals("ring") && p.getWorld() == world) { long now = System.currentTimeMillis(); if (ringCool.getOrDefault(p.getUniqueId(), 0L) > now) { say(p, "\u00a78The ring is sullen. Wait."); } else {
             ringCool.put(p.getUniqueId(), now + 5 * 60000L); p.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 600, 0, false, false)); p.addPotionEffect(new PotionEffect(PotionEffectType.HUNGER, 400, 1, false, false));
             say(p, "\u00a76The world goes grey. Something, very far away, turns its head."); } e.setCancelled(true); return; }
         Block b = e.getClickedBlock(); if (b == null || b.getWorld() != world) return;
@@ -261,8 +261,8 @@ public class EasterEggs extends JavaPlugin implements Listener {
         e.setCancelled(true); String said = e.getMessage().toLowerCase().replaceAll("[^a-z ]", "").trim();
         Bukkit.getScheduler().runTask(this, () -> {
             pending.remove(p.getUniqueId()); boolean ok = false; for (String a : r.answers()) if (said.equals(a) || said.equals("it is " + a) || said.equals("its " + a)) ok = true;
-            if (ok) { say(p, "\u00a78\u00a7oGollum: \u00a7fSsss... clever. Clever, clever. Go, then. Go and see."); openDoor(); }
-            else { say(p, "\u00a78\u00a7oGollum: \u00a7fWrong! Wrong, precious! Come back when the pool has been quiet a while."); goCool.put(p.getUniqueId(), System.currentTimeMillis() + 20000); p.playSound(p.getLocation(), Sound.ENTITY_CAT_HISS, 1f, .5f); }
+            if (ok) { say(p, "\u00a78\u00a7oThe Wretch: \u00a7fSsss... clever. Clever, clever. Go, then. Go and see."); openDoor(); }
+            else { say(p, "\u00a78\u00a7oThe Wretch: \u00a7fWrong! Wrong, dear one! Come back when the pool has been quiet a while."); goCool.put(p.getUniqueId(), System.currentTimeMillis() + 20000); p.playSound(p.getLocation(), Sound.ENTITY_CAT_HISS, 1f, .5f); }
         });
     }
     void openDoor() {
@@ -318,9 +318,9 @@ public class EasterEggs extends JavaPlugin implements Listener {
             // gollum asks
             if (within(l, goPool, goR) && !pending.containsKey(p.getUniqueId()) && goCool.getOrDefault(p.getUniqueId(), 0L) < System.currentTimeMillis() && goSeen.getOrDefault(p.getUniqueId(), 0L) < System.currentTimeMillis() && l.getY() < goPool[1] + 4) {
                 Riddle r = RIDDLES[rnd.nextInt(RIDDLES.length)]; pending.put(p.getUniqueId(), r); goSeen.put(p.getUniqueId(), System.currentTimeMillis() + 60000);
-                say(p, "\u00a78\u00a7oA wet whisper, from the island: \u00a7f\"Visitors, ssss... visitors, precious. It likes riddles. Answer, or go away.\"");
-                final Riddle rr = r; Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline() && pending.get(p.getUniqueId()) == rr) { say(p, "\u00a78\u00a7oGollum: \u00a7f" + rr.text()); say(p, "\u00a77(Type your answer in chat.)"); } }, 60L);
-                Bukkit.getScheduler().runTaskLater(this, () -> { if (pending.get(p.getUniqueId()) == rr) { pending.remove(p.getUniqueId()); if (p.isOnline()) say(p, "\u00a78\u00a7oGollum: \u00a7fToo ssslow..."); } }, 20L * 75);
+                say(p, "\u00a78\u00a7oA wet whisper, from the island: \u00a7f\"Visitors, ssss... visitors, dear one. It likes riddles. Answer, or go away.\"");
+                final Riddle rr = r; Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline() && pending.get(p.getUniqueId()) == rr) { say(p, "\u00a78\u00a7oThe Wretch: \u00a7f" + rr.text()); say(p, "\u00a77(Type your answer in chat.)"); } }, 60L);
+                Bukkit.getScheduler().runTaskLater(this, () -> { if (pending.get(p.getUniqueId()) == rr) { pending.remove(p.getUniqueId()); if (p.isOnline()) say(p, "\u00a78\u00a7oThe Wretch: \u00a7fToo ssslow..."); } }, 20L * 75);
             }
         }
     }
