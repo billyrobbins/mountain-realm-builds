@@ -1,6 +1,6 @@
 name: RealmRaces
 main: realmraces.RealmRaces
-version: 1.1.0
+version: 1.2.0
 api-version: '1.21'
 description: Horse and boat races with checkpoints, time trials, head-to-head and leaderboards.
 commands:

@@ -32,6 +32,9 @@ public final class RealmRaces extends JavaPlugin implements Listener {
         String id, title, type; int laps = 1;
         double sx, sy, sz; float syaw;
         final List<double[]> cps = new ArrayList<>();
+        final List<double[]> pickups = new ArrayList<>(), slowZones = new ArrayList<>(), speedZones = new ArrayList<>(), gates = new ArrayList<>();
+        final Set<Material> slowBlocks = new HashSet<>(), speedBlocks = new HashSet<>();
+        double gatePenalty = 3;
         final List<double[]> pads = new ArrayList<>(); // x1 y1 z1 x2 y2 z2 mode(0 solo,1 h2h)
         boolean horse() { return type.equals("horse"); }
     }
@@ -40,6 +43,7 @@ public final class RealmRaces extends JavaPlugin implements Listener {
 
     final class Racer {
         final UUID id; final String name; Entity mount;
+        Location prev; long boostUntil; final Map<Integer, Long> cd = new HashMap<>(); int gateMask;
         int next = 0, lap = 1; Location last; long finishMs = -1; double penalty = 0;
         Racer(Player p) { id = p.getUniqueId(); name = p.getName(); }
     }
@@ -95,6 +99,13 @@ public final class RealmRaces extends JavaPlugin implements Listener {
                 if (d[3] <= 0) d[3] = 8;
                 c.cps.add(d);
             }
+            c.gatePenalty = s.getDouble("gate-penalty", 3);
+            for (List<?> l : lists(s, "pickups")) c.pickups.add(nums(l, 3));
+            for (List<?> l : lists(s, "slow-zones")) c.slowZones.add(box(nums(l, 6)));
+            for (List<?> l : lists(s, "speed-zones")) c.speedZones.add(box(nums(l, 6)));
+            for (List<?> l : lists(s, "gates")) c.gates.add(nums(l, 4));
+            for (String m : s.getStringList("slow-blocks")) { Material mt = Material.matchMaterial(m); if (mt != null) c.slowBlocks.add(mt); }
+            for (String m : s.getStringList("speed-blocks")) { Material mt = Material.matchMaterial(m); if (mt != null) c.speedBlocks.add(mt); }
             ConfigurationSection ps = s.getConfigurationSection("pads");
             if (ps != null) for (String k : ps.getKeys(false)) {
                 List<Double> b = ps.getDoubleList(k + ".box");
@@ -107,6 +118,20 @@ public final class RealmRaces extends JavaPlugin implements Listener {
         }
     }
 
+    static List<List<?>> lists(ConfigurationSection s, String k) {
+        List<List<?>> r = new ArrayList<>();
+        for (Object o : s.getList(k, List.of())) if (o instanceof List<?> l) r.add(l);
+        return r;
+    }
+    static double[] nums(List<?> l, int n) { double[] d = new double[n]; for (int i = 0; i < n && i < l.size(); i++) d[i] = ((Number) l.get(i)).doubleValue(); return d; }
+    static double[] box(double[] d) { return new double[]{Math.min(d[0], d[3]), Math.min(d[1], d[4]), Math.min(d[2], d[5]), Math.max(d[0], d[3]) + 1, Math.max(d[1], d[4]) + 2, Math.max(d[2], d[5]) + 1}; }
+    static boolean in(double[] b, Location l) { return l.getX() >= b[0] && l.getX() < b[3] && l.getY() >= b[1] - 1 && l.getY() < b[4] && l.getZ() >= b[2] && l.getZ() < b[5]; }
+    static boolean cross(double ax, double az, double bx, double bz, double cx, double cz, double dx, double dz) {
+        double d1 = (bx - ax) * (cz - az) - (bz - az) * (cx - ax), d2 = (bx - ax) * (dz - az) - (bz - az) * (dx - ax);
+        double d3 = (dx - cx) * (az - cz) - (dz - cz) * (ax - cx), d4 = (dx - cx) * (bz - cz) - (dz - cz) * (bx - cx);
+        return d1 * d2 < 0 && d3 * d4 < 0;
+    }
+
     void saveCourses() {
         getConfig().set("courses", null);
         for (Course c : courses.values()) {
@@ -116,6 +141,17 @@ public final class RealmRaces extends JavaPlugin implements Listener {
             List<List<Double>> l = new ArrayList<>();
             for (double[] d : c.cps) l.add(List.of(d[0], d[1], d[2], d[3]));
             getConfig().set(b + "checkpoints", l);
+            getConfig().set(b + "gate-penalty", c.gatePenalty);
+            List<List<Double>> pk = new ArrayList<>(); for (double[] d : c.pickups) pk.add(List.of(d[0], d[1], d[2]));
+            getConfig().set(b + "pickups", pk);
+            List<List<Double>> gl = new ArrayList<>(); for (double[] d : c.gates) gl.add(List.of(d[0], d[1], d[2], d[3]));
+            getConfig().set(b + "gates", gl);
+            List<List<Double>> sz = new ArrayList<>(); for (double[] d : c.slowZones) sz.add(List.of(d[0], d[1], d[2], d[3] - 1, d[4] - 2, d[5] - 1));
+            getConfig().set(b + "slow-zones", sz);
+            List<List<Double>> fz = new ArrayList<>(); for (double[] d : c.speedZones) fz.add(List.of(d[0], d[1], d[2], d[3] - 1, d[4] - 2, d[5] - 1));
+            getConfig().set(b + "speed-zones", fz);
+            getConfig().set(b + "slow-blocks", c.slowBlocks.stream().map(Material::name).toList());
+            getConfig().set(b + "speed-blocks", c.speedBlocks.stream().map(Material::name).toList());
             int pi = 0;
             for (double[] d : c.pads) {
                 String pb = b + "pads.p" + (pi++) + ".";
@@ -181,8 +217,29 @@ public final class RealmRaces extends JavaPlugin implements Listener {
         return l;
     }
 
+    final Map<String, List<Entity>> pickupEnts = new HashMap<>();
+    void spawnPickups(Course c) {
+        if (pickupEnts.containsKey(c.id) || c.pickups.isEmpty()) return;
+        List<Entity> l = new ArrayList<>();
+        for (double[] d : c.pickups) {
+            ItemDisplay e = world.spawn(new Location(world, d[0], d[1] + 1.2, d[2]), ItemDisplay.class, x -> {
+                x.setItemStack(new ItemStack(c.horse() ? Material.GOLDEN_CARROT : Material.PRISMARINE_CRYSTALS));
+                x.setBillboard(Display.Billboard.CENTER);
+                x.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(), new org.joml.Quaternionf(), new org.joml.Vector3f(1.6f, 1.6f, 1.6f), new org.joml.Quaternionf()));
+                x.setGlowing(true); x.setPersistent(false); x.addScoreboardTag(TAG);
+            });
+            l.add(e);
+        }
+        pickupEnts.put(c.id, l);
+    }
+    void dropPickups(Course c) {
+        if (runs.stream().anyMatch(x -> x.c == c)) return;
+        List<Entity> l = pickupEnts.remove(c.id);
+        if (l != null) for (Entity e : l) e.remove();
+    }
+
     void beginCountdown(Run r) {
-        r.st = St.COUNT; r.count = 3;
+        r.st = St.COUNT; r.count = 3; spawnPickups(r.c);
         int n = r.racers.size(), i = 0;
         for (Racer rc : r.racers.values()) {
             Player p = Bukkit.getPlayer(rc.id); if (p == null) continue;
@@ -222,7 +279,7 @@ public final class RealmRaces extends JavaPlugin implements Listener {
             h.setTamed(true); h.setOwner(p); h.setAdult();
             h.getInventory().setSaddle(new ItemStack(Material.SADDLE));
             h.setColor(Horse.Color.CHESTNUT); h.setStyle(Horse.Style.NONE);
-            attr(h, "movement_speed", 0.3375); attr(h, "jump_strength", 0.9);
+            attr(h, "movement_speed", 0.3375); attr(h, "jump_strength", 0.62);
             h.setHealth(h.getAttribute(Objects.requireNonNull(Registry.ATTRIBUTE.get(NamespacedKey.minecraft("max_health")))).getBaseValue());
             m = h;
         } else {
@@ -262,9 +319,16 @@ public final class RealmRaces extends JavaPlugin implements Listener {
             else if (p.getLocation().getY() < r.c.sy - 40) { snapBack(r, rc, p, getConfig().getDouble("reset-penalty-seconds", 5)); }
             double[] cp = r.c.cps.get(rc.next);
             Location pl = p.getLocation();
+            effects(r, rc, p, pl, now);
+
             double dx = pl.getX() - cp[0], dz = pl.getZ() - cp[2], dy = pl.getY() - cp[1];
             if (dx * dx + dz * dz <= cp[3] * cp[3] && Math.abs(dy) <= cp[3] + 6) {
                 rc.last = new Location(world, cp[0], cp[1], cp[2], pl.getYaw(), 0);
+                if (rc.next == n - 1 && !r.c.gates.isEmpty()) {
+                    int missed = r.c.gates.size() - Integer.bitCount(rc.gateMask);
+                    if (missed > 0) { rc.penalty += missed * r.c.gatePenalty; el += (long) (missed * r.c.gatePenalty * 1000); p.sendMessage(P + ChatColor.RED + "Missed " + missed + " gate" + (missed > 1 ? "s" : "") + " (+" + (int) (missed * r.c.gatePenalty) + "s)"); }
+                    rc.gateMask = 0;
+                }
                 if (rc.next == n - 1 && rc.lap >= r.c.laps) { finish(r, rc, p, el); continue; }
                 p.playSound(pl, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1f, 1.4f);
                 if (rc.next == n - 1) { rc.next = 0; rc.lap++; p.sendMessage(P + "Lap " + rc.lap + " of " + r.c.laps); }
@@ -284,6 +348,55 @@ public final class RealmRaces extends JavaPlugin implements Listener {
             // after the first finisher, others get 60 s
             long first = r.racers.values().stream().filter(x -> x.finishMs >= 0).mapToLong(x -> x.finishMs).min().orElse(0);
             if ((now - r.startMs) - first > 60000) { r.st = St.DONE; r.doneAt = now; }
+        }
+    }
+
+    void boost(Racer rc, Player p, long now, int ms) {
+        rc.boostUntil = now + ms;
+        if (rc.mount instanceof LivingEntity le) {
+            org.bukkit.potion.PotionEffectType t = org.bukkit.potion.PotionEffectType.SPEED;
+            le.addPotionEffect(new org.bukkit.potion.PotionEffect(t, ms / 50, 2, false, true));
+        }
+        p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.8f);
+        p.sendActionBar(ChatColor.GOLD + "BOOST!");
+    }
+
+    void effects(Run r, Racer rc, Player p, Location pl, long now) {
+        Course c = r.c;
+        Location from = rc.prev == null ? pl : rc.prev; rc.prev = pl.clone();
+        for (int i = 0; i < c.gates.size(); i++) {
+            if ((rc.gateMask & (1 << i)) != 0) continue;
+            double[] g = c.gates.get(i);
+            if (cross(from.getX(), from.getZ(), pl.getX(), pl.getZ(), g[0], g[1], g[2], g[3])) {
+                rc.gateMask |= 1 << i;
+                p.playSound(pl, Sound.BLOCK_BELL_USE, 0.8f, 1.6f);
+                p.sendActionBar(ChatColor.GREEN + "Gate " + (i + 1) + "/" + c.gates.size());
+            }
+        }
+        for (int i = 0; i < c.pickups.size(); i++) {
+            double[] d = c.pickups.get(i);
+            if (rc.cd.getOrDefault(i, 0L) > now) continue;
+            double dx = pl.getX() - d[0], dz = pl.getZ() - d[2];
+            if (dx * dx + dz * dz <= 6.25 && Math.abs(pl.getY() - d[1]) < 4) { rc.cd.put(i, now + 8000); boost(rc, p, now, 3000); }
+        }
+        if (rc.mount == null) return;
+        Location ml = rc.mount.getLocation();
+        boolean slow = false, fast = false;
+        for (double[] b : c.slowZones) if (in(b, ml)) slow = true;
+        for (double[] b : c.speedZones) if (in(b, ml)) fast = true;
+        Material under = ml.clone().subtract(0, 0.3, 0).getBlock().getType();
+        if (c.slowBlocks.contains(under)) slow = true;
+        if (c.speedBlocks.contains(under)) fast = true;
+        if (fast && rc.boostUntil < now + 400) boost(rc, p, now, 1000);
+        if (slow && rc.boostUntil < now) {
+            if (rc.mount instanceof LivingEntity le) le.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.SLOWNESS, 14, 2, false, false));
+            else rc.mount.setVelocity(rc.mount.getVelocity().multiply(0.5));
+            if (tickNo % 20 == 0) p.sendActionBar(ChatColor.DARK_GREEN + "Slowed!");
+        }
+        if (!(rc.mount instanceof LivingEntity) && rc.boostUntil > now) {
+            org.bukkit.util.Vector v = rc.mount.getVelocity(); v.setY(0);
+            org.bukkit.util.Vector dir = v.lengthSquared() > 0.0025 ? v.normalize() : ml.getDirection().setY(0).normalize();
+            rc.mount.setVelocity(dir.multiply(0.8));
         }
     }
 
@@ -341,7 +454,7 @@ public final class RealmRaces extends JavaPlugin implements Listener {
     }
 
     void endRun(Run r, String why) {
-        runs.remove(r);
+        runs.remove(r); dropPickups(r.c);
         for (Racer rc : r.racers.values()) {
             byPlayer.remove(rc.id);
             if (rc.mount != null) { rc.mount.eject(); rc.mount.remove(); }
