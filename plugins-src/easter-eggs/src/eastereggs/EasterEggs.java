@@ -119,10 +119,10 @@ public class EasterEggs extends JavaPlugin implements Listener {
     // ---------- the relics ----------
     void relicWeathertop(Player p) {
         if (got(p, "weathertop")) { say(p, "\u00a78The chest holds only dust now."); return; } mark(p, "weathertop");
-        give(p, item(Material.AMETHYST_SHARD, 1, "\u00a7bThe Ranger's Brooch", "brooch", "\u00a77A pin of cold green stone.", "\u00a78The Watch Hill"));
+        give(p, item(Material.AMETHYST_SHARD, 1, "\u00a7bThe Ranger's Brooch", "brooch", "\u00a77A pin of cold green stone.", "\u00a78Windcrest"));
         give(p, item(Material.BREAD, 8, "\u00a76Waybread", "waybread", "\u00a77Thin, and it keeps."));
         give(p, book("A Ranger's Journal", "\u00a70Three came out of the dark and the dawn caught them, and they stand there yet.\n\n\u00a70Look east of this hill, on the high ground, where something very large once argued over a pot."));
-        say(p, "\u00a7b[The Watch Hill] \u00a7fThe rangers' cache is yours.");
+        say(p, "\u00a7b[Windcrest] \u00a7fThe rangers' cache is yours.");
     }
     void relicTrolls(Player p) {
         if (got(p, "trolls")) { say(p, "\u00a78You have already taken what you came for."); return; } mark(p, "trolls");
