@@ -32,6 +32,7 @@ public final class RealmRaces extends JavaPlugin implements Listener {
         String id, title, type; int laps = 1;
         double sx, sy, sz; float syaw;
         final List<double[]> cps = new ArrayList<>();
+        final List<double[]> pads = new ArrayList<>(); // x1 y1 z1 x2 y2 z2 mode(0 solo,1 h2h)
         boolean horse() { return type.equals("horse"); }
     }
 
@@ -94,6 +95,14 @@ public final class RealmRaces extends JavaPlugin implements Listener {
                 if (d[3] <= 0) d[3] = 8;
                 c.cps.add(d);
             }
+            ConfigurationSection ps = s.getConfigurationSection("pads");
+            if (ps != null) for (String k : ps.getKeys(false)) {
+                List<Double> b = ps.getDoubleList(k + ".box");
+                if (b.size() < 6) continue;
+                c.pads.add(new double[]{Math.min(b.get(0), b.get(3)), Math.min(b.get(1), b.get(4)), Math.min(b.get(2), b.get(5)),
+                    Math.max(b.get(0), b.get(3)) + 1, Math.max(b.get(1), b.get(4)) + 2, Math.max(b.get(2), b.get(5)) + 1,
+                    ps.getString(k + ".mode", "solo").startsWith("h") ? 1 : 0});
+            }
             if (!c.cps.isEmpty()) courses.put(id, c);
         }
     }
@@ -107,6 +116,12 @@ public final class RealmRaces extends JavaPlugin implements Listener {
             List<List<Double>> l = new ArrayList<>();
             for (double[] d : c.cps) l.add(List.of(d[0], d[1], d[2], d[3]));
             getConfig().set(b + "checkpoints", l);
+            int pi = 0;
+            for (double[] d : c.pads) {
+                String pb = b + "pads.p" + (pi++) + ".";
+                getConfig().set(pb + "mode", d[6] == 1 ? "h2h" : "solo");
+                getConfig().set(pb + "box", List.of(d[0], d[1], d[2], d[3] - 1, d[4] - 2, d[5] - 1));
+            }
         }
         saveConfig();
     }
@@ -114,8 +129,25 @@ public final class RealmRaces extends JavaPlugin implements Listener {
     void saveRec() { try { rec.save(recFile); } catch (Exception e) { getLogger().warning("records: " + e); } }
 
     // ---------- tick ----------
+    final Set<UUID> padLatch = new HashSet<>();
+    void padTick() {
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            UUID u = p.getUniqueId();
+            if (!p.getWorld().equals(world)) { padLatch.remove(u); continue; }
+            Course hit = null; int mode = 0; Location l = p.getLocation();
+            for (Course c : courses.values()) for (double[] d : c.pads)
+                if (l.getX() >= d[0] && l.getX() < d[3] && l.getY() >= d[1] - 1 && l.getY() < d[4] && l.getZ() >= d[2] && l.getZ() < d[5]) { hit = c; mode = (int) d[6]; }
+            if (hit == null) { padLatch.remove(u); continue; }
+            if (padLatch.contains(u)) continue;
+            padLatch.add(u);
+            if (byPlayer.containsKey(u) || p.getVehicle() != null) continue;
+            join(p, hit.id, mode == 1);
+        }
+    }
+
     void tick() {
         tickNo += 2;
+        padTick();
         for (Run r : new ArrayList<>(runs)) {
             switch (r.st) {
                 case LOBBY -> {
@@ -176,9 +208,15 @@ public final class RealmRaces extends JavaPlugin implements Listener {
         }
     }
 
+    boolean spawning;
+    @EventHandler(priority = org.bukkit.event.EventPriority.HIGHEST)
+    public void onSpawn(org.bukkit.event.entity.CreatureSpawnEvent e) { if (spawning) e.setCancelled(false); }
+
     void mountUp(Course c, Racer rc, Player p, Location at) {
         if (rc.mount != null) rc.mount.remove();
         Entity m;
+        spawning = true;
+        try {
         if (c.horse()) {
             Horse h = (Horse) world.spawnEntity(at, EntityType.HORSE);
             h.setTamed(true); h.setOwner(p); h.setAdult();
@@ -191,6 +229,7 @@ public final class RealmRaces extends JavaPlugin implements Listener {
             EntityType t; try { t = EntityType.valueOf("OAK_BOAT"); } catch (IllegalArgumentException e) { t = EntityType.valueOf("BOAT"); }
             m = world.spawnEntity(at, t);
         }
+        } finally { spawning = false; }
         m.setInvulnerable(true); m.setPersistent(false); m.addScoreboardTag(TAG); m.setSilent(false);
         m.setRotation(at.getYaw(), 0);
         rc.mount = m;
@@ -466,6 +505,13 @@ public final class RealmRaces extends JavaPlugin implements Listener {
                     side.line(3, net.kyori.adventure.text.Component.text(c.title));
                     s.update(); who.sendMessage(P + "Sign set.");
                 }
+                case "pad" -> { // pad <course> <solo|h2h> : box from your feet, 4x4 starting at your block
+                    Course c = courses.get(a[1]); Player p = (Player) who; Location l = p.getLocation();
+                    int x = l.getBlockX(), y = l.getBlockY() - 1, z = l.getBlockZ();
+                    c.pads.add(new double[]{x, y, z, x + 4, y + 2, z + 4, a[2].toLowerCase().startsWith("h") ? 1 : 0});
+                    saveCourses(); who.sendMessage(P + "Pad added.");
+                }
+                case "padclear" -> { courses.get(a[1]).pads.clear(); saveCourses(); who.sendMessage(P + "Pads cleared."); }
                 case "stop" -> { for (Run r : new ArrayList<>(runs)) if (r.c.id.equals(a[1])) endRun(r, "Race stopped."); }
                 case "delete" -> { courses.remove(a[1]); saveCourses(); who.sendMessage(P + "Deleted."); }
                 default -> who.sendMessage(P + "Unknown subcommand.");
