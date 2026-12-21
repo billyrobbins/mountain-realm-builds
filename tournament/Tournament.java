@@ -215,14 +215,14 @@ public final class Tournament extends JavaPlugin implements Listener {
             double d = cdist(mx, mz);
             if (d < 4.5 || d >= 28) continue;
             int row = (int) Math.floor(d);
-            if ((row - 4) % 3 != 0) continue;
+            if ((row - 4) % getConfig().getInt("crowd.row-step", 2) != 0) continue;
             double dzm = mz - CZ, rr = Math.hypot(mx, dzm);
             double au = (Math.atan2(dzm, mx) + Math.PI) / (2 * Math.PI) * 16;
             if (Math.abs(au - Math.round(au)) * (2 * Math.PI / 16) * rr < 2.6) continue;    // aisle stairs
             if ((Math.abs(mx) <= 5 && Math.abs(dzm) > 20) || (Math.abs(dzm) <= 5 && Math.abs(mx) > 20)) continue; // gates
             Block b = world.getHighestBlockAt(wx, wz);
             int expect = 60 + ((row - 3) >> 1) + 32;
-            if (b.getY() < expect - 1 || b.getY() > expect + 2) continue;
+            if (b.getY() < expect - 2 || b.getY() > expect + 3) continue;
             double y = b.getY() + 1;
             if (b.getBlockData() instanceof Slab sl && sl.getType() == Slab.Type.BOTTOM) y = b.getY() + 0.5;
             cand.add(new double[]{wx + 0.5, y, wz + 0.5});

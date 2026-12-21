@@ -10,7 +10,8 @@ win-commands: []
 first-win-commands: []
 crowd:
   count: 300
-  min-gap: 2.3
+  min-gap: 2.0
+  row-step: 2
   banner-every: 14
 crucible:
   center-x: -10060.0
