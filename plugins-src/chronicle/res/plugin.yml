@@ -1,0 +1,13 @@
+name: Chronicle
+main: chronicle.Chronicle
+version: 1.0.0
+api-version: '1.21'
+description: One menu for a player's whole journey - shards, relics, the Wretch, fishing, records, rank - plus relic stands and fish plaques for homes.
+commands:
+  chronicle:
+    description: Open your Chronicle
+    usage: /chronicle [stands|admin]
+    aliases: [chron]
+permissions:
+  chronicle.admin:
+    default: op

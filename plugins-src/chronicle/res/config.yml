@@ -1,0 +1,50 @@
+# Chronicle config. Shards and relics are listed here so new capitals/relics can be added without code.
+# Other plugins (or console) mark manual entries with:
+#   chronicle admin shard <player> <shard-id> [off]
+#   chronicle admin relic <player> <relic-id> [off]
+#   chronicle admin wretch <player> <1-6> [choice words]
+#   chronicle admin givestands <player>
+# RealmHomes: set  on-buy-commands: ["chronicle admin givestands %player%"]  (players also get them on join if they own a home)
+
+# Shards, in story order. auto = read from another plugin's data (see code): dunmarrow, deepwall.
+shards:
+  - {id: hollowmere, name: "Hollowmere", act: 1, challenge: "The Riddle Errands", hint: "Help the hill-folk of Hollowmere find what they lost."}
+  - {id: crossway, name: "Crossway", act: 1, challenge: "The Wayfarer's Trial", hint: "Learn the road at Crossway."}
+  - {id: eldwood, name: "Eldwood Vale", act: 1, challenge: "The Library Trail", hint: "Follow the lore trail through the vale's library."}
+  - {id: dunmarrow, name: "Dunmarrow Hold", act: 2, challenge: "The Trials of Dunmarrow", hint: "Beat stage 5 of the lava trials.", auto: true}
+  - {id: aurelwood, name: "Aurelwood", act: 2, challenge: "The Golden Archery", hint: "Prove your aim among the golden trees."}
+  - {id: watchhill, name: "Watchhill and the Twin Kings", act: 2, challenge: "The River Run", hint: "Ride the river between the Twin Kings, then drop down Thunderfall."}
+  - {id: highmead, name: "Highmead", act: 2, challenge: "The Orc Chase", hint: "Ride down the fleeing band before it reaches the forest."}
+  - {id: deepwall, name: "Deepwall", act: 3, challenge: "The Deepwall Tournament", hint: "Win the five-round tournament.", auto: true}
+  - {id: ironspire, name: "Ironspire", act: 3, challenge: "The Spire of Locks", hint: "Escape the rooms of the iron tower."}
+  - {id: veilfall, name: "Veilfall Refuge", act: 3, challenge: "The Ranger Trail", hint: "Track the hidden signs to the refuge behind the waterfall."}
+  - {id: valcrest, name: "Valcrest", act: 3, challenge: "The Siege of Valcrest", hint: "Hold the white city."}
+  - {id: duskspire, name: "Duskspire", act: 3, challenge: "The Dusk Dungeons", hint: "Survive the dungeons, the Wraith Lord and the Great Weaver."}
+  - {id: ashmar, name: "Ashmar", act: 4, challenge: "The Cinderpeak Raid", hint: "The final raid. Bring every shard."}
+
+# Rank by number of shards
+ranks:
+  - {min: 0, name: "Wanderer"}
+  - {min: 3, name: "Sworn"}
+  - {min: 7, name: "Warden"}
+  - {min: 12, name: "Lord / Lady"}
+  - {min: 13, name: "Crownbearer"}
+
+# Relics. key = the id in EasterEggs/records.yml (auto) ; leave key out for manually granted relics.
+relics:
+  - {id: brooch, key: weathertop, name: "The Ranger's Brooch", item: AMETHYST_SHARD, clue: "Windcrest keeps a green pin for those who look where rangers hide."}
+  - {id: hoardblade, key: trolls, name: "The Hoard Blade", item: IRON_SWORD, clue: "Something bright lies under the gold of the stone trolls."}
+  - {id: vial, key: shelob, name: "The Vial of Starlight", item: POTION, clue: "Light caught in glass, deep where the Great Weaver spins."}
+  - {id: ring, key: gollum, name: "The Wretch's Ring", item: GOLD_NUGGET, clue: "A cold pool, a riddle, and a gift nobody should want."}
+  - {id: barkdraught, key: treebeard, name: "The Bark-draught", item: POTION, clue: "The oldest trees give a drink to patient visitors."}
+  - {id: barrowblade, key: barrow, name: "The Barrow-blade", item: IRON_SWORD, clue: "Under white mist, a blade for those who do not run from the cold."}
+  - {id: cracker, key: fireworks, name: "The Wizard's Cracker", item: FIREWORK_ROCKET, clue: "The Grey Wanderer left a surprise on a hill."}
+
+# The Wretch's six moments
+wretch:
+  - {n: 1, name: "The riddle pool", where: "Beneath the hills near Hollowmere", hint: "A voice in the dark water asks questions."}
+  - {n: 2, name: "Eyes in the dark", where: "Dunmarrow Hold", hint: "Something follows you through the mountain."}
+  - {n: 3, name: "The log on the river", where: "Watchhill", hint: "A shape paddles behind your boat."}
+  - {n: 4, name: "The forbidden pool", where: "Veilfall Refuge", hint: "Rangers draw bows. What will you choose?"}
+  - {n: 5, name: "The false guide", where: "Duskspire", hint: "Not every guide leads you home."}
+  - {n: 6, name: "The ledge", where: "Cinderpeak", hint: "The last fight is a shove."}
