@@ -285,8 +285,8 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
         if (pb && (record <= 0 || ms < record) ) Bukkit.broadcastMessage(PRE + "\u00a7e" + p.getName() + "\u00a7f set a new record on stage " + s.n + ", " + s.name + ": \u00a7e" + fmt(ms));
         if (first) {
             if (s.n == missionStage) {
-                Bukkit.broadcastMessage(PRE + "\u00a7e" + p.getName() + "\u00a7f has conquered the Trials of Dunmarrow and may now face \u00a74Durin's Bane\u00a7f.");
-                p.sendMessage(PRE + "Stage 5 is your checkpoint. Climb the Shard Stair to the vault and on to King's Landing: only the Balrog stands between you and the Dunmarrow Shard. \u00a77Stages 6 and 7 lie beyond, for those who want more.");
+                Bukkit.broadcastMessage(PRE + "\u00a7e" + p.getName() + "\u00a7f has conquered the Trials of Dunmarrow and may now face \u00a74Dunmar's Bane\u00a7f.");
+                p.sendMessage(PRE + "Stage 5 is your checkpoint. Climb the Shard Stair to the vault and on to King's Landing: only the beast stands between you and the Dunmarrow Shard. \u00a77Stages 6 and 7 lie beyond, for those who want more.");
             } else if (s.n == missionStage + 1) {
                 rec.set(base + ".trail", "ember");
                 Bukkit.broadcastMessage(PRE + "\u00a7e" + p.getName() + "\u00a7f survived \u00a7c" + s.name + "\u00a7f and wears the \u00a76Ember Trail\u00a7f.");
@@ -365,12 +365,12 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
         StringBuilder sb = new StringBuilder();
         if (b.what.equals("help")) {
             sb.append("\u00a76\u00a7lThe Trials of Dunmarrow\n\u00a7fSeven stages. Each one opens the next.\n\u00a7fThe clock starts when you step off the first ledge.\n\u00a7fFall in the lava and you go back to your last checkpoint.\n\u00a7fFrom stage 4 on, three falls send you back to the start.\n\u00a7eBeat stage ").append(missionStage)
-              .append(" to unlock the Balrog, who guards the Dunmarrow Shard.\n\u00a7cThe stages after it have no checkpoints.\n\u00a77/trials shows your times. /trials top <stage> shows the best.");
+              .append(" to unlock the beast, who guards the Dunmarrow Shard.\n\u00a7cThe stages after it have no checkpoints.\n\u00a77/trials shows your times. /trials top <stage> shows the best.");
             return sb.toString();
         }
         int what; int rows;
         if (b.what.equals("stage")) { Stage s = stages.get(b.stage); what = b.stage; rows = 5; sb.append("\u00a76\u00a7lStage ").append(b.stage).append("\n\u00a7e").append(s == null ? "" : s.name).append("\n"); }
-        else if (b.what.equals("balrog")) { what = -2; rows = 10; sb.append("\u00a74\u00a7lSlayers of Durin's Bane\n\u00a77fastest kills\n"); }
+        else if (b.what.equals("balrog")) { what = -2; rows = 10; sb.append("\u00a74\u00a7lSlayers of Dunmar's Bane\n\u00a77fastest kills\n"); }
         else if (b.what.equals("legend")) { what = -1; rows = 10; sb.append("\u00a76\u00a7lLegends of Dunmarrow\n\u00a77all ").append(stages.size()).append(" stages, best times added up\n"); }
         else { what = 0; rows = 10; sb.append("\u00a76\u00a7lThe Trials of Dunmarrow\n\u00a77stages 1 to ").append(missionStage).append(", best times added up\n"); }
         List<Object[]> t = top(what);
@@ -411,7 +411,7 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
             case "" -> {
                 if (!(sender instanceof Player p)) { sender.sendMessage("Players: /trials. Console: /trials top <stage|mission|legend>, reset <player>, setdone <player> <n>, reload."); return true; }
                 UUID id = p.getUniqueId(); int d = done(id);
-                p.sendMessage(PRE + "You have beaten \u00a7e" + d + "\u00a7f of " + stages.size() + " stages." + (rec.getBoolean("players." + id + ".shard", false) ? " \u00a7bYou hold the Dunmarrow Shard." : d >= missionStage ? " \u00a74Durin's Bane awaits on the Narrow Span." : ""));
+                p.sendMessage(PRE + "You have beaten \u00a7e" + d + "\u00a7f of " + stages.size() + " stages." + (rec.getBoolean("players." + id + ".shard", false) ? " \u00a7bYou hold the Dunmarrow Shard." : d >= missionStage ? " \u00a74Dunmar's Bane awaits on the Narrow Span." : ""));
                 for (Stage s : stages.values()) { long b = best(id, s.n); p.sendMessage(" \u00a76" + s.n + ". \u00a7f" + s.name + "  " + (b > 0 ? "\u00a7e" + fmt(b) : s.n <= d + 1 ? "\u00a77open" : "\u00a78locked")); }
                 p.sendMessage(" \u00a77/trials top <stage|mission|legend>, /trials quit, /trials trail <ember|soul|off>");
             }
@@ -419,7 +419,7 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
                 String w = a.length > 1 ? a[1].toLowerCase() : "mission"; int what;
                 if (w.equals("mission")) what = 0; else if (w.equals("legend")) what = -1; else if (w.equals("balrog")) what = -2; else { try { what = Integer.parseInt(w); } catch (Exception e) { what = 0; } if (!stages.containsKey(what)) what = 0; }
                 List<Object[]> t = top(what);
-                sender.sendMessage(PRE + "\u00a76Best times: " + (what == -2 ? "fastest kills of Durin's Bane" : what > 0 ? "stage " + what + ", " + stages.get(what).name : what == 0 ? "stages 1 to " + missionStage + " added up" : "all stages added up"));
+                sender.sendMessage(PRE + "\u00a76Best times: " + (what == -2 ? "fastest kills of Dunmar's Bane" : what > 0 ? "stage " + what + ", " + stages.get(what).name : what == 0 ? "stages 1 to " + missionStage + " added up" : "all stages added up"));
                 if (t.isEmpty()) sender.sendMessage(" \u00a78no times yet");
                 for (int i = 0; i < Math.min(10, t.size()); i++) sender.sendMessage(" \u00a7f" + (i + 1) + ". " + nameOf((String) t.get(i)[0]) + "  \u00a7e" + fmt((Long) t.get(i)[1]));
             }

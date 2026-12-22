@@ -53,17 +53,17 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Durin's Bane, the Balrog of Dunmarrow. One fight at a time on the Narrow Span over the Great Chasm.
+ * Dunmar's Bane, the beast of Dunmarrow. One fight at a time on the Narrow Span over the Great Chasm.
  * Finishing stage 5 of the Trials unlocks it; beating it earns the Dunmarrow Shard. Dying only retries the fight.
  */
 public class Balrog implements Listener {
-    static final String BPRE = "\u00a74[Durin's Bane] \u00a7f";
+    static final String BPRE = "\u00a74[Dunmar's Bane] \u00a7f";
     static final String TAG = "dmbalrog";
 
     final DunmarrowTrials pl;
     // all of this can be overridden under "balrog:" in config.yml; these are the built-in values
     double cx = -8999.5, bridgeY = 124.0;                 // centre line of the Span and the floor height a player stands at
-    double landZ = 3646.5, brinkZ = 3562;                 // King's Landing (players) and the far end where the Balrog rises
+    double landZ = 3646.5, brinkZ = 3562;                 // King's Landing (players) and the far end where the beast rises
     double zMin = 3535, zMax = 3664, xMin = -9026, xMax = -8974, yLow = 117; // arena box; below yLow = in the chasm
     double baseHealth = 260, perPlayer = 0.6;
     int timeLimit = 20 * 60 * 14;
@@ -156,7 +156,7 @@ public class Balrog implements Listener {
         if (p.isFlying() || p.isGliding() || p.isInsideVehicle()) { p.sendMessage(BPRE + "\u00a7cNo flying, gliding or riding on the bridge."); return; }
         if (!p.getWorld().getName().equals(world) || !inArena(p.getLocation())) { p.sendMessage(BPRE + "\u00a7cStand at King's Landing to face it."); return; }
         if (in.contains(p.getUniqueId())) { p.sendMessage(BPRE + "You are already in the fight."); return; }
-        if (active && phase >= 4) { p.sendMessage(BPRE + "\u00a77The Balrog is falling. Wait a moment."); return; }
+        if (active && phase >= 4) { p.sendMessage(BPRE + "\u00a77The beast is falling. Wait a moment."); return; }
         pl.runs.remove(p.getUniqueId());
         if (!active) begin();
         join(p);
@@ -186,7 +186,7 @@ public class Balrog implements Listener {
         }
         if (pots < 3) {
             ItemStack s = new ItemStack(Material.SPLASH_POTION, 3 - pots);
-            PotionMeta pm = (PotionMeta) s.getItemMeta(); pm.setBasePotionType(PotionType.HEALING); pm.displayName(txt("\u00a7cBalrog Supply: Healing")); s.setItemMeta(pm);
+            PotionMeta pm = (PotionMeta) s.getItemMeta(); pm.setBasePotionType(PotionType.HEALING); pm.displayName(txt("\u00a7cDunmar's Bane Supply: Healing")); s.setItemMeta(pm);
             p.getInventory().addItem(s).values().forEach(r -> p.getWorld().dropItemNaturally(p.getLocation(), r));
         }
         if (bow && arrows < 32) p.getInventory().addItem(new ItemStack(Material.ARROW, 32 - arrows)).values().forEach(r -> p.getWorld().dropItemNaturally(p.getLocation(), r));
@@ -205,7 +205,7 @@ public class Balrog implements Listener {
         p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_DEATH, 0.7f, 0.9f);
         leave(p, true, "\u00a7c" + why + " \u00a7fBack at the Landing, your gear is safe. Click the sign to face it again.");
         supply(p);
-        if (in.isEmpty() && active) reset("The Balrog sinks back into the dark. Click the sign to try again.");
+        if (in.isEmpty() && active) reset("The beast sinks back into the dark. Click the sign to try again.");
     }
 
     // ---------- begin and end ----------
@@ -214,11 +214,11 @@ public class Balrog implements Listener {
         active = true; phase = 1; age = 0; stunUntil = 0; busyUntil = 0; nextAttack = 100; startMs = System.currentTimeMillis();
         in.clear(); all.clear();
         maxHp = baseHealth;
-        bar = BossBar.bossBar(txt("\u00a74\u00a7lDurin's Bane"), 1f, BossBar.Color.RED, BossBar.Overlay.PROGRESS);
+        bar = BossBar.bossBar(txt("\u00a74\u00a7lDunmar's Bane"), 1f, BossBar.Color.RED, BossBar.Overlay.PROGRESS);
         Location sp = onSpan(brinkZ); sp.setYaw(0f);
         boss = w.spawn(sp, WitherSkeleton.class, b -> {
             b.setPersistent(false); b.setRemoveWhenFarAway(false); b.setCanPickupItems(false);
-            b.customName(txt("\u00a74\u00a7lDurin's Bane")); b.setCustomNameVisible(false);
+            b.customName(txt("\u00a74\u00a7lDunmar's Bane")); b.setCustomNameVisible(false);
             b.addScoreboardTag(TAG);
             set(b, Attribute.SCALE, 3.0); set(b, Attribute.MAX_HEALTH, maxHp); set(b, Attribute.ATTACK_DAMAGE, 9.0);
             set(b, Attribute.MOVEMENT_SPEED, 0.27); set(b, Attribute.FOLLOW_RANGE, 120.0); set(b, Attribute.KNOCKBACK_RESISTANCE, 1.0);
@@ -264,8 +264,8 @@ public class Balrog implements Listener {
         if (!active) return;
         age += 2;
         if (phase >= 4) return;                          // the finale runs on its own scheduler
-        if (boss == null || !boss.isValid() || boss.isDead()) { reset("The Balrog is gone."); return; }
-        if (age > timeLimit) { reset("The Balrog withdraws into the deep. The hour has passed."); return; }
+        if (boss == null || !boss.isValid() || boss.isDead()) { reset("The beast is gone."); return; }
+        if (age > timeLimit) { reset("The beast withdraws into the deep. The hour has passed."); return; }
         for (Player p : players()) {
             Location l = p.getLocation();
             if (!p.getWorld().getName().equals(world) || !inArena(l)) { leave(p, false, "You left the fight."); continue; }
@@ -273,7 +273,7 @@ public class Balrog implements Listener {
             if (p.getFireTicks() > 40) p.setFireTicks(40);
         }
         for (UUID id : new ArrayList<>(in)) { Player p = player(id); if (p == null || !p.isOnline()) in.remove(id); }
-        if (in.isEmpty()) { reset("The Balrog sinks back into the dark."); return; }
+        if (in.isEmpty()) { reset("The beast sinks back into the dark."); return; }
         // boss bar and clamps
         bar.progress((float) Math.max(0, Math.min(1, ratio())));
         Location bl = boss.getLocation();
@@ -451,14 +451,14 @@ public class Balrog implements Listener {
             p.addPotionEffect(new org.bukkit.potion.PotionEffect(PotionEffectType.RESISTANCE, 160, 0, false, false, true));
         }
         w.spawnParticle(Particle.END_ROD, back.clone().add(0, 3, 0), 200, 3, 3, 3, 0.2);
-        msgAll("\u00a7eThe Balrog is stunned for a moment, it takes double damage!");
+        msgAll("\u00a7eThe beast is stunned for a moment, it takes double damage!");
     }
 
     // ---------- the fall ----------
     void finale() {
         phase = 4;
         boss.setAI(false); boss.setInvulnerable(true); boss.setGlowing(false); if (skin != null) skin.glow(false); boss.setTarget(null);
-        bar.name(txt("\u00a74\u00a7lDurin's Bane falls...")); bar.color(BossBar.Color.YELLOW); bar.progress(0.15f);
+        bar.name(txt("\u00a74\u00a7lDunmar's Bane falls...")); bar.color(BossBar.Color.YELLOW); bar.progress(0.15f);
         final double fz = Math.min(boss.getLocation().getZ(), landZ - 22);
         Location at = onSpan(fz); at.setYaw(0f); boss.teleport(at);
         for (Player p : players()) { p.setFallDistance(0f); pl.tp(p, landing()); p.addPotionEffect(new org.bukkit.potion.PotionEffect(PotionEffectType.RESISTANCE, 400, 4, false, false, false)); p.setFireTicks(0); }
@@ -536,11 +536,11 @@ public class Balrog implements Listener {
                 for (String c : pl.getConfig().getStringList("rewards.balrog")) Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("%player%", p.getName()));
             }
             p.showTitle(Title.title(txt("\u00a76\u00a7lDURIN'S BANE HAS FALLEN"), txt(firstShard ? "\u00a7bYou earned the Dunmarrow Shard" : "\u00a7e" + DunmarrowTrials.fmt(ms)), Title.Times.times(java.time.Duration.ofMillis(300), java.time.Duration.ofSeconds(6), java.time.Duration.ofSeconds(1))));
-            p.sendMessage(BPRE + "The Balrog falls into the deep. Time \u00a7e" + DunmarrowTrials.fmt(ms) + (pb && old > 0 ? " \u00a7anew best" : "") + (firstShard ? "\u00a7f. You hold the \u00a7bDunmarrow Shard\u00a7f." : ""));
+            p.sendMessage(BPRE + "The beast falls into the deep. Time \u00a7e" + DunmarrowTrials.fmt(ms) + (pb && old > 0 ? " \u00a7anew best" : "") + (firstShard ? "\u00a7f. You hold the \u00a7bDunmarrow Shard\u00a7f." : ""));
             names += (names.isEmpty() ? "" : ", ") + p.getName();
             p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
         }
-        if (!names.isEmpty()) Bukkit.broadcastMessage(BPRE + "\u00a76" + names + "\u00a7f felled \u00a74Durin's Bane\u00a7f on the Narrow Span in \u00a7e" + DunmarrowTrials.fmt(ms) + "\u00a7f.");
+        if (!names.isEmpty()) Bukkit.broadcastMessage(BPRE + "\u00a76" + names + "\u00a7f felled \u00a74Dunmar's Bane\u00a7f on the Narrow Span in \u00a7e" + DunmarrowTrials.fmt(ms) + "\u00a7f.");
         pl.saveRec(); pl.tickBoards();
         for (int i = 0; i < 6; i++) {
             final int k = i;
@@ -570,7 +570,7 @@ public class Balrog implements Listener {
                 case FALL -> { e.setCancelled(true); return; }
                 default -> { }
             }
-            if (p.getHealth() - e.getFinalDamage() <= 0.5) { e.setCancelled(true); defeat(p, "The Balrog bested you."); }
+            if (p.getHealth() - e.getFinalDamage() <= 0.5) { e.setCancelled(true); defeat(p, "The beast bested you."); }
             return;
         }
         if (boss != null && e.getEntity().equals(boss)) {
@@ -600,7 +600,7 @@ public class Balrog implements Listener {
         if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getClickedBlock() == null || !(e.getClickedBlock().getState() instanceof Sign s)) return;
         for (int i = 0; i < 4; i++) {
             String line = LegacyComponentSerializer.legacySection().serialize(s.getSide(Side.FRONT).line(i)).replaceAll("\u00a7.", "");
-            if (line.toLowerCase().contains("balrog") || line.toLowerCase().contains("durin")) { e.setCancelled(true); tryStart(e.getPlayer()); return; }
+            if (line.toLowerCase().contains("balrog") || line.toLowerCase().contains("durin") || line.toLowerCase().contains("dunmar's bane")) { e.setCancelled(true); tryStart(e.getPlayer()); return; }
         }
     }
 
@@ -726,22 +726,22 @@ public class Balrog implements Listener {
             case "start", "" -> { if (sender instanceof Player p) tryStart(p); else sender.sendMessage("Players only."); }
             case "top" -> {
                 List<Object[]> t = pl.top(-2);
-                sender.sendMessage(BPRE + "\u00a76Fastest kills of Durin's Bane");
+                sender.sendMessage(BPRE + "\u00a76Fastest kills of Dunmar's Bane");
                 if (t.isEmpty()) sender.sendMessage(" \u00a78no kills yet");
                 for (int i = 0; i < Math.min(10, t.size()); i++) sender.sendMessage(" \u00a7f" + (i + 1) + ". " + pl.nameOf((String) t.get(i)[0]) + "  \u00a7e" + DunmarrowTrials.fmt((Long) t.get(i)[1]));
             }
-            case "status" -> sender.sendMessage(BPRE + (active ? "Fight running: phase " + phase + ", " + in.size() + " players, Balrog " + (boss == null ? "none" : String.format("%.0f/%.0f", boss.getHealth(), maxHp)) : "No fight running.") + " Bridge saved cells: " + bridgeSave.size());
+            case "status" -> sender.sendMessage(BPRE + (active ? "Fight running: phase " + phase + ", " + in.size() + " players, boss " + (boss == null ? "none" : String.format("%.0f/%.0f", boss.getHealth(), maxHp)) : "No fight running.") + " Bridge saved cells: " + bridgeSave.size());
             case "stop", "reset" -> { if (!admin) return true; if (active) reset("The fight was stopped."); else restoreBridge(); sender.sendMessage(BPRE + "Stopped and bridge restored."); }
             case "sign" -> {
-                if (!admin || a.length < 4) { sender.sendMessage("/balrog sign x y z (fills an existing sign)"); return true; }
+                if (!admin || a.length < 4) { sender.sendMessage("/bane sign x y z (fills an existing sign)"); return true; }
                 Block b = Bukkit.getWorld(world).getBlockAt(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
                 if (!(b.getState() instanceof Sign s)) { sender.sendMessage(BPRE + "No sign at that block."); return true; }
                 var front = s.getSide(Side.FRONT);
-                front.line(0, txt("\u00a74\u00a7l[Balrog]")); front.line(1, txt("\u00a70Face")); front.line(2, txt("\u00a74Durin's Bane")); front.line(3, txt("\u00a78Right-click"));
+                front.line(0, txt("\u00a74[Dunmar's Bane]")); front.line(1, txt("\u00a70Face the")); front.line(2, txt("\u00a74beast")); front.line(3, txt("\u00a78Right-click"));
                 s.update(); sender.sendMessage(BPRE + "Sign filled.");
             }
             case "give" -> { if (admin && a.length > 1) { Player t = Bukkit.getPlayerExact(a[1]); if (t != null) supply(t); } }
-            default -> sender.sendMessage(BPRE + "/balrog start, /balrog top, /balrog status");
+            default -> sender.sendMessage(BPRE + "/bane start, /bane top, /bane status");
         }
         return true;
     }
