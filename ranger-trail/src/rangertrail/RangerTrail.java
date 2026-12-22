@@ -191,6 +191,7 @@ public final class RangerTrail extends JavaPlugin implements Listener {
             for (Player p : world().getPlayers()) if (onFoot(p)) { follow(p); watched(p); }
         }
         if (ticks % 20 == 0) { glints(); patrolsUpkeep(); }
+        if (ticks % 40 == 0) reminders();
         if (ticks % 40 == 0) upkeep();
     }
 
@@ -218,6 +219,13 @@ public final class RangerTrail extends JavaPlugin implements Listener {
                 p.sendMessage(PRE + "§e\"Few find this hall. Fewer are trusted. Walk our trail from the old road, then come to me.\"");
             return;
         }
+        for (Head h : heads.values()) if (near(p, h.at(), 7, 8)) {
+            if (nag(p, 30_000)) {
+                if (r.next == 0) { runs.remove(p.getUniqueId()); begin(p, h); }
+                else { p.sendMessage(PRE + "§7You are already on the trail."); p.performCommand("trail"); }
+                return;
+            }
+        }
         if (r.next < r.route.size()) {
             Sign want = signs.get(r.route.get(r.next));
             if (near(p, signBlock(want), 3.5, 5)) { read(p, r); return; }
@@ -238,6 +246,7 @@ public final class RangerTrail extends JavaPlugin implements Listener {
         r.start = System.currentTimeMillis();
         r.safeUntil = r.start + 10_000;
         runs.put(p.getUniqueId(), r);
+        getLogger().info(p.getName() + " took up the trail: " + String.join(">", r.route));
         p.showTitle(Title.title(text("§2The Ranger Trail"), text("§7Read the signs. Sneak past the scouts.")));
         p.sendMessage(PRE + "§aYou have taken up the ranger trail. §7/trail for your clue, /trail hint if you are lost.");
         return r;
@@ -262,6 +271,7 @@ public final class RangerTrail extends JavaPlugin implements Listener {
     private void read(Player p, Run r) {
         Sign s = signs.get(r.route.get(r.next));
         r.next++;
+        getLogger().info(p.getName() + " read sign " + s.id() + " (" + r.next + "/" + r.route.size() + ")");
         p.playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 1f + r.next * 0.1f);
         p.sendActionBar(text("§aSign " + r.next + " of " + r.route.size()));
         p.sendMessage(PRE + "§a" + cap(s.kind()) + ". §7" + clue(r, s.at()));
@@ -329,6 +339,21 @@ public final class RangerTrail extends JavaPlugin implements Listener {
             if (Math.hypot(l.getX() - m.x(), l.getZ() - m.z()) > 48 || !world().isChunkLoaded(m.x() >> 4, m.z() >> 4)) continue;
             p.spawnParticle(Particle.HAPPY_VILLAGER, new Location(world(), m.x() + 0.5, ground(m.x(), m.z()) + 3.5, m.z() + 0.5), 6, 0.1, 1.2, 0.1, 0);
         }
+    }
+
+    /** The current goal stays above the hotbar, so a missed chat line never strands a walker. */
+    private void reminders() {
+        for (Map.Entry<UUID, Run> e : runs.entrySet()) {
+            Player p = Bukkit.getPlayer(e.getKey());
+            if (p == null || !p.getWorld().equals(world())) continue;
+            Run r = e.getValue();
+            p.sendActionBar(text("§2Ranger trail §7| seek §f" + seeking(r) + " §7| §a" + Routes.direction(of(p.getLocation()), target(p, r))));
+        }
+    }
+
+    private String seeking(Run r) {
+        return r.next < r.route.size() ? "a " + signs.get(r.route.get(r.next)).kind()
+                : r.next == r.route.size() ? "the ivy boulders of the Mossy Gate" : "the captain, behind the falls";
     }
 
     private int ground(int x, int z) { return world().getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES) + 1; }
@@ -535,8 +560,7 @@ public final class RangerTrail extends JavaPlugin implements Listener {
             p.sendMessage(PRE + "§7A bird calls to the §f" + Routes.direction(me, t) + "§7. §8(+" + getConfig().getLong("trail.hint-penalty-seconds", 60) + "s)");
             return true;
         }
-        String what = r.next < r.route.size() ? "a " + signs.get(r.route.get(r.next)).kind() : r.next == r.route.size() ? "the ivy boulders of the Mossy Gate" : "the captain, behind the falls";
-        p.sendMessage(PRE + "§7Seek §f" + what + "§7, " + Routes.direction(me, t) + " of you. Time " + clock(System.currentTimeMillis() - r.start + r.penalty) + ".");
+        p.sendMessage(PRE + "§7Seek §f" + seeking(r) + "§7, " + Routes.direction(me, t) + " of you. Time " + clock(System.currentTimeMillis() - r.start + r.penalty) + ".");
         return true;
     }
 }

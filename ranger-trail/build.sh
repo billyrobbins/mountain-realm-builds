@@ -4,4 +4,4 @@ CP=$(ls /mnt/project-files/deepwall/addon/lib/*.jar | grep -v Duels | tr '\n' ':
 rm -rf out; mkdir out
 $J/javac --release 25 -nowarn -Xlint:deprecation -d out -cp "$CP" src/rangertrail/*.java
 cp res/* out/
-$J/jar --create --file RangerTrail-1.0.1.jar -C out .
+$J/jar --create --file RangerTrail-1.0.2.jar -C out .
