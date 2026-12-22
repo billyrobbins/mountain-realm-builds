@@ -426,6 +426,7 @@ final class Rooms {
         }
 
         void reset() {
+            if (lit == Puzzles.PATH) return;
             int old = turned;
             while (turned == old) turned = r.nextInt(8);
             lit = 0;
@@ -454,8 +455,66 @@ final class Rooms {
             chart.setText(s.toString());
         }
 
+        // ---- the second lock: six chests whose carvings speak about each other ----
+        static final int[][] CHESTS = {{-8, -2}, {-8, 2}, {8, -2}, {8, 2}, {-2, 8}, {2, 8}};
+        static final String[] NUM = {"I", "II", "III", "IV", "V", "VI"};
+        Puzzles.Keys liars;
+        final List<TextDisplay> carvings = new ArrayList<>();
+        TextDisplay rules;
+        int armed = -1;
+        long armedAt, readyAt;
+
+        void secondLock() {
+            readyAt = System.currentTimeMillis() + 3000;
+            for (int i = 0; i < 6; i++) {
+                int[] c = spot(CHESTS[i]);
+                final int n = i;
+                fixture(c, Material.ENDER_CHEST, null, () -> open(n));
+                carvings.add(label(c[0], 2.3, c[1], "", 0.27f));
+            }
+            rules = label(0, 4.5, 0, "", 1.2f);
+            title("§eThe stars are read", "§fOne more lock: six chests have appeared.");
+            deal();
+        }
+
+        void deal() {
+            liars = Puzzles.liars(r);
+            armed = -1;
+            for (int i = 0; i < 6; i++) {
+                Puzzles.Claim c = liars.claims()[i];
+                String s = switch (c.kind()) {
+                    case 0 -> "The key sleeps in " + NUM[c.a()] + " or " + NUM[c.b()];
+                    case 1 -> "The key is not in " + NUM[c.a()];
+                    case 2 -> "Chest " + NUM[c.a()] + " speaks true";
+                    default -> "Chest " + NUM[c.a()] + " lies";
+                };
+                carvings.get(i).setText("§6§l" + NUM[i] + "\n§f" + s);
+            }
+            rules.setText("§e§lThe Last Star Lock\n§fExactly §c§l" + liars.truths() + "§f of these six carvings are true.\n§fOne chest holds the key.");
+        }
+
+        void open(int n) {
+            if (System.currentTimeMillis() < readyAt) return;
+            if (armed != n || System.currentTimeMillis() - armedAt > 5000) {
+                armed = n;
+                armedAt = System.currentTimeMillis();
+                say("§eChest " + NUM[n] + ": click it again to turn the lid.");
+                return;
+            }
+            readyAt = System.currentTimeMillis() + 3000;
+            boolean right = n == liars.answer();
+            plugin.getLogger().info(team.names() + " star lock: chest " + NUM[n] + (right ? " right" : " wrong, key was " + NUM[liars.answer()]));
+            if (right) solve();
+            else {
+                sound(Sound.ENTITY_VILLAGER_NO, 0.6f);
+                title("§cWrong chest", "§fNew carvings. 60 seconds added.");
+                penalty(60);
+                deal();
+            }
+        }
+
         @Override void step(Player p, int x, int z) {
-            if (solved) return;
+            if (solved || lit == Puzzles.PATH) return;
             for (int cell = 0; cell < 25; cell++) {
                 if (cell == 12 || markAt(cell) >= 0) continue;
                 int[] c = at(cell);
@@ -465,7 +524,7 @@ final class Rooms {
                     lit++;
                     sound(Sound.BLOCK_NOTE_BLOCK_CHIME, 0.6f + lit * 0.1f);
                     draw();
-                    if (lit == Puzzles.PATH) solve();
+                    if (lit == Puzzles.PATH) secondLock();
                 } else {
                     sound(Sound.BLOCK_BEACON_DEACTIVATE, 1f);
                     say("§cThe wrong star. The sky wheels round again. 20 seconds lost.");
@@ -477,6 +536,7 @@ final class Rooms {
         }
 
         String hint(int n) {
+            if (lit == Puzzles.PATH) return "Suppose the key is in chest I and count the true carvings. Carvings about another chest need that chest's truth first, so start from VI.";
             if (n == 0) return "Find the red, white and blue stones on the floor first. Turn the chart in your head, or flip it, until all three match.";
             int[] c = at(Puzzles.transform(sky.path()[0], turned));
             String ns = c[1] < 0 ? "north" : c[1] > 0 ? "south" : "middle", ew = c[0] < 0 ? "west" : c[0] > 0 ? "east" : "middle";

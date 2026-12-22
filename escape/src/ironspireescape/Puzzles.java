@@ -49,6 +49,28 @@ public final class Puzzles {
         }
     }
 
+    /** The hard version (six chests, carvings about each other): the second lock of the Chamber of Stars. */
+    public static Keys liars(Random r) {
+        int n = 6;
+        while (true) {
+            Claim[] c = new Claim[n];
+            int talk = 0;
+            for (int i = 0; i < n; i++) {
+                // carvings only refer to LATER chests, so there is never a paradox
+                int kind = i >= n - 2 ? r.nextInt(2) : r.nextInt(4);
+                if (kind >= 2) { c[i] = new Claim(kind, i + 1 + r.nextInt(n - i - 1), -1); talk++; }
+                else {
+                    int a = r.nextInt(n), b = (a + 1 + r.nextInt(n - 1)) % n;
+                    c[i] = new Claim(kind, a, b);
+                }
+            }
+            if (talk < 2) continue;
+            int truths = 2 + r.nextInt(3);
+            List<Integer> s = solveKeys(c, truths);
+            if (s.size() == 1) return new Keys(c, truths, s.get(0));
+        }
+    }
+
     // ---- 2. cogs: linked dials ----
     public record Cogs(int[][] levers, int start, int optimal, int limit) {}
     public static final int GEARS = 6, LEVERS = 5;

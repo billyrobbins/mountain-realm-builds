@@ -32,6 +32,8 @@ public class Test {
             Random r = new Random(s);
             var k = Puzzles.keys(r);
             check(Puzzles.solveKeys(k.claims(), k.truths()).equals(List.of(k.answer())), "keys");
+            var l = Puzzles.liars(r);
+            check(l.claims().length == 6 && Puzzles.solveKeys(l.claims(), l.truths()).equals(List.of(l.answer())), "liars");
             var c = Puzzles.cogs(r);
             check(c.optimal() >= 8 && c.limit() > c.optimal(), "cogs");
             var j = Puzzles.jugs(r);
