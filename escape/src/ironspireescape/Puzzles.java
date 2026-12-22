@@ -34,24 +34,18 @@ public final class Puzzles {
         return out;
     }
 
+    /** The warm-up floor: four chests, plain "is in / is not in" carvings, exactly one of them true. */
     public static Keys keys(Random r) {
-        int n = 6;
+        int n = 4;
         while (true) {
             Claim[] c = new Claim[n];
-            int talk = 0;
             for (int i = 0; i < n; i++) {
-                // carvings only refer to LATER chests, so there is never a paradox
-                int kind = i >= n - 2 ? r.nextInt(2) : r.nextInt(4);
-                if (kind >= 2) { c[i] = new Claim(kind, i + 1 + r.nextInt(n - i - 1), -1); talk++; }
-                else {
-                    int a = r.nextInt(n), b = (a + 1 + r.nextInt(n - 1)) % n;
-                    c[i] = new Claim(kind, a, b);
-                }
+                int a = r.nextInt(n);
+                c[i] = r.nextBoolean() ? new Claim(0, a, a) : new Claim(1, a, -1);
             }
-            if (talk < 2) continue;
-            int truths = 2 + r.nextInt(3);
-            List<Integer> s = solveKeys(c, truths);
-            if (s.size() == 1) return new Keys(c, truths, s.get(0));
+            if (Arrays.stream(c).distinct().count() < n) continue;
+            List<Integer> s = solveKeys(c, 1);
+            if (s.size() == 1) return new Keys(c, 1, s.get(0));
         }
     }
 

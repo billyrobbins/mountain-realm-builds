@@ -32,7 +32,7 @@ final class Rooms {
         KeysRoom(IronspireEscape p, Team t, int l, World w) { super(p, t, l, w); }
 
         void build() {
-            for (int i = 0; i < 6; i++) {
+            for (int i = 0; i < 4; i++) {
                 int[] c = spot(Layout.KEY_CHESTS[i]);
                 final int n = i;
                 fixture(c, Material.ENDER_CHEST, null, () -> open(n));
@@ -49,18 +49,16 @@ final class Rooms {
         void deal() {
             keys = Puzzles.keys(r);
             armed = -1;
-            for (int i = 0; i < 6; i++) {
+            for (int i = 0; i < 4; i++) {
                 Puzzles.Claim c = keys.claims()[i];
                 String s = switch (c.kind()) {
-                    case 0 -> "The key sleeps in " + NUM[c.a()] + " or " + NUM[c.b()];
+                    case 0 -> "The key is in " + NUM[c.a()];
                     case 1 -> "The key is not in " + NUM[c.a()];
-                    case 2 -> "Chest " + NUM[c.a()] + " speaks true";
-                    default -> "Chest " + NUM[c.a()] + " lies";
+                    default -> "?";
                 };
                 carvings.get(i).setText("§6§l" + NUM[i] + "\n§f" + s);
             }
-            for (TextDisplay board : boards) board.setText("§e§lLock " + (round + 1) + " of " + ROUNDS + "\n§fExactly §c§l" + keys.truths()
-                    + "§f of these six carvings are true.\n§fOne chest holds the key.\n§7A wrong chest reshuffles everything.");
+            for (TextDisplay board : boards) board.setText("§e§lLock " + (round + 1) + " of " + ROUNDS + "\n§fOnly §c§lONE§f of these four carvings is true.\n§fOne chest holds the key.\n§7A wrong chest changes this lock.");
         }
 
         void open(int n) {
@@ -83,16 +81,16 @@ final class Rooms {
                 }
             } else {
                 sound(Sound.ENTITY_VILLAGER_NO, 0.6f);
-                title("§cWrong chest", "§fBack to lock 1. 60 seconds added.");
+                title("§cWrong chest", "§fNew carvings for this lock. 60 seconds added.");
                 say("§cEmpty. The carvings shift, and 60 seconds are added to your time.");
                 penalty(60);
-                reset();
+                deal();
             }
         }
 
         String hint(int n) {
-            return n == 0 ? "Suppose the key is in chest I. Count the true carvings. Then do the same for II, III and on."
-                    : "A carving about another chest only makes sense once you know that chest's truth. Start from VI and work back.";
+            return n == 0 ? "Pretend the key is in chest I and count the true carvings. Only one may be true. Then try II, III and IV."
+                    : "The key is not in chest " + NUM[(keys.answer() + 1) % 4] + ".";
         }
     }
 
