@@ -38,9 +38,7 @@ final class Rooms {
                 fixture(c, Material.ENDER_CHEST, null, () -> open(n));
                 carvings.add(label(c[0], 2.3, c[1], "", 0.65f));
             }
-            // one board on each face of the gold cage, so it never hides the words
-            for (double[] side : new double[][] {{0, -2.3}, {0, 2.3}, {-2.3, 0}, {2.3, 0}})
-                boards.add(label(side[0], 2.5, side[1], "", 0.6f));
+            boards.add(label(0, 6.0, 0, "", 0.9f));
             reset();
         }
 
