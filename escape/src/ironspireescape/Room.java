@@ -63,6 +63,8 @@ abstract class Room {
     }
 
     TextDisplay label(double x, double dy, double z, String text, float scale) {
+        // words were too small to read across a chamber; big glyphs keep their own size
+        final float size = scale <= 1.2f ? scale * 1.5f : scale;
         Location at = new Location(w, Layout.CX + x + 0.5, floor() + dy, Layout.CZ + z + 0.5);
         TextDisplay t = w.spawn(at, TextDisplay.class, d -> {
             d.setPersistent(false);
@@ -71,7 +73,7 @@ abstract class Room {
             d.setText(text);
             d.setLineWidth(220);
             d.setBrightness(new Display.Brightness(15, 15));
-            d.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(scale, scale, scale), new AxisAngle4f()));
+            d.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(size, size, size), new AxisAngle4f()));
         });
         entities.add(t);
         return t;

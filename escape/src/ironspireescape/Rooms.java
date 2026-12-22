@@ -36,9 +36,9 @@ final class Rooms {
                 int[] c = spot(Layout.KEY_CHESTS[i]);
                 final int n = i;
                 fixture(c, Material.ENDER_CHEST, null, () -> open(n));
-                carvings.add(label(c[0], 2.3, c[1], "", 0.65f));
+                carvings.add(label(c[0], 2.3, c[1], "", 0.8f));
             }
-            boards.add(label(0, 6.0, 0, "", 0.9f));
+            boards.add(label(0, 6.0, 0, "", 1.2f));
             reset();
         }
 
