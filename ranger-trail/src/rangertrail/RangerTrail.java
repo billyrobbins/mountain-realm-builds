@@ -157,7 +157,7 @@ public final class RangerTrail extends JavaPlugin implements Listener {
         Player p = e.getPlayer();
         if (!p.getWorld().getName().equals(world().getName()) || !onFoot(p)) return;
         for (Place pl : places.values()) {
-            if (records.getBoolean("found." + p.getUniqueId() + "." + pl.id())) continue;
+            if (records.contains("found." + p.getUniqueId() + "." + pl.id())) continue;
             boolean was = false, is = false;
             for (Box b : pl.boxes()) { was |= b.has(e.getFrom()); is |= b.has(e.getTo()); }
             if (is && !was) discover(p, pl);
