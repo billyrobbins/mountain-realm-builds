@@ -23,6 +23,8 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.block.sign.Side;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Firework;
 import org.bukkit.entity.LivingEntity;
@@ -45,7 +47,10 @@ import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.potion.PotionType;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * Durin's Bane, the Balrog of Dunmarrow. One fight at a time on the Narrow Span over the Great Chasm.
@@ -77,6 +82,8 @@ public class Balrog implements Listener {
     org.bukkit.scheduler.BukkitTask task;
     final Random rnd = new Random();
     File backup;
+    boolean skinOn = true;
+    Skin skin; org.bukkit.scheduler.BukkitTask skinTask;
 
     Balrog(DunmarrowTrials pl) {
         this.pl = pl;
@@ -86,6 +93,7 @@ public class Balrog implements Listener {
             landZ = c.getDouble("landing-z", landZ); brinkZ = c.getDouble("rise-z", brinkZ);
             baseHealth = c.getDouble("health", baseHealth); perPlayer = c.getDouble("health-per-extra-player", perPlayer);
             timeLimit = c.getInt("time-limit-seconds", timeLimit / 20) * 20;
+            skinOn = c.getBoolean("skin", true);
         }
         world = pl.worldName;
         backup = new File(pl.getDataFolder(), "bridge-backup.yml");
@@ -215,11 +223,15 @@ public class Balrog implements Listener {
             set(b, Attribute.SCALE, 3.0); set(b, Attribute.MAX_HEALTH, maxHp); set(b, Attribute.ATTACK_DAMAGE, 9.0);
             set(b, Attribute.MOVEMENT_SPEED, 0.27); set(b, Attribute.FOLLOW_RANGE, 120.0); set(b, Attribute.KNOCKBACK_RESISTANCE, 1.0);
             b.setHealth(maxHp);
-            b.getEquipment().setItemInMainHand(new ItemStack(Material.NETHERITE_AXE));
-            b.getEquipment().setItemInMainHandDropChance(0f);
-            b.setVisualFire(true);
+            if (skinOn) { b.setInvisible(true); b.setVisualFire(false); b.getEquipment().setItemInMainHand(new ItemStack(Material.AIR)); }
+            else { b.getEquipment().setItemInMainHand(new ItemStack(Material.NETHERITE_AXE)); b.getEquipment().setItemInMainHandDropChance(0f); b.setVisualFire(true); }
             b.setFireTicks(0);
         });
+        if (skinOn) {
+            skin = new Skin(); skin.build(boss);
+            if (skinTask != null) skinTask.cancel();
+            skinTask = Bukkit.getScheduler().runTaskTimer(pl, () -> { if (skin != null) skin.update(); }, 1L, 2L);
+        }
         w.playSound(sp, Sound.ENTITY_ENDER_DRAGON_GROWL, 6f, 0.5f);
         w.playSound(sp, Sound.ENTITY_GENERIC_EXPLODE, 6f, 0.6f);
         w.spawnParticle(Particle.LAVA, sp.clone().add(0, 2, 0), 120, 1.5, 2, 1.5, 0.1);
@@ -232,6 +244,9 @@ public class Balrog implements Listener {
     static void set(LivingEntity e, Attribute a, double v) { AttributeInstance i = e.getAttribute(a); if (i != null) i.setBaseValue(v); }
 
     void removeBoss() {
+        if (skinTask != null) { skinTask.cancel(); skinTask = null; }
+        if (skin != null) { skin.remove(); skin = null; }
+        if (w != null) for (BlockDisplay bd : w.getEntitiesByClass(BlockDisplay.class)) if (bd.getScoreboardTags().contains(TAG)) bd.remove();
         if (boss != null && boss.isValid()) boss.remove();
         boss = null;
         if (w != null) for (org.bukkit.entity.Entity en : w.getEntitiesByClass(WitherSkeleton.class)) if (en.getScoreboardTags().contains(TAG)) en.remove();
@@ -271,7 +286,7 @@ public class Balrog implements Listener {
         if (phase == 2 && r <= 0.40) { stun(); return; }
         if (phase == 3 && r <= 0.15) { finale(); return; }
         boolean stunned = age < stunUntil;
-        if (phase == 3 && !stunned && !boss.hasAI()) { boss.setAI(true); boss.setGlowing(false); set(boss, Attribute.MOVEMENT_SPEED, 0.34); set(boss, Attribute.ATTACK_DAMAGE, 11.0); bar.color(BossBar.Color.RED); }
+        if (phase == 3 && !stunned && !boss.hasAI()) { boss.setAI(true); if (skin != null) skin.glow(false); boss.setGlowing(false); set(boss, Attribute.MOVEMENT_SPEED, 0.34); set(boss, Attribute.ATTACK_DAMAGE, 11.0); bar.color(BossBar.Color.RED); }
         if (stunned) return;
         // targeting and the stuck fallback
         if (age % 10 == 0) { Player t = nearest(); if (t != null) boss.setTarget(t); }
@@ -423,7 +438,7 @@ public class Balrog implements Listener {
     // ---------- the "You shall not pass" moment ----------
     void stun() {
         phase = 3; stunUntil = age + 170; bar.color(BossBar.Color.WHITE);
-        boss.setAI(false); boss.setGlowing(true); boss.setTarget(null);
+        boss.setAI(false); if (skin != null) skin.glow(true); else boss.setGlowing(true); boss.setTarget(null);
         Location from = boss.getLocation();
         Location back = onSpan(Math.max(brinkZ - 2, from.getZ() - 8)); back.setYaw(0f);
         boss.teleport(back);
@@ -442,7 +457,7 @@ public class Balrog implements Listener {
     // ---------- the fall ----------
     void finale() {
         phase = 4;
-        boss.setAI(false); boss.setInvulnerable(true); boss.setGlowing(false); boss.setTarget(null);
+        boss.setAI(false); boss.setInvulnerable(true); boss.setGlowing(false); if (skin != null) skin.glow(false); boss.setTarget(null);
         bar.name(txt("\u00a74\u00a7lDurin's Bane falls...")); bar.color(BossBar.Color.YELLOW); bar.progress(0.15f);
         final double fz = Math.min(boss.getLocation().getZ(), landZ - 22);
         Location at = onSpan(fz); at.setYaw(0f); boss.teleport(at);
@@ -587,6 +602,120 @@ public class Balrog implements Listener {
             String line = LegacyComponentSerializer.legacySection().serialize(s.getSide(Side.FRONT).line(i)).replaceAll("\u00a7.", "");
             if (line.toLowerCase().contains("balrog") || line.toLowerCase().contains("durin")) { e.setCancelled(true); tryStart(e.getPlayer()); return; }
         }
+    }
+
+
+    // ---------- the look: block displays that follow the (invisible) giant wither skeleton ----------
+    class Skin {
+        static final float K = 0.7f;                      // the figure is drawn at 70% so it fits the skeleton's hitbox (scale 3)
+        class Part { BlockDisplay d; float w, h, dp, cx, cy, cz, px, py, pz; int kind, idx; boolean glow; }
+        static final int ST = 0, WING_L = 1, WING_R = 2, LEG_L = 3, LEG_R = 4, ARM_L = 5, ARM_R = 6, WHIP = 7;
+        final List<Part> parts = new ArrayList<>();
+        Location last; float lastYaw = 999f, walkPh = 0, walkAmp = 0; boolean glowing; int calls = 0;
+        final Random r2 = new Random();
+
+        Part add(Material m, float wd, float h, float dp, float x, float y, float z, int kind, float px, float py, float pz, boolean glow) {
+            Part p = new Part(); p.w = wd; p.h = h; p.dp = dp; p.cx = x; p.cy = y; p.cz = z; p.kind = kind; p.px = px; p.py = py; p.pz = pz; p.glow = glow;
+            p.d = Balrog.this.w.spawn(boss.getLocation(), BlockDisplay.class, d -> {
+                d.setBlock(Bukkit.createBlockData(m)); d.setPersistent(false); d.addScoreboardTag(TAG);
+                d.setBrightness(glow ? new Display.Brightness(15, 15) : new Display.Brightness(5, 9));
+                d.setViewRange(3f); d.setShadowRadius(0f); d.setInterpolationDuration(3); d.setTeleportDuration(3);
+            });
+            parts.add(p); return p;
+        }
+        Part box(Material m, float wd, float h, float dp, float x, float y, float z) { return add(m, wd, h, dp, x, y, z, ST, 0, 0, 0, false); }
+        Part hot(Material m, float wd, float h, float dp, float x, float y, float z) { return add(m, wd, h, dp, x, y, z, ST, 0, 0, 0, true); }
+
+        void build(WitherSkeleton b) {
+            Material BS = Material.BLACKSTONE, BP = Material.POLISHED_BLACKSTONE, OB = Material.OBSIDIAN, MG = Material.MAGMA_BLOCK, GS = Material.GLOWSTONE;
+            for (int s = -1; s <= 1; s += 2) {
+                int k = s < 0 ? LEG_L : LEG_R; float hx = s * 1.1f, hy = 4.8f;
+                add(BS, 1.5f, 3.2f, 1.5f, hx, 1.6f, 0, k, hx, hy, 0, false); add(OB, 1.7f, .7f, 2.2f, hx, .35f, .3f, k, hx, hy, 0, false); add(BP, 1.3f, 2.2f, 1.3f, s * 1.2f, 3.8f, -.1f, k, hx, hy, 0, false);
+            }
+            box(OB, 3.6f, 1.2f, 2f, 0, 5.2f, 0); box(BS, 4.2f, 3.4f, 2.4f, 0, 7.2f, 0);
+            for (int i = 0; i < 9; i++) hot(MG, .3f, .9f, .2f, (i % 3 - 1) * 1.1f, 6.2f + (i / 3) * 1.1f, 1.25f);
+            box(BP, 5.6f, 1.2f, 2.8f, 0, 9.2f, 0);
+            for (int s = -1; s <= 1; s += 2) { box(BS, 1.4f, 1.6f, 1.4f, s * 3.2f, 9.4f, 0); box(OB, .5f, 1.4f, .5f, s * 3.5f, 10.8f, 0); box(OB, .35f, .9f, .35f, s * 3.6f, 11.8f, 0); }
+            box(OB, 2f, 2f, 2f, 0, 10.8f, .2f); box(BS, 1.8f, .7f, 1f, 0, 9.9f, 1.2f);
+            hot(GS, .5f, .3f, .2f, -.55f, 11.1f, 1.25f); hot(GS, .5f, .3f, .2f, .55f, 11.1f, 1.25f);
+            for (int s = -1; s <= 1; s += 2) { float x = s * 1.1f, y = 11.6f; for (int i = 0; i < 6; i++) { box(i % 2 == 1 ? BP : OB, .55f, .55f, .55f, x, y, .2f - i * .05f); x += s * (.45f - i * .02f); y += .55f - i * .05f; } }
+            // right arm with the axe
+            float ax = -3.4f, ay = 9.2f;
+            add(BS, 1.2f, 3f, 1.2f, ax, 7.7f, 0, ARM_R, ax, ay, 0, false); add(BP, 1.1f, 2.6f, 1.1f, ax, 5.2f, .6f, ARM_R, ax, ay, 0, false); add(OB, .5f, .5f, .5f, ax, 3.6f, 1.2f, ARM_R, ax, ay, 0, false);
+            add(OB, .35f, 6f, .35f, ax, 3.6f, 1.6f, ARM_R, ax, ay, 0, false); add(Material.DEEPSLATE_TILES, .25f, 2.4f, .25f, ax, 1.8f, 1.6f, ARM_R, ax, ay, 0, false);
+            add(Material.DEEPSLATE_TILES, 2.2f, 1.6f, .4f, ax - .9f, 5.8f, 1.6f, ARM_R, ax, ay, 0, false);
+            for (int i = 0; i < 3; i++) add(MG, .2f, 1.4f - i * .3f, .45f, ax - 1.9f - i * .2f, 5.8f, 1.6f, ARM_R, ax, ay, 0, true);
+            // left arm (holds the whip)
+            float lx = 3.4f;
+            add(BS, 1.2f, 3f, 1.2f, lx, 7.7f, 0, ARM_L, lx, ay, 0, false); add(BP, 1.1f, 2.6f, 1.1f, lx, 5.2f, .7f, ARM_L, lx, ay, 0, false);
+            // wings
+            for (int s = -1; s <= 1; s += 2) {
+                int k = s < 0 ? WING_L : WING_R; float px = s * 1.8f, py = 9.6f, pz = -1.4f;
+                for (int f = 0; f < 5; f++) { float len = 4 + f * 1.3f; add(f % 2 == 1 ? Material.RED_STAINED_GLASS : Material.ORANGE_STAINED_GLASS, len, .45f, .5f, px + s * len / 2, py - f * .65f, pz - .4f * f, k, px, py, pz, true); }
+                add(OB, 1f, 5f, .6f, px + s * 1.2f, py + 2f, pz, k, px, py, pz, false); add(OB, .5f, 3f, .5f, px + s * 6.5f, py + 3f, pz - .4f, k, px, py, pz, false);
+            }
+            for (int i = 0; i < 14; i++) add(i % 3 == 0 ? GS : MG, .5f, .5f, .5f, 0, 0, 0, WHIP, 0, 0, 0, true).idx = i;
+            last = b.getLocation(); lastYaw = 999f; apply(true, 0.0);
+        }
+
+        void glow(boolean on) {
+            glowing = on;
+            for (Part p : parts) { p.d.setGlowing(on); if (on) p.d.setGlowColorOverride(Color.fromRGB(255, 220, 90)); }
+        }
+        void remove() { for (Part p : parts) if (p.d != null && p.d.isValid()) p.d.remove(); parts.clear(); }
+
+        void update() {
+            if (boss == null || !boss.isValid() || parts.isEmpty()) return;
+            calls++;
+            Location l = boss.getLocation();
+            boolean moved = last == null || last.getWorld() != l.getWorld() || last.distanceSquared(l) > 0.0004;
+            if (moved) { Location t = l.clone(); t.setYaw(0f); t.setPitch(0f); for (Part p : parts) p.d.teleport(t); }
+            boolean yawChanged = Math.abs(((l.getYaw() - lastYaw + 540) % 360) - 180) > 5 || lastYaw == 999f;
+            // legs swing while it walks
+            if (moved && last != null && last.getWorld() == l.getWorld() && Math.hypot(last.getX() - l.getX(), last.getZ() - l.getZ()) > 0.03) { walkPh += 0.7f; walkAmp = 0.55f; } else walkAmp *= 0.75f;
+            last = l.clone();
+            if (calls % 2 == 0 || yawChanged) apply(yawChanged, age / 20.0);
+            // flames licking off the body
+            if (calls % 2 == 0) {
+                double th = -Math.toRadians(l.getYaw()), cs = Math.cos(th), sn = Math.sin(th);
+                double[][] pts = { {0, 8.0, 0}, {0, 5.4, 0}, {-2.2, 6.6, 0}, {2.2, 6.6, 0}, {0, 7.5, -1.2}, {-4, 7, -1.2}, {4, 7, -1.2} };
+                for (double[] q : pts) { double x = q[0] * cs + q[2] * sn, z = -q[0] * sn + q[2] * cs; w.spawnParticle(Particle.FLAME, l.getX() + x, l.getY() + q[1], l.getZ() + z, 2, 0.5, 0.5, 0.5, 0.01); }
+                if (r2.nextInt(3) == 0) w.spawnParticle(Particle.LAVA, l.getX(), l.getY() + 5, l.getZ(), 1, 1.0, 1.5, 1.0, 0);
+            }
+        }
+
+        void apply(boolean all, double T) {
+            Location l = boss.getLocation();
+            float yawRad = (float) -Math.toRadians(l.getYaw());
+            float flap = (float) (Math.sin(T * 1.6) * .35);
+            float step = (float) Math.sin(walkPh) * walkAmp;
+            for (Part p : parts) {
+                if (p.kind == ST && !all) continue;
+                Vector3f c = new Vector3f(p.cx, p.cy, p.cz); Quaternionf qr = new Quaternionf(); float w2 = p.w, h2 = p.h, d2 = p.dp;
+                switch (p.kind) {
+                    case WING_L, WING_R -> { int sg = p.kind == WING_L ? -1 : 1; qr.rotationZ(sg * (.25f + flap * .6f)); rotAbout(c, p, qr); }
+                    case LEG_L -> { qr.rotationX(step); rotAbout(c, p, qr); }
+                    case LEG_R -> { qr.rotationX(-step); rotAbout(c, p, qr); }
+                    case ARM_R -> { qr.rotationX((float) (-.15 + Math.sin(T * 1.2) * .07) + step * .5f); rotAbout(c, p, qr); }
+                    case ARM_L -> { qr.rotationX((float) (-.35 + Math.sin(T * 1.6) * .1) - step * .5f); rotAbout(c, p, qr); }
+                    case WHIP -> {
+                        int i = p.idx; float t = i / 14f; float sw = (float) Math.sin(T * 2.2 - i * .35);
+                        c.set(3.4f + t * 9f + (float) Math.sin(i * .3 + T) * .2f, 4.6f + (float) Math.sin(t * 3.14) * 3.2f - t * 3.5f + sw * .5f * t, 1.9f + (float) Math.cos(T * 2.2 - i * .35) * 1.6f * t + t * 3f);
+                        float sz = .6f * (1 - t * .4f); w2 = sz; h2 = sz; d2 = sz;
+                    }
+                    default -> { }
+                }
+                Quaternionf ry = new Quaternionf().rotationY(yawRad);
+                Quaternionf L = new Quaternionf(ry).mul(qr);
+                Vector3f ck = new Vector3f(c).mul(K).rotate(ry);
+                Vector3f half = new Vector3f(w2 * K / 2, h2 * K / 2, d2 * K / 2).rotate(L);
+                Vector3f tr = ck.sub(half);
+                p.d.setInterpolationDelay(0); p.d.setInterpolationDuration(3);
+                p.d.setTransformation(new Transformation(tr, L, new Vector3f(w2 * K, h2 * K, d2 * K), new Quaternionf()));
+            }
+            lastYaw = l.getYaw();
+        }
+        void rotAbout(Vector3f c, Part p, Quaternionf q) { Vector3f pv = new Vector3f(p.px, p.py, p.pz); c.sub(pv).rotate(q).add(pv); }
     }
 
     // ---------- /balrog ----------
