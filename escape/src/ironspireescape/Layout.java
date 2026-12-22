@@ -26,6 +26,7 @@ public final class Layout {
             for (int z = -h + 1; z <= h - 1; z++) {
                 if (!inside(level, x, z) || !free.test(x, z)) continue;
                 if (cheb(x, z, -6, 8) <= 1 || cheb(x, z, 6, -8) <= 1) continue;
+                if (level == 1 && cheb(x, z, PAD[0], PAD[1]) <= 2) continue;
                 boolean clash = false;
                 for (int[] u : used) if (cheb(x, z, u[0], u[1]) <= 1) { clash = true; break; }
                 double d = Math.hypot(x - ax, z - az);
@@ -50,4 +51,6 @@ public final class Layout {
     public static final int[] STAR_AT = {-6, -3, 0, 3, 6};
     public static final int[][] LANTERNS = {{-6, 3}, {-7, -1}, {-4, -5}, {0, -6}, {4, -5}, {7, -1}, {6, 3}};
     public static final int[] STONE = {0, 6};
+    /** centre of the 3x3 start pad in chamber 1 */
+    public static final int[] PAD = {-4, 7};
 }

@@ -219,12 +219,43 @@ public final class IronspireEscape extends JavaPlugin implements Listener {
             if (occupied) room.lastSeen = System.currentTimeMillis();
             else if (System.currentTimeMillis() - room.lastSeen > ABANDON_MS) release(room);
         }
+        if (ticks % 5 == 0) pad();
         if (ticks % 20 != 0) return;
         if (placedDirty) { save(placed, placedFile); placedDirty = false; }
         for (Player p : Bukkit.getOnlinePlayers()) {
             int level = levelAt(p.getLocation());
             if (level >= 1 && level <= 7) enter(p, level);
         }
+    }
+
+    // ---- the sparkling start pad in the first chamber ----
+    private TextDisplay padLabel;
+
+    private static boolean onPad(Location l) {
+        return levelAt(l) == 1 && l.getBlockY() == Layout.FLOOR[1] + 1
+                && Math.abs(l.getBlockX() - Layout.CX - Layout.PAD[0]) <= 1 && Math.abs(l.getBlockZ() - Layout.CZ - Layout.PAD[1]) <= 1;
+    }
+
+    private void pad() {
+        World w = Bukkit.getWorlds().get(0);
+        Location mid = new Location(w, Layout.CX + Layout.PAD[0] + 0.5, Layout.FLOOR[1] + 1, Layout.CZ + Layout.PAD[1] + 0.5);
+        if (!w.isChunkLoaded(mid.getBlockX() >> 4, mid.getBlockZ() >> 4)
+                || w.getPlayers().stream().noneMatch(p -> p.getLocation().distanceSquared(mid) < 40 * 40)) return;
+        if (padLabel == null || !padLabel.isValid()) {
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                Block b = w.getBlockAt(mid.getBlockX() + dx, Layout.FLOOR[1], mid.getBlockZ() + dz);
+                if (!placed.contains(key(b))) remember(b, b.getBlockData());
+                b.setType(dx == 0 && dz == 0 ? Material.GOLD_BLOCK : Material.SEA_LANTERN, false);
+            }
+            padLabel = w.spawn(mid.clone().add(0, 2.6, 0), TextDisplay.class, d -> {
+                d.setPersistent(false);
+                d.addScoreboardTag(TAG);
+                d.setBillboard(Display.Billboard.CENTER);
+                d.setText("§6§lStart the Escape\n§fStand in the sparkles");
+            });
+        }
+        w.spawnParticle(Particle.DUST, mid.clone().add(0, 1.1, 0), 14, 0.8, 0.8, 0.8, 0, new Particle.DustOptions(Color.ORANGE, 1.2f));
+        w.spawnParticle(Particle.END_ROD, mid.clone().add(0, 0.8, 0), 3, 0.8, 0.6, 0.8, 0.01);
     }
 
     private void nag(Player p, String msg) {
@@ -236,10 +267,18 @@ public final class IronspireEscape extends JavaPlugin implements Listener {
 
     private void enter(Player p, int level) {
         Team t = teams.get(p.getUniqueId());
+        boolean pad = level == 1 && onPad(p.getLocation());
+        if (level == 1 && !pad) {
+            if (rooms.get(1) == null && (t == null || t.floor == 1)) nag(p, "§fStand in the §6sparkles§f to start the escape.");
+            return;
+        }
+        // the pad also starts a fresh climb for someone who has already finished
+        if (pad && (t == null || t.floor > 7)) t = start(p, false);
         if (t == null) {
             if (level == cleared(p.getUniqueId()) + 1 && !staff(p)) t = start(p, false);
             else { nag(p, "§7Type §f/escape start§7 to play this tower."); return; }
         }
+        if (pad && t.floor > 1) { nag(p, "§fYour company continues at the §e" + NAMES[t.floor] + "§f. For a fresh climb: §f/escape start new"); return; }
         if (t.floor != level) return;
         Room there = rooms.get(level);
         if (there == null) {
