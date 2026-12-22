@@ -1,0 +1,12 @@
+name: IronspireEscape
+main: ironspireescape.IronspireEscape
+version: 1.0.0
+api-version: '1.21'
+description: Seven puzzle chambers up the Ironspire, a crown shard and a glide from the pinnacle.
+commands:
+  escape:
+    description: The Ironspire escape tower
+    usage: /escape [start|invite|join|hint|reset|leave|progress|top]
+permissions:
+  ironspireescape.admin:
+    default: op
