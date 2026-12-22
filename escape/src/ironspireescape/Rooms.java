@@ -67,12 +67,6 @@ final class Rooms {
 
         void open(int n) {
             if (System.currentTimeMillis() < readyAt) return;
-            long sealed = plugin.sealedFor(team);
-            if (sealed > 0) {
-                say("§cThe chests are sealed for " + sealed + " more seconds.");
-                readyAt = System.currentTimeMillis() + 2000;
-                return;
-            }
             if (armed != n || System.currentTimeMillis() - armedAt > 5000) {
                 armed = n;
                 armedAt = System.currentTimeMillis();
@@ -91,9 +85,8 @@ final class Rooms {
                 }
             } else {
                 sound(Sound.ENTITY_VILLAGER_NO, 0.6f);
-                int wait = plugin.seal(team);
-                title("§cWrong chest", "§fBack to lock 1. Sealed for " + wait + " seconds.");
-                say("§cEmpty. The carvings shift and the chests seal for " + wait + " seconds. Each wrong guess seals them longer.");
+                title("§cWrong chest", "§fBack to lock 1. 60 seconds added.");
+                say("§cEmpty. The carvings shift, and 60 seconds are added to your time.");
                 penalty(60);
                 reset();
             }

@@ -295,27 +295,6 @@ public final class IronspireEscape extends JavaPlugin implements Listener {
         } else if (there.team != t) nag(p, "§cAnother company is working in this chamber. Wait for them to finish.");
     }
 
-    // ---- wrong keys seal the chests for longer each time; leaving the company does not clear it ----
-    private final Map<UUID, Integer> wrongKeys = new HashMap<>();
-    private final Map<UUID, Long> sealedUntil = new HashMap<>();
-
-    long sealedFor(Team t) {
-        long until = 0;
-        for (UUID u : t.members) until = Math.max(until, sealedUntil.getOrDefault(u, 0L));
-        return Math.max(0, (until - System.currentTimeMillis() + 999) / 1000);
-    }
-
-    int seal(Team t) {
-        int fails = 1;
-        for (UUID u : t.members) fails = Math.max(fails, wrongKeys.getOrDefault(u, 0) + 1);
-        int seconds = 30 << Math.min(3, fails - 1);
-        for (UUID u : t.members) {
-            wrongKeys.put(u, fails);
-            sealedUntil.put(u, System.currentTimeMillis() + seconds * 1000L);
-        }
-        return seconds;
-    }
-
     void solved(Room room) {
         Team t = room.team;
         int level = room.level;
