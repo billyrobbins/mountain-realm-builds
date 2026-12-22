@@ -34,6 +34,10 @@ final class Team {
         return out;
     }
 
+    String names() {
+        return String.join("+", online().stream().map(Player::getName).toList());
+    }
+
     void say(String msg) {
         for (Player p : online()) p.sendMessage(IronspireEscape.PRE + msg);
     }

@@ -45,6 +45,8 @@ final class Rooms {
         }
 
         void reset() { round = 0; deal(); }
+        /** stops a held mouse button or a double click from spilling into the next lock */
+        long readyAt;
 
         void deal() {
             keys = Puzzles.keys(r);
@@ -64,19 +66,34 @@ final class Rooms {
         }
 
         void open(int n) {
+            if (System.currentTimeMillis() < readyAt) return;
+            long sealed = plugin.sealedFor(team);
+            if (sealed > 0) {
+                say("§cThe chests are sealed for " + sealed + " more seconds.");
+                readyAt = System.currentTimeMillis() + 2000;
+                return;
+            }
             if (armed != n || System.currentTimeMillis() - armedAt > 5000) {
                 armed = n;
                 armedAt = System.currentTimeMillis();
                 say("§eChest " + NUM[n] + ": click it again to turn the lid.");
                 return;
             }
-            if (n == keys.answer()) {
+            readyAt = System.currentTimeMillis() + 4000;
+            boolean right = n == keys.answer();
+            plugin.getLogger().info(team.names() + " keys lock " + (round + 1) + ": chest " + NUM[n] + (right ? " right" : " wrong, key was " + NUM[keys.answer()]));
+            if (right) {
                 sound(Sound.BLOCK_ENDER_CHEST_OPEN, 1.2f);
                 if (++round >= ROUNDS) solve();
-                else { say("§aThe key! One more lock."); deal(); }
+                else {
+                    title("§aLock " + round + " is open", "§fNew carvings. Now solve lock " + (round + 1) + " of " + ROUNDS + ".");
+                    deal();
+                }
             } else {
                 sound(Sound.ENTITY_VILLAGER_NO, 0.6f);
-                say("§cEmpty. The carvings shift, and you lose 60 seconds.");
+                int wait = plugin.seal(team);
+                title("§cWrong chest", "§fBack to lock 1. Sealed for " + wait + " seconds.");
+                say("§cEmpty. The carvings shift and the chests seal for " + wait + " seconds. Each wrong guess seals them longer.");
                 penalty(60);
                 reset();
             }
@@ -315,14 +332,12 @@ final class Rooms {
 
         ForgeRoom(IronspireEscape p, Team t, int l, World w) { super(p, t, l, w); }
 
-        void build() {
+        final List<TextDisplay> pageText = new ArrayList<>();
+
+        void newJournal() {
             forge = Puzzles.forge(r);
-            List<Integer> where = new ArrayList<>(List.of(0, 1, 2, 3, 4, 5, 6));
-            Collections.shuffle(where, r);
-            for (int i = 0; i < 7; i++) {
-                final int n = i;
-                fixture(spot(Layout.STATIONS[where.get(i)]), BLOCK[i], "§6" + NAME[i], () -> work(n));
-            }
+            pageText.forEach(t -> { t.remove(); entities.remove(t); });
+            pageText.clear();
             // the torn pages, hung around the walls
             List<Puzzles.Page> pages = new ArrayList<>(forge.pages());
             Collections.shuffle(pages, r);
@@ -332,8 +347,18 @@ final class Rooms {
                 double x = Math.cos(a), z = Math.sin(a), k = (h - 1.6) / Math.max(Math.abs(x), Math.abs(z));
                 double px = x * k, pz = z * k;
                 if (Math.abs(px) > 5.5 && Math.abs(pz) > 5.5) { px *= 0.72; pz *= 0.72; }
-                label(px, 3.6, pz, "§e⸺ torn page ⸺\n§f" + words(pages.get(i)), 0.6f);
+                pageText.add(label(px, 3.6, pz, "§e⸺ torn page ⸺\n§f" + words(pages.get(i)), 0.6f));
             }
+        }
+
+        void build() {
+            List<Integer> where = new ArrayList<>(List.of(0, 1, 2, 3, 4, 5, 6));
+            Collections.shuffle(where, r);
+            for (int i = 0; i < 7; i++) {
+                final int n = i;
+                fixture(spot(Layout.STATIONS[where.get(i)]), BLOCK[i], "§6" + NAME[i], () -> work(n));
+            }
+            newJournal();
             board = label(0, 4.6, 0, "", 0.9f);
             reset();
         }
@@ -361,8 +386,9 @@ final class Rooms {
             if (started == 0) started = System.currentTimeMillis();
             if (forge.order()[done] != n) {
                 sound(Sound.BLOCK_ANVIL_DESTROY, 0.8f);
-                say("§cThe key cracks. Start the whole forging again. 30 seconds lost.");
+                say("§cThe key cracks. The journal is torn anew, so read the pages again. 30 seconds lost.");
                 penalty(30);
+                newJournal();
                 reset();
                 return;
             }

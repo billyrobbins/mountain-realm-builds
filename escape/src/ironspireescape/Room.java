@@ -83,6 +83,10 @@ abstract class Room {
         for (Player p : team.online()) p.playSound(p.getLocation(), s, 1f, pitch);
     }
 
+    void title(String big, String small) {
+        for (Player p : team.online()) p.sendTitle(big, small, 5, 60, 15);
+    }
+
     void penalty(int seconds) { team.penalty += seconds; }
 
     void solve() {
