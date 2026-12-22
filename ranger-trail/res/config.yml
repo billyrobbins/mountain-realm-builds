@@ -17,7 +17,7 @@ places:
 markers:
   - {x: 8354, z: 8092, title: "A green thread on a cairn", text: "Rangers went this way.\nFollow the green lanterns south."}
   - {x: 8364, z: 8155, title: "A scratched arrow", text: "It points south,\naway from the dead city."}
-  - {x: 8378, z: 8220, title: "A green lantern", text: "Keep south.\nThe woods remember old roads."}
+  - {x: 8368, z: 8220, title: "A green lantern", text: "Keep south.\nThe woods remember old roads."}
   - {x: 8394, z: 8290, title: "A white feather", text: "South and a little east\nlies the old ranger road."}
   - {x: 8413, z: 8364, title: "The old road", text: "Walk south along it.\nSeek the signs where the road\nmeets a king, a bridge, a stone."}
 

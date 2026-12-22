@@ -24,7 +24,7 @@ markers:
 """)
 M=[([8354,0,8092],"A green thread on a cairn","Rangers went this way.\\nFollow the green lanterns south."),
  ([8364,0,8155],"A scratched arrow","It points south,\\naway from the dead city."),
- ([8378,0,8220],"A green lantern","Keep south.\\nThe woods remember old roads."),
+ ([8368,0,8220],"A green lantern","Keep south.\\nThe woods remember old roads."),
  ([8394,0,8290],"A white feather","South and a little east\\nlies the old ranger road."),
  ([8413,0,8364],"The old road","Walk south along it.\\nSeek the signs where the road\\nmeets a king, a bridge, a stone.")]
 for p,t,body in M: o.append('  - {x: %d, z: %d, title: "%s", text: "%s"}\n'%(p[0],p[2],t,body))
