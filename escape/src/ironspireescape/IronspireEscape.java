@@ -33,7 +33,7 @@ public final class IronspireEscape extends JavaPlugin implements Listener {
     static final String[] NAMES = {"Hall of Seals", "Chamber of Keys", "Chamber of Cogs", "Drowned Vault",
             "Chamber of Mirrors", "Forge Lock", "Chamber of Stars", "Seeing Stone"};
     static final int TEAM_MAX = 4;
-    static final long ABANDON_MS = 60_000, HINT_PENALTY = 120;
+    static final long ABANDON_MS = 300_000, HINT_PENALTY = 120;
 
     private final Map<UUID, Team> teams = new HashMap<>();
     /** chamber -> the room being played in it */
