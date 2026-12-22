@@ -27,7 +27,7 @@ final class Rooms {
         int round, armed = -1;
         long armedAt;
         final List<TextDisplay> carvings = new ArrayList<>();
-        TextDisplay board;
+        final List<TextDisplay> boards = new ArrayList<>();
 
         KeysRoom(IronspireEscape p, Team t, int l, World w) { super(p, t, l, w); }
 
@@ -38,7 +38,9 @@ final class Rooms {
                 fixture(c, Material.ENDER_CHEST, null, () -> open(n));
                 carvings.add(label(c[0], 2.3, c[1], "", 0.65f));
             }
-            board = label(0, 4.2, 0, "", 0.9f);
+            // one board on each face of the gold cage, so it never hides the words
+            for (double[] side : new double[][] {{0, -2.3}, {0, 2.3}, {-2.3, 0}, {2.3, 0}})
+                boards.add(label(side[0], 2.5, side[1], "", 0.6f));
             reset();
         }
 
@@ -57,7 +59,7 @@ final class Rooms {
                 };
                 carvings.get(i).setText("§6§l" + NUM[i] + "\n§f" + s);
             }
-            board.setText("§e§lLock " + (round + 1) + " of " + ROUNDS + "\n§fExactly §c§l" + keys.truths()
+            for (TextDisplay board : boards) board.setText("§e§lLock " + (round + 1) + " of " + ROUNDS + "\n§fExactly §c§l" + keys.truths()
                     + "§f of these six carvings are true.\n§fOne chest holds the key.\n§7A wrong chest reshuffles everything.");
         }
 
