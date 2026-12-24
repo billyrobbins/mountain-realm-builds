@@ -1928,7 +1928,7 @@ areas:
     max: [8708, 8783]
     y: [40, 260]
     culture: rangers
-    cap: 60
+    cap: 90
     flip-chairs: true
   gloomweald:
     world: world
