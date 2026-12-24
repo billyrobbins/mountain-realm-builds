@@ -46,11 +46,11 @@ public final class HighmeadGames extends JavaPlugin implements Listener {
         int score, kills, falls; boolean horn; int size;
     }
     static final class Shooter {
-        final UUID id; final String name; int score, hits, bulls, spot;
+        final UUID id; final String name; int score, hits, bulls, spot, lit; BlockDisplay mark;
         Shooter(Player p) { id = p.getUniqueId(); name = p.getName(); }
     }
     static final class Shoot {
-        St st = St.LOBBY; boolean duel; int count; long lobbyEnd, endMs;
+        St st = St.LOBBY; boolean duel; int count; long lobbyEnd, endMs; final List<Integer> order = new ArrayList<>();
         final LinkedHashMap<UUID, Shooter> shooters = new LinkedHashMap<>();
     }
 
@@ -564,6 +564,43 @@ public final class HighmeadGames extends JavaPlugin implements Listener {
         return new Location(world, d[0], d[1], d[2], (float) getConfig().getDouble("archery.yaw", 90), 0);
     }
 
+    List<double[]> butts() {
+        List<double[]> r = new ArrayList<>();
+        for (Object o : getConfig().getList("archery.targets")) if (o instanceof List<?> l) r.add(nums(l, 3));
+        return r;
+    }
+    /** the n-th lit butt of this round: the same order for every shooter, never the same one twice running */
+    double[] butt(int n) {
+        List<double[]> t = butts();
+        Random rng = new Random();
+        while (a.order.size() <= n) {
+            int last = a.order.isEmpty() ? -1 : a.order.get(a.order.size() - 1), k;
+            do k = rng.nextInt(t.size()); while (t.size() > 1 && k == last);
+            a.order.add(k);
+        }
+        return t.get(a.order.get(n));
+    }
+    void unmark(Shooter s) { if (s.mark != null) { s.mark.remove(); s.mark = null; } }
+    /** light this shooter's next butt: a gold glow that only they can see */
+    void mark(Player p, Shooter s) {
+        unmark(s);
+        double[] d = butt(s.lit);
+        s.mark = world.spawn(new Location(world, d[0], d[1], d[2]), BlockDisplay.class, x -> {
+            x.setBlock(Material.GOLD_BLOCK.createBlockData());
+            x.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(0.3f, 1.25f, 0.3f), new org.joml.Quaternionf(), new org.joml.Vector3f(0.4f, 0.4f, 0.4f), new org.joml.Quaternionf()));
+            x.setGlowing(true); x.setGlowColorOverride(Color.YELLOW); x.setPersistent(false); x.addScoreboardTag(TAG);
+            x.setBrightness(new Display.Brightness(15, 15));
+            x.setVisibleByDefault(false);
+        });
+        p.showEntity(this, s.mark);
+    }
+    /** gold sparks round the face of the lit butt, seen only by its shooter */
+    void ring(Player p, Shooter s) {
+        double[] d = butt(s.lit);
+        for (double k = 0; k <= 1.001; k += 0.25) for (double[] q : new double[][]{{k, 0}, {k, 1}, {0, k}, {1, k}})
+            p.spawnParticle(Particle.WAX_ON, d[0] + 1.08, d[1] + q[0], d[2] + q[1], 1, 0, 0, 0, 0, null, true);
+    }
+
     void lineUp() {
         a.st = St.COUNT; a.count = 3;
         int i = 0;
@@ -588,13 +625,14 @@ public final class HighmeadGames extends JavaPlugin implements Listener {
         if (a.shooters.isEmpty()) { a = null; return; }
         if (a.st == St.COUNT) {
             if (tickNo % 20 != 0) return;
-            if (a.count > 0) { for (Player p : shooters()) { title(p, String.valueOf(a.count), "Any butt counts, far ones pay more"); p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 1f); } a.count--; return; }
+            if (a.count > 0) { for (Player p : shooters()) { title(p, String.valueOf(a.count), "Hit the glowing target, far ones pay more"); p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 1f); } a.count--; return; }
             a.st = St.RUN; a.endMs = now + getConfig().getInt("archery.round-seconds", 60) * 1000L;
             for (Player p : shooters()) {
                 p.getInventory().setItem(0, bow("Range bow", 0));
                 p.getInventory().setItem(9, new ItemStack(Material.ARROW));
                 p.getInventory().setHeldItemSlot(0);
-                title(p, "Loose!", "");
+                mark(p, a.shooters.get(p.getUniqueId()));
+                title(p, "Loose!", "Hit the glowing target");
                 p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 2f);
             }
             return;
@@ -607,6 +645,7 @@ public final class HighmeadGames extends JavaPlugin implements Listener {
             if (l.getX() < b[0] || l.getZ() < b[1] || l.getX() > b[2] || l.getZ() > b[3]) {
                 moving.add(s.id); p.teleport(spot(s.spot), PlayerTeleportEvent.TeleportCause.PLUGIN); moving.remove(s.id);
             }
+            if (tickNo % 6 == 0) ring(p, s);
             if (tickNo % 10 == 0) {
                 String others = a.shooters.size() > 1 ? "   " + String.join("  ", a.shooters.values().stream().filter(x -> x != s).map(x -> x.name + " " + x.score).toList()) : "";
                 p.sendActionBar(ChatColor.AQUA + "" + ((a.endMs - now) / 1000) + "s" + ChatColor.GOLD + "   you " + s.score + ChatColor.GRAY + others);
@@ -619,9 +658,9 @@ public final class HighmeadGames extends JavaPlugin implements Listener {
         List<String> winners = a.shooters.values().stream().filter(s -> s.score == top).map(s -> s.name).toList();
         for (Shooter s : a.shooters.values()) {
             Player p = Bukkit.getPlayer(s.id); if (p == null) continue;
-            String base = "archery.best." + s.id;
+            String base = "archery.lit." + s.id;
             boolean pb = s.score > rec.getInt(base + ".score", 0);
-            boolean record = s.score > Math.max(0, best("archery.best", "score", false));
+            boolean record = s.score > Math.max(0, best("archery.lit", "score", false));
             if (pb) { rec.set(base + ".score", s.score); rec.set(base + ".name", s.name); }
             p.sendMessage(AP + "Time. " + ChatColor.GOLD + "Score " + s.score + ChatColor.WHITE + " (" + s.hits + " hits, " + s.bulls + " bullseyes)" + (pb ? ChatColor.GREEN + "  New personal best!" : ""));
             p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
@@ -635,12 +674,15 @@ public final class HighmeadGames extends JavaPlugin implements Listener {
 
     void endShoot(String why) {
         if (a == null) return;
+        a.shooters.values().forEach(this::unmark);
         for (Player p : shooters()) { if (why != null) p.sendMessage(AP + why); if (a.st != St.LOBBY) restore(p); padLatch.add(p.getUniqueId()); }
         a = null;
     }
 
     void leaveShoot(Player p) {
-        if (a == null || a.shooters.remove(p.getUniqueId()) == null) { p.sendMessage(AP + "You're not on the range."); return; }
+        Shooter gone = a == null ? null : a.shooters.remove(p.getUniqueId());
+        if (gone == null) { p.sendMessage(AP + "You're not on the range."); return; }
+        unmark(gone);
         if (a.st != St.LOBBY) restore(p);
         p.sendMessage(AP + "You left the range.");
         if (a.shooters.isEmpty()) a = null;
@@ -660,16 +702,24 @@ public final class HighmeadGames extends JavaPlugin implements Listener {
         if (b == null) return;
         if (a != null && a.st == St.RUN && b.getType() == Material.TARGET && ar instanceof AbstractArrow x && x.getShooter() instanceof Player p && a.shooters.containsKey(p.getUniqueId())) {
             Shooter s = a.shooters.get(p.getUniqueId());
-            Vector v = ar.getVelocity();
-            RayTraceResult rt = v.lengthSquared() > 0 ? world.rayTraceBlocks(ar.getLocation(), v.clone().normalize(), v.length() + 2) : null;
-            Vector h = rt != null ? rt.getHitPosition() : ar.getLocation().toVector();
-            double off = Math.max(Math.abs(h.getY() - b.getY() - .5), Math.abs(h.getZ() - b.getZ() - .5));
-            int base = off <= 0.17 ? 10 : off <= 0.34 ? 5 : 2;
-            double dist = getConfig().getDouble("archery.line-x", 13082) - b.getX();
-            int mult = dist > 33 ? 3 : dist > 23 ? 2 : 1;
-            s.score += base * mult; s.hits++; if (base == 10) s.bulls++;
-            title(p, "", (base == 10 ? "Bullseye! " : "") + "+" + base * mult);
-            p.playSound(p.getLocation(), Sound.ENTITY_ARROW_HIT_PLAYER, 1f, base == 10 ? 2f : 1f);
+            double[] d = butt(s.lit);
+            if (b.getX() != (int) d[0] || b.getY() != (int) d[1] || b.getZ() != (int) d[2]) {
+                title(p, "", ChatColor.RED + "Wrong target");
+                p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.6f);
+            } else {
+                Vector v = ar.getVelocity();
+                RayTraceResult rt = v.lengthSquared() > 0 ? world.rayTraceBlocks(ar.getLocation(), v.clone().normalize(), v.length() + 2) : null;
+                Vector h = rt != null ? rt.getHitPosition() : ar.getLocation().toVector();
+                double off = Math.max(Math.abs(h.getY() - b.getY() - .5), Math.abs(h.getZ() - b.getZ() - .5));
+                int base = off <= 0.17 ? 10 : off <= 0.34 ? 5 : 2;
+                double dist = getConfig().getDouble("archery.line-x", 13082) - b.getX();
+                int mult = dist > 33 ? 3 : dist > 23 ? 2 : 1;
+                s.score += base * mult; s.hits++; if (base == 10) s.bulls++;
+                title(p, "", (base == 10 ? "Bullseye! " : "") + "+" + base * mult);
+                p.playSound(p.getLocation(), Sound.ENTITY_ARROW_HIT_PLAYER, 1f, base == 10 ? 2f : 1f);
+                s.lit++;
+                mark(p, s);
+            }
         }
         Bukkit.getScheduler().runTask(this, ar::remove);
     }
@@ -704,7 +754,7 @@ public final class HighmeadGames extends JavaPlugin implements Listener {
         return h + ChatColor.GRAY + "Green: ride alone   Orange: ride as a team";
     }
     String archeryText() {
-        return ChatColor.GOLD + "HIGHMEAD RANGE\n" + ChatColor.YELLOW + "Best 60 seconds\n" + ChatColor.WHITE + String.join("\n", board("archery.best", "score", false, 5))
+        return ChatColor.GOLD + "HIGHMEAD RANGE\n" + ChatColor.YELLOW + "Best 60 seconds\n" + ChatColor.WHITE + String.join("\n", board("archery.lit", "score", false, 5))
             + "\n" + ChatColor.GRAY + "Green: shoot alone   Orange: match";
     }
     void holos(boolean redo) {
@@ -776,7 +826,7 @@ public final class HighmeadGames extends JavaPlugin implements Listener {
         if (!playing(p.getUniqueId())) return;
         e.setKeepInventory(true); e.getDrops().clear(); e.setKeepLevel(true); e.setDroppedExp(0);
         if (g != null && g.riders.containsKey(p.getUniqueId())) { Rider r = g.riders.get(p.getUniqueId()); r.out = true; dismount(r, p); }
-        if (a != null) a.shooters.remove(p.getUniqueId());
+        if (a != null) { Shooter s = a.shooters.remove(p.getUniqueId()); if (s != null) unmark(s); }
     }
     @EventHandler public void onRespawn(PlayerRespawnEvent e) { Bukkit.getScheduler().runTaskLater(this, () -> { if (!busyRiding(e.getPlayer().getUniqueId())) restore(e.getPlayer()); }, 2); }
     boolean busyRiding(UUID u) { if (a != null && a.shooters.containsKey(u)) return true; return g != null && active(g.riders.get(u)) != null; }
@@ -789,7 +839,8 @@ public final class HighmeadGames extends JavaPlugin implements Listener {
             if (savedFile(r.id).exists()) { moving.add(r.id); p.teleport(courseLoc(0), PlayerTeleportEvent.TeleportCause.PLUGIN); moving.remove(r.id); restore(p); }
             if (g.riders.isEmpty()) endGauntlet(null);
         }
-        if (a != null && a.shooters.remove(p.getUniqueId()) != null) { restore(p); if (a.shooters.isEmpty()) a = null; else if (a.st == St.LOBBY && a.shooters.size() < 2) a.lobbyEnd = 0; }
+        Shooter gone = a == null ? null : a.shooters.remove(p.getUniqueId());
+        if (gone != null) { unmark(gone); restore(p); if (a.shooters.isEmpty()) a = null; else if (a.st == St.LOBBY && a.shooters.size() < 2) a.lobbyEnd = 0; }
     }
     @EventHandler public void onJoin(PlayerJoinEvent e) { restore(e.getPlayer()); }
 
@@ -856,7 +907,7 @@ public final class HighmeadGames extends JavaPlugin implements Listener {
             case "me" -> {
                 if (gauntlet) p.sendMessage(pre + "Your best solo score: " + rec.getInt("gauntlet.solo." + p.getUniqueId() + ".score", 0)
                     + (rec.contains("gauntlet.solo." + p.getUniqueId() + ".ms") ? ", fastest " + fmt(rec.getLong("gauntlet.solo." + p.getUniqueId() + ".ms")) : ""));
-                else p.sendMessage(pre + "Your best: " + rec.getInt("archery.best." + p.getUniqueId() + ".score", 0));
+                else p.sendMessage(pre + "Your best: " + rec.getInt("archery.lit." + p.getUniqueId() + ".score", 0));
             }
             default -> p.sendMessage(pre + "/" + label + (gauntlet ? " join [team] | start | leave | top | me" : " join [duel] | start | leave | top | me"));
         }

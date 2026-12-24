@@ -89,6 +89,13 @@ archery:
     - [13083.5, 65, 210.5]
     - [13083.5, 65, 226.5]
   yaw: 90
+  # the butts (target block x y z); one is lit at a time
+  targets:
+    - [13064, 65, 210]
+    - [13054, 65, 214]
+    - [13044, 65, 218]
+    - [13064, 65, 222]
+    - [13054, 65, 226]
   # shooters are put back if they leave this box [x1, z1, x2, z2]
   bounds: [13082.3, 207.0, 13087.0, 230.0]
   # x of the shooting line, for the distance bonus
