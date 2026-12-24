@@ -1,0 +1,16 @@
+lane-end: -1608
+gates:
+  hollow: {name: "Hollowmere", box: [-20,1,31,-20,5,32], axis: z, label: [-16,9,32]}
+  eld: {name: "Eldwood", box: [-20,1,23,-20,5,24], axis: z, label: [-16,9,24]}
+  dun: {name: "Dunmarrow", box: [-20,1,7,-20,5,8], axis: z, label: [-16,9,8]}
+  aur: {name: "Aurelwood", box: [-20,1,-1,-20,5,0], axis: z, label: [-16,9,0]}
+  watch: {name: "Watchhill", box: [-20,1,-17,-20,5,-16], axis: z, label: [-16,9,-16]}
+  high: {name: "Highmead", box: [-20,1,-25,-20,5,-24], axis: z, label: [-16,9,-24]}
+  ash: {name: "Ashmar", box: [20,1,31,20,5,32], axis: z, label: [16,9,32]}
+  dusk: {name: "Duskspire", box: [20,1,23,20,5,24], axis: z, label: [16,9,24]}
+  val: {name: "Valcrest", box: [20,1,7,20,5,8], axis: z, label: [16,9,8]}
+  veil: {name: "Veilfall", box: [20,1,-1,20,5,0], axis: z, label: [16,9,0]}
+  iron: {name: "Ironspire", box: [20,1,-17,20,5,-16], axis: z, label: [16,9,-16]}
+  deep: {name: "Deepwall", box: [20,1,-25,20,5,-24], axis: z, label: [16,9,-24]}
+  crossway: {name: "Back to Crossway", box: [-2,1,40,2,8,40], axis: x, label: [0,12,39]}
+  kingsfell: {name: "Kingsfell", box: [-2,1,-1625,2,5,-1625], axis: x, label: [0,8,-1623]}

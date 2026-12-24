@@ -1,0 +1,22 @@
+# Model (0,0,0) sits here in the Nether. Floor block is y-1; players stand at y.
+origin: {x: -16, y: 81, z: 32}
+# The gate in Crossway: the opening in the Waygate frame (overworld), and where players land coming back.
+waygate: {min: [-141, 70, 271], max: [-137, 75, 271], axis: x}
+waygate-return: {x: -138.5, y: 70, z: 266.5, yaw: 180}
+blocks-per-tick: 3000
+# Each gate goes to an Essentials warp. "discover": walking (or warping) into this overworld box lights the gate
+# [minX, minZ, maxX, maxZ]. "open: true" = always lit. "permission" = lit only with that permission.
+gates:
+  kingsfell: {warp: kingsfell-market, open: true}
+  hollow: {warp: hollowmere, discover: [-4900, -2900, -4090, -2100]}
+  eld: {warp: eldwood, discover: [-1600, -2750, -900, -1900]}
+  dun: {warp: dunmarrow, discover: [-9350, 3150, -8650, 3850]}
+  aur: {warp: aurelwood, discover: [-3550, 10950, -2890, 11550]}
+  watch: {warp: watchhill, discover: [5627, 6301, 6017, 6831]}
+  high: {warp: highmead, discover: [12750, -150, 13750, 650]}
+  deep: {warp: deepwall, discover: [-10260, -3460, -9790, -2970]}
+  iron: {warp: ironspire, discover: [-400, 5650, 400, 6450]}
+  veil: {warp: veilfall, permission: essentials.warps.veilfall}
+  val: {warp: valcrest, discover: [6550, 8000, 7450, 8900]}
+  dusk: {warp: duskspire, discover: [8315, 7865, 8845, 8295]}
+  ash: {warp: ashmar, discover: [9800, 7600, 10800, 8600]}

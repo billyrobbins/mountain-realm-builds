@@ -1,0 +1,12 @@
+name: CrownHub
+main: crownhub.CrownHub
+version: 1.0.0
+api-version: '1.21'
+description: The Nether hub - builds the hall, lights each gate per player, sends players through.
+commands:
+  hub:
+    description: Nether hub
+    usage: /hub status|scan|build [confirm]|tp|unlock <player> <gate|all>|lock <player> <gate|all>|reload
+permissions:
+  crownhub.admin:
+    default: op
