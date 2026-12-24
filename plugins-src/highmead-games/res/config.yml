@@ -81,28 +81,67 @@ gauntlet:
 archery:
   round-seconds: 60
   lobby-seconds: 10
-  # where each shooter stands (x y z), all facing west
-  spots:
-    - [13083.5, 65, 218.5]
-    - [13083.5, 65, 214.5]
-    - [13083.5, 65, 222.5]
-    - [13083.5, 65, 210.5]
-    - [13083.5, 65, 226.5]
-  yaw: 90
-  # the butts (target block x y z); one is lit at a time
-  targets:
-    - [13064, 65, 210]
-    - [13054, 65, 214]
-    - [13044, 65, 218]
-    - [13064, 65, 222]
-    - [13054, 65, 226]
-  # shooters are put back if they leave this box [x1, z1, x2, z2]
-  bounds: [13082.3, 207.0, 13087.0, 230.0]
-  # x of the shooting line, for the distance bonus
-  line-x: 13082
-  holo: [13085.5, 68.0, 208.5]
-  pads:
-    solo: [13086, 64, 212, 13087, 64, 214]
-    duel: [13086, 64, 222, 13087, 64, 224]
+  # targets are [x, y, z, points multiplier]; axis is the way arrows fly; side is +1 if shooters stand at the larger coordinate
+  ranges:
+    highmead:
+      title: "Highmead Range"
+      axis: x
+      side: 1
+      yaw: 90
+      announce: true
+      spots: [[13083.5, 65, 218.5], [13083.5, 65, 214.5], [13083.5, 66, 222.5], [13083.5, 64, 210.5], [13083.5, 66, 226.5]]
+      targets: [[13064, 65, 210, 1], [13054, 65, 214, 2], [13044, 65, 218, 3], [13064, 65, 222, 1], [13054, 65, 226, 2]]
+      bounds: [13082.3, 207.0, 13087.0, 230.0]
+      holo: [13085.5, 68.0, 208.5]
+      pad-solo: [13086, 65, 212, 13087, 214]
+      pad-duel: [13086, 65, 222, 13087, 224]
+    deepwall:
+      title: "Deepwall Practice Yard"
+      axis: z
+      side: -1
+      yaw: 0
+      announce: true
+      spots: [[-9929.5, 97, -3156.5], [-9925.5, 97, -3156.5], [-9930.5, 97, -3156.5], [-9924.5, 97, -3156.5]]
+      targets: [[-9931, 98, -3145, 1], [-9925, 98, -3145, 1], [-9928, 98, -3135, 2], [-9932, 98, -3135, 2], [-9930, 98, -3125, 3], [-9925, 98, -3125, 3]]
+      bounds: [-9933.0, -3161.0, -9922.0, -3155.3]
+      holo: [-9927.5, 100.5, -3160.5]
+      pad-solo: [-9932, 97, -3160]
+      pad-duel: [-9924, 97, -3160]
+    gloomweald:
+      title: "Gloomweald Halls"
+      axis: z
+      side: -1
+      yaw: 0
+      announce: true
+      spots: [[4603.5, 67, -6496.5], [4599.5, 67, -6496.5], [4607.5, 67, -6496.5], [4596.5, 67, -6496.5], [4610.5, 67, -6496.5]]
+      targets: [[4596, 68, -6487, 1], [4603, 68, -6487, 1], [4610, 68, -6487, 1]]
+      bounds: [4594.0, -6500.0, 4613.0, -6495.0]
+      holo: [4603.5, 70.0, -6499.0]
+      pad-solo: [4597, 67, -6498]
+      pad-duel: [4609, 67, -6498]
+    bellmarch:
+      title: "Bellmarch Butts"
+      axis: z
+      side: -1
+      yaw: 0
+      announce: true
+      spots: [[8347.5, 70, -8467.5], [8343.5, 70, -8467.5], [8351.5, 70, -8467.5]]
+      targets: [[8344, 71, -8460, 1], [8349, 71, -8460, 1], [8354, 71, -8460, 1]]
+      bounds: [8341.0, -8471.0, 8356.0, -8466.0]
+      holo: [8347.5, 73.0, -8471.0]
+      pad-solo: [8343, 70, -8470]
+      pad-duel: [8351, 70, -8470]
+    veilfall:
+      title: "Veilfall Gallery"
+      axis: z
+      side: -1
+      yaw: 0
+      announce: false
+      spots: [[8608.5, 101, 8581.5], [8603.5, 101, 8581.5], [8613.5, 101, 8581.5]]
+      targets: [[8606, 102, 8592, 1], [8611, 102, 8592, 1]]
+      bounds: [8598.0, 8577.0, 8620.0, 8583.0]
+      holo: [8608.5, 104.0, 8578.5]
+      pad-solo: [8603, 101, 8579]
+      pad-duel: [8614, 101, 8579]
 # console commands run on a finished Gauntlet (%player%); shard reward goes here later
 gauntlet-finish-commands: []
