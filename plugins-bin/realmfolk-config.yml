@@ -1929,6 +1929,7 @@ areas:
     y: [40, 260]
     culture: rangers
     cap: 60
+    flip-chairs: true
   gloomweald:
     world: world
     min: [4200, -6800]
