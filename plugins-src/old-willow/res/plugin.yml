@@ -1,6 +1,6 @@
 name: OldWillow
 main: oldwillow.OldWillow
-version: 1.0.0
+version: 1.0.1
 api-version: '1.21'
 description: The giant willow in the Old Forest catches wanderers and swallows them into its hollow root maze.
 commands:

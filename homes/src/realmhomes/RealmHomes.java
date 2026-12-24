@@ -121,7 +121,7 @@ public final class RealmHomes extends JavaPlugin implements Listener {
             Cap cap = new Cap(); cap.id = id; cap.name = defCfg != null ? defCfg.getString("capitals." + id + ".name", c.getString("name", id)) : c.getString("name", id); cap.enabled = c.getBoolean("enabled", false); cap.percent = c.getInt("sale-percent", 25);
             Material m = Material.matchMaterial(c.getString("marker", "LANTERN"));
             cap.marker = m != null ? m : Material.LANTERN;
-            cap.lampForward = c.getInt("lamp-forward", 3); cap.lampUp = c.getInt("lamp-up", 1); cap.strip = c.getBoolean("strip-builtin-lamps", id.equals("hollowmere") || id.equals("crossway") || id.equals("bywater"));
+            cap.lampForward = c.getInt("lamp-forward", 3); cap.lampUp = c.getInt("lamp-up", 1); cap.strip = c.getBoolean("strip-builtin-lamps", id.equals("hollowmere") || id.equals("crossway") || id.equals("hamlet"));
             ConfigurationSection pr = c.getConfigurationSection("price");
             if (pr != null) for (String k : pr.getKeys(false)) cap.price.put(k, pr.getInt(k));
             var in = getResource("capitals/" + id + ".yml");

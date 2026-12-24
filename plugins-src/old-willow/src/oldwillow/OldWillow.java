@@ -108,7 +108,7 @@ public class OldWillow extends JavaPlugin implements Listener {
         p.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 50, 0, false, false, false));
         p.playSound(p.getLocation(), Sound.BLOCK_ROOTED_DIRT_BREAK, 1f, .5f);
         p.teleport(hollow);
-        p.showTitle(Title.title(Component.text("\u00a72Old Man Willow"), Component.text("\u00a77The roots have swallowed you.")));
+        p.showTitle(Title.title(Component.text("\u00a72Old Grey Willow"), Component.text("\u00a77The roots have swallowed you.")));
         p.sendMessage(PRE + "You wake in a hollow of warm bark. Find the way through the roots. Something glimmers at the heart of it.");
         rec.set("players." + id + ".name", p.getName()); rec.set("players." + id + ".caught", rec.getInt("players." + id + ".caught", 0) + 1); save();
     }

@@ -1,4 +1,4 @@
-capital: bywater
+capital: hamlet
 plots:
   1: {size: s, door: [-4002, 88, -2435], min: [-4001, 87, -2438], max: [-3996, 92, -2432]}
   2: {size: s, door: [-4016, 85, -2443], min: [-4022, 84, -2446], max: [-4017, 89, -2440]}

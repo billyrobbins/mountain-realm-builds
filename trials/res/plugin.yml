@@ -1,6 +1,6 @@
 name: DunmarrowTrials
 main: dunmarrowtrials.DunmarrowTrials
-version: 1.1.0
+version: 1.4.1
 api-version: '1.21'
 description: The Trials of Dunmarrow. Seven timed lava parkour stages with stage locks, checkpoints and leaderboards.
 commands:
@@ -8,6 +8,10 @@ commands:
     description: Your trial times and the leaderboards
     usage: /trials [top <stage|mission|legend>|quit|trail <ember|soul|off>]
     aliases: [trial]
+  dunmar:
+    description: Face Dunmar's Bane on the Narrow Span
+    usage: /bane [start|top|status]
+    aliases: [bane]
 permissions:
   dunmarrowtrials.admin:
     default: op

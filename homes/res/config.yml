@@ -12,7 +12,7 @@ decor: [CARPET, BANNER, BED, CANDLE, SIGN, HEAD, LANTERN, TORCH, POT, FLOWER, CH
 locked: [DOOR, TRAPDOOR, FENCE_GATE, BUTTON, LEVER, CHEST, TRAPPED_CHEST, BARREL, FURNACE, BLAST_FURNACE, SMOKER, HOPPER, DISPENSER, DROPPER, SHULKER_BOX, BREWING_STAND, LECTERN, CHISELED_BOOKSHELF, DECORATED_POT, CRAFTER, JUKEBOX, BED, ANVIL, CAULDRON, CAMPFIRE, ITEM_FRAME, FLOWER_POT, COMPOSTER, BELL, NOTE_BLOCK]
 capitals:
   hollowmere:
-    name: Hollowmere (Hobbiton)
+    name: Hollowmere
     enabled: true
     sale-percent: 25          # share of the homes that can be bought for now; /homes admin limit <capital> <percent> raises it
     marker: LANTERN           # the pair of lit lamps on the gate posts that appear when a home is bought
@@ -21,19 +21,19 @@ capitals:
     strip-builtin-lamps: true # unsold homes get their built-in gate lanterns removed
     price: {s: 16, m: 32, l: 64}
   valcrest:
-    name: Valcrest (Minas Tirith)
+    name: Valcrest
     enabled: false            # turn on once the homes are built
     sale-percent: 25
     marker: COPPER_LANTERN
     price: {s: 16, m: 32, l: 64}
   eldwood:
-    name: Eldwood Vale (Rivendell)
+    name: Eldwood Vale
     enabled: false
     sale-percent: 25
     marker: SOUL_LANTERN
     price: {s: 16, m: 32, l: 64}
   crossway:
-    name: Crossway (Bree)
+    name: Crossway
     enabled: true
     sale-percent: 25
     marker: LANTERN           # houses: a lantern hung on the iron hook by the front door; burrows: a pair on the gate posts
@@ -41,8 +41,8 @@ capitals:
     lamp-up: 1
     strip-builtin-lamps: true
     price: {s: 16, m: 32, l: 64}
-  bywater:
-    name: Waterside Hamlet (Bywater)
+  hamlet:
+    name: Waterside Hamlet
     enabled: true
     sale-percent: 25
     marker: LANTERN           # pair of lit lanterns on the gate posts, like Hollowmere
@@ -51,7 +51,7 @@ capitals:
     strip-builtin-lamps: true
     price: {s: 16, m: 32, l: 64}
   aurelwood:
-    name: Aurelwood (Lothlorien)
+    name: Aurelwood
     enabled: true
     sale-percent: 25
     marker: SOUL_LANTERN      # a pale elven light on each side of the bower door when bought

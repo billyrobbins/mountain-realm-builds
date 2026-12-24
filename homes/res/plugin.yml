@@ -1,6 +1,6 @@
 name: RealmHomes
 main: realmhomes.RealmHomes
-version: 1.6.0
+version: 1.7.0
 api-version: '1.21'
 description: Buy capital homes with diamonds. Owners lock their home and add friends.
 commands:
