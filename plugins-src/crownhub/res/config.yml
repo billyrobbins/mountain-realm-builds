@@ -8,6 +8,7 @@ blocks-per-tick: 3000
 # [minX, minZ, maxX, maxZ]. "open: true" = always lit. "permission" = lit only with that permission.
 gates:
   kingsfell: {warp: kingsfell-market, open: true}
+  silver: {warp: silverhaven, chronicle-shard: ashmar, unlocks-warp: silverhaven, locked-text: "sealed until Ashmar falls"}
   hollow: {warp: hollowmere, discover: [-4900, -2900, -4090, -2100]}
   eld: {warp: eldwood, discover: [-1600, -2750, -900, -1900]}
   dun: {warp: dunmarrow, discover: [-9350, 3150, -8650, 3850]}

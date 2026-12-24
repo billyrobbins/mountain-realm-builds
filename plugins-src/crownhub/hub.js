@@ -27,7 +27,8 @@ const C = {
  hollow: ["Hollowmere", "lime", OPL, HAY, 1], eld: ["Eldwood", "light_blue", QP, QB, 1], dun: ["Dunmarrow", "orange", DSB, DTILE, 1],
  aur: ["Aurelwood", "yellow", BLEAF, GOLD, 0], watch: ["Watchhill", "white", SB, MSB, 0], high: ["Highmead", "orange", SPL, HAY, 0],
  deep: ["Deepwall", "blue", SB, COB, 0], iron: ["Ironspire", "white", DTILE, IRON, 0], veil: ["Veilfall", "lime", MSB, MOSS, 0],
- val: ["Valcrest", "white", SQ, CQ, 0], dusk: ["Duskspire", "cyan", CRY, BAS, 0], ash: ["Ashmar", "red", NBR, RNB, 0] };
+ val: ["Valcrest", "white", SQ, CQ, 0], dusk: ["Duskspire", "cyan", CRY, BAS, 0], ash: ["Ashmar", "red", NBR, RNB, 0],
+ silver: ["Silverhaven", "light_blue", CALC, PDIO, 0] };
 
 // ---- shell: hall x -17..17, z -40..40 ----
 const HW = 17, ZN = -40, ZS = 40;
@@ -52,7 +53,7 @@ for (let z = ZN + 9; z < ZS; z += 18) { const top = roofY(0) - 1; fill(0, 12, z,
  set(0, 10, z, SHROOM); for (const [dx, dz] of [[2,0],[-2,0],[0,2],[0,-2]]) set(dx, 10, z + dz, HLANT); }
 
 // ---- 18 bays, 9 a side ----
-const WEST = ["hollow", "eld", null, "dun", "aur", null, "watch", "high", null];   // walking north from the door
+const WEST = ["hollow", "eld", null, "dun", "aur", null, "watch", "high", "silver"];   // walking north from the door
 const EAST = ["ash", "dusk", null, "val", "veil", null, "iron", "deep", null];     // listed south to north
 function bay(s, i, key) {
  const zc = 32 - i * 8, w = x => s * x;               // bay centre; w() mirrors

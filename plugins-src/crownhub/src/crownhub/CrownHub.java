@@ -110,8 +110,22 @@ public class CrownHub extends JavaPlugin implements Listener {
         if (getConfig().getBoolean("gates." + key + ".open")) return true;
         String perm = getConfig().getString("gates." + key + ".permission");
         if (perm != null && p.hasPermission(perm)) return true;
+        String shard = getConfig().getString("gates." + key + ".chronicle-shard");
+        if (shard != null && chronicle().getBoolean("players." + p.getUniqueId() + ".shards." + shard)) return true;
         Set<String> s = found.get(p.getUniqueId());
         return s != null && s.contains(key);
+    }
+
+    private YamlConfiguration chronicleData;
+    private long chronicleRead;
+
+    /** Chronicle's saved shards, re-read at most every five seconds. */
+    private YamlConfiguration chronicle() {
+        if (chronicleData == null || System.currentTimeMillis() - chronicleRead > 5000) {
+            chronicleData = YamlConfiguration.loadConfiguration(new File(getDataFolder().getParentFile(), "Chronicle/data.yml"));
+            chronicleRead = System.currentTimeMillis();
+        }
+        return chronicleData;
     }
 
     // ---- every second: discovery, what each player sees, labels, boats ----
@@ -159,7 +173,7 @@ public class CrownHub extends JavaPlugin implements Listener {
             if (pair != null) for (TextDisplay t : pair) t.remove();
             pair = new TextDisplay[] {
                     spawnLabel(l, Component.text(g.name(), NamedTextColor.GOLD)),
-                    spawnLabel(l, Component.text(g.name() + " · not yet found", NamedTextColor.GRAY))};
+                    spawnLabel(l, Component.text(g.name() + " · " + getConfig().getString("gates." + g.key() + ".locked-text", "not yet found"), NamedTextColor.GRAY))};
             labels.put(g.key(), pair);
         }
         p.showEntity(this, pair[open ? 0 : 1]);
@@ -229,6 +243,11 @@ public class CrownHub extends JavaPlugin implements Listener {
             getServer().getScheduler().runTask(this, () -> {
                 p.teleportAsync(dest, PlayerTeleportEvent.TeleportCause.PLUGIN);
                 p.playSound(dest, Sound.BLOCK_PORTAL_TRAVEL, 0.25f, 1.4f);
+                String warp = getConfig().getString("gates." + g.key() + ".unlocks-warp");
+                if (warp != null && !p.hasPermission("essentials.warps." + warp)) {
+                    getServer().dispatchCommand(getServer().getConsoleSender(), "lp user " + p.getUniqueId() + " permission set essentials.warps." + warp + " true");
+                    p.sendMessage(Component.text("You can now /warp " + warp + ".", NamedTextColor.GOLD));
+                }
             });
             return;
         }

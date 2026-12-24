@@ -6,6 +6,7 @@ gates:
   aur: {name: "Aurelwood", box: [-20,1,-1,-20,5,0], axis: z, label: [-16,9,0]}
   watch: {name: "Watchhill", box: [-20,1,-17,-20,5,-16], axis: z, label: [-16,9,-16]}
   high: {name: "Highmead", box: [-20,1,-25,-20,5,-24], axis: z, label: [-16,9,-24]}
+  silver: {name: "Silverhaven", box: [-20,1,-33,-20,5,-32], axis: z, label: [-16,9,-32]}
   ash: {name: "Ashmar", box: [20,1,31,20,5,32], axis: z, label: [16,9,32]}
   dusk: {name: "Duskspire", box: [20,1,23,20,5,24], axis: z, label: [16,9,24]}
   val: {name: "Valcrest", box: [20,1,7,20,5,8], axis: z, label: [16,9,8]}
