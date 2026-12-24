@@ -1,0 +1,2084 @@
+# RealmFolk: townsfolk with no name tags. /folk scan <area> finds chairs and work spots in the live world.
+pack:
+  namespace: shardthrone
+  url: https://raw.githubusercontent.com/billyrobbins/mountain-realm-builds/4aa2491bb528c00f95a169fbe32818f4f12dbbc5/resourcepack/shardthrone-folk-1.zip
+  sha1: 3d969ee28b3d92ee602e6824f48f2454b8b21c18
+  required: false
+  prompt: Shardthrone townsfolk need this small pack to show their clothes.
+seat-offset: 0.0
+look: true
+look-range: 6.0
+default-culture: townsfolk
+defaults:
+  seat-table: 0.5
+  seat-near: 0.3
+  seat-plain: 0.1
+  work: 0.6
+  fire: 0.5
+  max: 150
+cultures:
+  burrowfolk:
+    scale: 0.62
+    model: wide
+    skins:
+    - burrowfolk_1
+    - burrowfolk_2
+    - burrowfolk_3
+    - burrowfolk_4
+    - burrowfolk_5
+    - burrowfolk_6
+    - burrowfolk_7
+    - burrowfolk_8
+    sit-items:
+    - none
+    - none
+    - BREAD
+    - COOKIE
+    - HONEY_BOTTLE
+    - PUMPKIN_PIE
+    - none
+    - APPLE
+    lines:
+    - Second breakfast is the best one, if you ask me.
+    - Mind the garden on your way out.
+    - Did you hear? The mill pond froze over last winter.
+    - Sit down, sit down. There's seed cake.
+    - Big folk are always in such a hurry.
+    - My gran says the old road goes further than anyone has walked.
+  townsfolk:
+    scale: 1.0
+    model: wide
+    skins:
+    - townsfolk_1
+    - townsfolk_2
+    - townsfolk_3
+    - townsfolk_4
+    - townsfolk_5
+    - townsfolk_6
+    - townsfolk_7
+    - townsfolk_8
+    sit-items:
+    - none
+    - none
+    - none
+    - BREAD
+    - HONEY_BOTTLE
+    - COOKED_MUTTON
+    - none
+    lines:
+    - Roads aren't what they were.
+    - You look like you've come a long way.
+    - Keep your purse close in the market.
+    - Strange folk through the gate this week.
+    - The ale's good and the fire's warm. What more is there?
+    - They say the crown was broken into thirteen pieces.
+  stonekin:
+    scale: 0.8
+    model: wide
+    skins:
+    - stonekin_1
+    - stonekin_2
+    - stonekin_3
+    - stonekin_4
+    - stonekin_5
+    - stonekin_6
+    - stonekin_7
+    - stonekin_8
+    - stonekin_9
+    - stonekin_10
+    sit-items:
+    - none
+    - none
+    - HONEY_BOTTLE
+    - COOKED_BEEF
+    - GOLD_NUGGET
+    - none
+    - HONEY_BOTTLE
+    - RAW_GOLD
+    lines:
+    - Good stone remembers every hammer.
+    - Mind your head. The lintels are cut for us, not you.
+    - Diamonds talk louder than promises here.
+    - My beard has seen more winters than your whole house.
+    - The deep forges never go cold.
+    - Buy something or move along.
+  lakefolk:
+    scale: 1.0
+    model: wide
+    skins:
+    - lakefolk_1
+    - lakefolk_2
+    - lakefolk_3
+    - lakefolk_4
+    - lakefolk_5
+    - lakefolk_6
+    - lakefolk_7
+    - lakefolk_8
+    sit-items:
+    - none
+    - none
+    - COOKED_COD
+    - HONEY_BOTTLE
+    - BREAD
+    - none
+    - COOKED_SALMON
+    lines:
+    - Wind's off the mountain tonight.
+    - Fish were biting at the north piers this morning.
+    - Trade's picking up now the roads are open.
+    - The bells mean a barge is coming in.
+    - Cold water, warm hall. That's the way of it.
+    - Careful on the boardwalk when it's wet.
+  valefolk:
+    scale: 1.05
+    model: wide
+    skins:
+    - valefolk_1
+    - valefolk_2
+    - valefolk_3
+    - valefolk_4
+    - valefolk_5
+    - valefolk_6
+    sit-items:
+    - none
+    - none
+    - BOOK
+    - none
+    - GLOW_BERRIES
+    - WRITABLE_BOOK
+    - none
+    lines:
+    - The falls sing differently each season.
+    - Rest. The road will still be there tomorrow.
+    - Every book in the library was copied by hand.
+    - You carry something heavy. I can see it.
+    - Listen. The valley is speaking.
+    - Few find this place who are not looking for it.
+  goldenfolk:
+    scale: 1.05
+    model: wide
+    skins:
+    - goldenfolk_1
+    - goldenfolk_2
+    - goldenfolk_3
+    - goldenfolk_4
+    - goldenfolk_5
+    - goldenfolk_6
+    sit-items:
+    - none
+    - none
+    - none
+    - GLOW_BERRIES
+    - BOOK
+    - none
+    - GOLDEN_APPLE
+    lines:
+    - Walk softly under the gold leaves.
+    - The lamps are lit for travellers who mean well.
+    - Time moves strangely beneath these trees.
+    - Look up. The city is above you.
+    - A straight arrow begins with a quiet mind.
+    - The wood knows who enters it.
+  havenfolk:
+    scale: 1.04
+    model: wide
+    skins:
+    - havenfolk_1
+    - havenfolk_2
+    - havenfolk_3
+    - havenfolk_4
+    - havenfolk_5
+    - havenfolk_6
+    sit-items:
+    - none
+    - none
+    - COOKED_COD
+    - none
+    - BOOK
+    - NAUTILUS_SHELL
+    - none
+    lines:
+    - The tide keeps its own counsel.
+    - Every ship here was sung into shape.
+    - West is only a direction until you sail it.
+    - Salt in the air means fair weather.
+    - The gulls arrived before the first stone was laid.
+    - Mend the nets today, fish tomorrow.
+  woodfolk:
+    scale: 1.03
+    model: wide
+    skins:
+    - woodfolk_1
+    - woodfolk_2
+    - woodfolk_3
+    - woodfolk_4
+    - woodfolk_5
+    - woodfolk_6
+    sit-items:
+    - none
+    - none
+    - SWEET_BERRIES
+    - HONEY_BOTTLE
+    - none
+    - ARROW
+    - none
+    lines:
+    - Keep to the path. The wood has moods.
+    - The spiders have been bold this year.
+    - Our king's wine cellar is the envy of the realm.
+    - Quiet. You walk like a falling tree.
+    - The river runs black further in. Do not drink.
+    - Starlight is the only lamp we need.
+  riderfolk:
+    scale: 1.0
+    model: wide
+    skins:
+    - riderfolk_1
+    - riderfolk_2
+    - riderfolk_3
+    - riderfolk_4
+    - riderfolk_5
+    - riderfolk_6
+    sit-items:
+    - none
+    - none
+    - HONEY_BOTTLE
+    - BREAD
+    - COOKED_MUTTON
+    - none
+    - none
+    lines:
+    - A good horse is worth ten swords.
+    - Wind's strong on the hill today.
+    - The hall's doors are open to friends.
+    - Ride the gauntlet yet? It will humble you.
+    - Grass, sky and a fast horse. That is wealth.
+    - The horns will sound if we are needed.
+  crestfolk:
+    scale: 1.0
+    model: wide
+    skins:
+    - crestfolk_1
+    - crestfolk_2
+    - crestfolk_3
+    - crestfolk_4
+    - crestfolk_5
+    - crestfolk_6
+    sit-items:
+    - none
+    - none
+    - none
+    - BOOK
+    - BREAD
+    - HONEY_BOTTLE
+    - none
+    lines:
+    - The city has stood through worse.
+    - Mind the upper tiers. The guard is strict.
+    - The games draw crowds from every road.
+    - From the top wall you can see the ash in the east.
+    - White stone, long memory.
+    - The beacons have been quiet. Long may it last.
+  wallguard:
+    scale: 1.0
+    model: wide
+    skins:
+    - wallguard_1
+    - wallguard_2
+    - wallguard_3
+    - wallguard_4
+    - wallguard_5
+    - wallguard_6
+    sit-items:
+    - none
+    - none
+    - HONEY_BOTTLE
+    - COOKED_BEEF
+    - BREAD
+    - none
+    - RABBIT_STEW
+    lines:
+    - Wall's held for an age. It'll hold tonight.
+    - Fancy your chances in the arena?
+    - Sharpen it before you need it.
+    - Off duty. Ask me tomorrow.
+    - The pits sort the brave from the loud.
+    - Stew's hot in the mess if you've coin.
+  rangers:
+    scale: 1.0
+    model: wide
+    skins:
+    - rangers_1
+    - rangers_2
+    - rangers_3
+    - rangers_4
+    - rangers_5
+    - rangers_6
+    sit-items:
+    - none
+    - none
+    - ARROW
+    - COOKED_RABBIT
+    - none
+    - MAP
+    - none
+    lines:
+    - You were followed. By us.
+    - Speak softly here.
+    - The falls hide more than they show.
+    - Leave no tracks on your way out.
+    - The east road is watched.
+    - Few find this place twice.
+  ashorc:
+    scale: 1.02
+    model: wide
+    skins:
+    - ashorc_1
+    - ashorc_2
+    - ashorc_3
+    - ashorc_4
+    - ashorc_5
+    - ashorc_6
+    sit-items:
+    - none
+    - none
+    - COOKED_BEEF
+    - BONE
+    - none
+    - ROTTEN_FLESH
+    lines:
+    - What are you looking at?
+    - Move along, soft-skin.
+    - Meat's back on the fire tonight.
+    - The gate never sleeps.
+    - Stay out of the pits.
+    - Grrh.
+  duskorc:
+    scale: 1.0
+    model: wide
+    skins: [duskorc_1, duskorc_2, duskorc_3, duskorc_4, duskorc_5]
+    sit-items:
+    - none
+    - none
+    - BONE
+    - none
+    - ROTTEN_FLESH
+    - SPIDER_EYE
+    lines:
+    - The tower sees you.
+    - Quiet. Something is on the stair.
+    - Don't touch the webs.
+    - Go back the way you came.
+    - The pale light hurts, doesn't it?
+    - Hsss.
+  goblin:
+    scale: 0.78
+    model: wide
+    skins: [goblin_1, goblin_2, goblin_3, goblin_4, goblin_5]
+    sit-items:
+    - none
+    - none
+    - BONE
+    - RAW_GOLD
+    - none
+    - ROTTEN_FLESH
+    lines:
+    - Shiny. Give it.
+    - Down, down, down we go.
+    - The drums, the drums.
+    - Too bright up there.
+    - Mine. All mine.
+    - Skrrk.
+areas:
+  kingsfell:
+    world: world
+    min: [7700, -9750]
+    max: [8700, -8742]
+    y: [40, 260]
+    culture: stonekin
+    cap: 220
+  bellmarch:
+    world: world
+    min: [8155, -8724]
+    max: [8494, -8417]
+    y: [40, 260]
+    culture: lakefolk:6,stonekin:1
+    cap: 170
+    exclude:
+    - min: [8340, 69, -8518]
+      max: [8348, 78, -8507]
+    - min: [8351, 69, -8516]
+      max: [8357, 78, -8507]
+    - min: [8377, 69, -8516]
+      max: [8383, 78, -8507]
+    - min: [8386, 69, -8519]
+      max: [8396, 83, -8507]
+    - min: [8399, 69, -8517]
+      max: [8405, 83, -8507]
+    - min: [8408, 69, -8518]
+      max: [8416, 78, -8507]
+    - min: [8296, 69, -8499]
+      max: [8302, 83, -8489]
+    - min: [8305, 69, -8499]
+      max: [8311, 78, -8490]
+    - min: [8314, 69, -8499]
+      max: [8324, 83, -8487]
+    - min: [8327, 69, -8499]
+      max: [8337, 78, -8490]
+    - min: [8340, 69, -8499]
+      max: [8348, 78, -8488]
+    - min: [8351, 69, -8499]
+      max: [8359, 78, -8488]
+    - min: [8379, 69, -8499]
+      max: [8385, 78, -8490]
+    - min: [8388, 69, -8499]
+      max: [8394, 78, -8490]
+    - min: [8397, 69, -8499]
+      max: [8407, 83, -8487]
+    - min: [8410, 69, -8499]
+      max: [8416, 83, -8489]
+    - min: [8419, 69, -8499]
+      max: [8427, 78, -8488]
+    - min: [8430, 69, -8499]
+      max: [8436, 83, -8489]
+    - min: [8356, 69, -8484]
+      max: [8365, 78, -8478]
+    - min: [8353, 69, -8475]
+      max: [8365, 83, -8465]
+    - min: [8375, 69, -8484]
+      max: [8384, 78, -8474]
+    - min: [8375, 69, -8471]
+      max: [8386, 78, -8463]
+    - min: [8303, 69, -8605]
+      max: [8314, 78, -8597]
+    - min: [8305, 69, -8594]
+      max: [8314, 78, -8588]
+    - min: [8305, 69, -8585]
+      max: [8314, 78, -8579]
+    - min: [8302, 69, -8576]
+      max: [8314, 83, -8566]
+    - min: [8304, 69, -8563]
+      max: [8314, 83, -8557]
+    - min: [8303, 69, -8539]
+      max: [8314, 78, -8531]
+    - min: [8304, 69, -8528]
+      max: [8314, 83, -8522]
+    - min: [8305, 69, -8519]
+      max: [8314, 78, -8513]
+    - min: [8322, 69, -8591]
+      max: [8334, 83, -8581]
+    - min: [8322, 69, -8578]
+      max: [8331, 78, -8568]
+    - min: [8322, 69, -8565]
+      max: [8333, 78, -8557]
+    - min: [8300, 69, -8626]
+      max: [8308, 78, -8615]
+    - min: [8311, 69, -8624]
+      max: [8317, 78, -8615]
+    - min: [8320, 69, -8624]
+      max: [8326, 78, -8615]
+    - min: [8329, 69, -8627]
+      max: [8339, 83, -8615]
+    - min: [8342, 69, -8625]
+      max: [8348, 83, -8615]
+    - min: [8351, 69, -8626]
+      max: [8359, 78, -8615]
+    - min: [8376, 69, -8625]
+      max: [8382, 83, -8615]
+    - min: [8385, 69, -8624]
+      max: [8391, 78, -8615]
+    - min: [8394, 69, -8627]
+      max: [8404, 83, -8615]
+    - min: [8407, 69, -8624]
+      max: [8417, 78, -8615]
+    - min: [8420, 69, -8626]
+      max: [8428, 78, -8615]
+    - min: [8431, 69, -8626]
+      max: [8439, 78, -8615]
+    - min: [8340, 69, -8607]
+      max: [8346, 78, -8598]
+    - min: [8349, 69, -8607]
+      max: [8355, 78, -8598]
+    - min: [8358, 69, -8607]
+      max: [8368, 83, -8595]
+    - min: [8371, 69, -8607]
+      max: [8377, 83, -8597]
+    - min: [8380, 69, -8607]
+      max: [8388, 78, -8596]
+    - min: [8391, 69, -8607]
+      max: [8397, 83, -8597]
+    - min: [8400, 69, -8607]
+      max: [8406, 78, -8598]
+    - min: [8409, 69, -8607]
+      max: [8419, 83, -8595]
+    - min: [8442, 69, -8605]
+      max: [8451, 78, -8595]
+    - min: [8442, 69, -8592]
+      max: [8453, 78, -8584]
+    - min: [8442, 69, -8581]
+      max: [8453, 78, -8573]
+    - min: [8442, 69, -8570]
+      max: [8451, 78, -8564]
+    - min: [8442, 69, -8561]
+      max: [8451, 78, -8555]
+    - min: [8442, 69, -8552]
+      max: [8454, 83, -8542]
+    - min: [8442, 69, -8539]
+      max: [8452, 83, -8533]
+    - min: [8442, 69, -8530]
+      max: [8453, 78, -8522]
+    - min: [8442, 69, -8519]
+      max: [8452, 83, -8513]
+    - min: [8339, 77, -8589]
+      max: [8348, 86, -8583]
+    - min: [8339, 77, -8580]
+      max: [8348, 86, -8574]
+    - min: [8339, 77, -8571]
+      max: [8348, 86, -8561]
+    - min: [8414, 77, -8546]
+      max: [8425, 86, -8538]
+    - min: [8414, 77, -8535]
+      max: [8425, 86, -8527]
+  longwater:
+    world: world
+    min: [7876, -7925]
+    max: [8235, -7675]
+    y: [40, 260]
+    culture: lakefolk
+    cap: 150
+    exclude:
+    - min: [8063, 65, -7816]
+      max: [8071, 74, -7805]
+    - min: [8074, 65, -7814]
+      max: [8080, 74, -7805]
+    - min: [8063, 65, -7848]
+      max: [8069, 74, -7839]
+    - min: [8072, 65, -7848]
+      max: [8082, 79, -7836]
+    - min: [8133, 65, -7815]
+      max: [8139, 79, -7805]
+    - min: [8142, 65, -7816]
+      max: [8150, 74, -7805]
+    - min: [8133, 65, -7848]
+      max: [8139, 79, -7838]
+    - min: [8142, 65, -7848]
+      max: [8148, 74, -7839]
+    - min: [8151, 65, -7848]
+      max: [8157, 74, -7839]
+    - min: [8063, 65, -7795]
+      max: [8073, 74, -7786]
+    - min: [8076, 65, -7795]
+      max: [8084, 74, -7784]
+    - min: [8087, 65, -7795]
+      max: [8093, 74, -7786]
+    - min: [8063, 65, -7761]
+      max: [8069, 74, -7752]
+    - min: [8072, 65, -7761]
+      max: [8078, 74, -7752]
+    - min: [8081, 65, -7764]
+      max: [8091, 79, -7752]
+    - min: [8094, 65, -7762]
+      max: [8100, 79, -7752]
+    - min: [8118, 65, -7763]
+      max: [8126, 74, -7752]
+    - min: [8129, 65, -7762]
+      max: [8135, 79, -7752]
+    - min: [8138, 65, -7761]
+      max: [8144, 74, -7752]
+    - min: [8147, 65, -7764]
+      max: [8157, 79, -7752]
+    - min: [8149, 65, -7795]
+      max: [8155, 74, -7786]
+    - min: [8063, 65, -7868]
+      max: [8071, 74, -7857]
+    - min: [8074, 65, -7868]
+      max: [8082, 74, -7857]
+    - min: [8085, 65, -7866]
+      max: [8091, 74, -7857]
+    - min: [8094, 65, -7866]
+      max: [8100, 74, -7857]
+    - min: [8118, 65, -7869]
+      max: [8128, 79, -7857]
+    - min: [8131, 65, -7867]
+      max: [8137, 79, -7857]
+    - min: [8140, 65, -7868]
+      max: [8148, 74, -7857]
+    - min: [8151, 65, -7867]
+      max: [8157, 79, -7857]
+    - min: [8063, 65, -7743]
+      max: [8069, 74, -7734]
+    - min: [8072, 65, -7743]
+      max: [8082, 79, -7731]
+    - min: [8085, 65, -7743]
+      max: [8095, 74, -7734]
+    - min: [8118, 65, -7743]
+      max: [8126, 74, -7732]
+    - min: [8129, 65, -7743]
+      max: [8137, 74, -7732]
+    - min: [8140, 65, -7743]
+      max: [8146, 74, -7734]
+    - min: [8149, 65, -7743]
+      max: [8155, 74, -7734]
+    - min: [8041, 65, -7847]
+      max: [8053, 79, -7837]
+    - min: [8043, 65, -7834]
+      max: [8053, 79, -7828]
+    - min: [8042, 65, -7825]
+      max: [8053, 74, -7817]
+    - min: [8043, 65, -7814]
+      max: [8053, 79, -7808]
+    - min: [8044, 65, -7793]
+      max: [8053, 74, -7787]
+    - min: [8041, 65, -7784]
+      max: [8053, 79, -7774]
+    - min: [8044, 65, -7771]
+      max: [8053, 74, -7761]
+    - min: [8167, 65, -7847]
+      max: [8178, 74, -7839]
+    - min: [8167, 65, -7836]
+      max: [8178, 74, -7828]
+    - min: [8167, 65, -7825]
+      max: [8176, 74, -7819]
+    - min: [8167, 65, -7816]
+      max: [8176, 74, -7810]
+    - min: [8167, 65, -7793]
+      max: [8179, 79, -7783]
+    - min: [8167, 65, -7780]
+      max: [8177, 79, -7774]
+    - min: [8167, 65, -7771]
+      max: [8178, 74, -7763]
+    - min: [8167, 65, -7760]
+      max: [8177, 79, -7754]
+  hollowmere:
+    world: world
+    min: [-4900, -2900]
+    max: [-4126, -2100]
+    y: [40, 260]
+    culture: burrowfolk
+    cap: 120
+    exclude:
+    - min: [-4388, 66, -2713]
+      max: [-4380, 71, -2702]
+    - min: [-4369, 66, -2698]
+      max: [-4363, 71, -2693]
+    - min: [-4352, 66, -2698]
+      max: [-4344, 71, -2687]
+    - min: [-4333, 66, -2694]
+      max: [-4325, 71, -2683]
+    - min: [-4294, 66, -2688]
+      max: [-4288, 71, -2683]
+    - min: [-4276, 66, -2698]
+      max: [-4268, 71, -2687]
+    - min: [-4258, 66, -2704]
+      max: [-4250, 71, -2693]
+    - min: [-4239, 66, -2707]
+      max: [-4233, 71, -2702]
+    - min: [-4367, 73, -2718]
+      max: [-4361, 78, -2713]
+    - min: [-4348, 73, -2715]
+      max: [-4340, 78, -2704]
+    - min: [-4328, 73, -2711]
+      max: [-4320, 78, -2700]
+    - min: [-4299, 73, -2705]
+      max: [-4293, 78, -2700]
+    - min: [-4280, 73, -2715]
+      max: [-4272, 78, -2704]
+    - min: [-4260, 73, -2724]
+      max: [-4252, 78, -2713]
+    - min: [-4345, 80, -2734]
+      max: [-4337, 85, -2723]
+    - min: [-4325, 80, -2722]
+      max: [-4319, 85, -2717]
+    - min: [-4302, 80, -2728]
+      max: [-4294, 85, -2717]
+    - min: [-4283, 80, -2734]
+      max: [-4275, 85, -2723]
+    - min: [-4386, 64, -2632]
+      max: [-4378, 69, -2621]
+    - min: [-4405, 65, -2627]
+      max: [-4399, 70, -2622]
+    - min: [-4426, 65, -2635]
+      max: [-4418, 70, -2624]
+    - min: [-4446, 65, -2638]
+      max: [-4438, 70, -2627]
+    - min: [-4395, 64, -2609]
+      max: [-4389, 69, -2604]
+    - min: [-4417, 65, -2611]
+      max: [-4411, 70, -2606]
+    - min: [-4439, 65, -2614]
+      max: [-4433, 70, -2609]
+    - min: [-4250, 67, -2663]
+      max: [-4242, 72, -2652]
+    - min: [-4230, 65, -2666]
+      max: [-4222, 70, -2655]
+    - min: [-4209, 67, -2664]
+      max: [-4203, 72, -2659]
+    - min: [-4190, 66, -2674]
+      max: [-4182, 71, -2663]
+    - min: [-4170, 65, -2677]
+      max: [-4162, 70, -2666]
+    - min: [-4201, 67, -2648]
+      max: [-4195, 72, -2643]
+    - min: [-4181, 65, -2652]
+      max: [-4175, 70, -2647]
+    - min: [-4299, 63, -2552]
+      max: [-4293, 68, -2547]
+    - min: [-4299, 63, -2534]
+      max: [-4293, 68, -2529]
+    - min: [-4281, 63, -2552]
+      max: [-4275, 68, -2547]
+    - min: [-4281, 63, -2534]
+      max: [-4275, 68, -2529]
+    - min: [-4328, 63, -2508]
+      max: [-4317, 68, -2500]
+    - min: [-4322, 64, -2487]
+      max: [-4317, 69, -2481]
+    - min: [-4303, 63, -2513]
+      max: [-4298, 68, -2507]
+    - min: [-4303, 63, -2492]
+      max: [-4292, 68, -2484]
+  hamlet:
+    world: world
+    min: [-4125, -2700]
+    max: [-3415, -2270]
+    y: [40, 260]
+    culture: burrowfolk
+    cap: 80
+    exclude:
+    - min: [-4001, 87, -2438]
+      max: [-3996, 92, -2432]
+    - min: [-4022, 84, -2446]
+      max: [-4017, 89, -2440]
+    - min: [-4008, 84, -2424]
+      max: [-4003, 89, -2418]
+    - min: [-4043, 70, -2413]
+      max: [-4038, 75, -2407]
+    - min: [-4020, 68, -2404]
+      max: [-4015, 73, -2398]
+    - min: [-4039, 68, -2393]
+      max: [-4034, 73, -2387]
+    - min: [-4006, 68, -2386]
+      max: [-4001, 73, -2380]
+    - min: [-4013, 68, -2356]
+      max: [-4008, 73, -2350]
+    - min: [-3989, 74, -2361]
+      max: [-3983, 79, -2356]
+    - min: [-3991, 75, -2329]
+      max: [-3986, 80, -2323]
+    - min: [-3977, 73, -2318]
+      max: [-3971, 78, -2313]
+    - min: [-3969, 77, -2340]
+      max: [-3963, 82, -2335]
+    - min: [-3964, 72, -2315]
+      max: [-3958, 77, -2310]
+    - min: [-3951, 69, -2312]
+      max: [-3945, 74, -2307]
+    - min: [-3938, 69, -2332]
+      max: [-3932, 74, -2327]
+    - min: [-3938, 64, -2309]
+      max: [-3932, 69, -2304]
+    - min: [-4051, 68, -2389]
+      max: [-4045, 73, -2384]
+    - min: [-4057, 68, -2412]
+      max: [-4051, 73, -2407]
+    - min: [-4077, 68, -2389]
+      max: [-4071, 73, -2384]
+    - min: [-4005, 68, -2327]
+      max: [-3999, 73, -2322]
+    - min: [-4019, 68, -2327]
+      max: [-4013, 73, -2322]
+    - min: [-4025, 68, -2350]
+      max: [-4019, 73, -2345]
+    - min: [-4033, 68, -2327]
+      max: [-4027, 73, -2322]
+    - min: [-4040, 68, -2356]
+      max: [-4032, 73, -2345]
+    - min: [-4047, 68, -2327]
+      max: [-4041, 73, -2322]
+    - min: [-4053, 68, -2350]
+      max: [-4047, 73, -2345]
+    - min: [-4061, 68, -2327]
+      max: [-4055, 73, -2322]
+    - min: [-4068, 68, -2356]
+      max: [-4060, 73, -2345]
+    - min: [-4098, 68, -2376]
+      max: [-4093, 73, -2370]
+    - min: [-4104, 68, -2363]
+      max: [-4093, 73, -2355]
+    - min: [-4098, 68, -2348]
+      max: [-4093, 73, -2342]
+  hedge:
+    world: world
+    min: [-3430, -2480]
+    max: [-2590, -2195]
+    y: [40, 260]
+    culture: burrowfolk
+    cap: 50
+    exclude:
+    - min: [-2791, 66, -2274]
+      max: [-2786, 71, -2268]
+    - min: [-2791, 67, -2294]
+      max: [-2786, 72, -2288]
+    - min: [-2813, 66, -2300]
+      max: [-2808, 71, -2294]
+    - min: [-2780, 65, -2271]
+      max: [-2774, 70, -2266]
+    - min: [-2778, 63, -2294]
+      max: [-2772, 68, -2289]
+    - min: [-2767, 64, -2272]
+      max: [-2759, 69, -2261]
+    - min: [-2765, 63, -2294]
+      max: [-2759, 68, -2289]
+    - min: [-2752, 66, -2274]
+      max: [-2746, 71, -2269]
+    - min: [-2784, 63, -2260]
+      max: [-2778, 68, -2255]
+  crossway:
+    world: world
+    min: [-360, 50]
+    max: [-10, 400]
+    y: [40, 260]
+    culture: townsfolk:6,burrowfolk:1,stonekin:1,rangers:1
+    cap: 140
+    exclude:
+    - min: [-287, 68, 209]
+      max: [-279, 77, 220]
+    - min: [-276, 68, 211]
+      max: [-270, 77, 220]
+    - min: [-267, 68, 211]
+      max: [-261, 77, 220]
+    - min: [-287, 68, 230]
+      max: [-277, 82, 242]
+    - min: [-274, 68, 230]
+      max: [-268, 82, 240]
+    - min: [-265, 68, 230]
+      max: [-257, 77, 241]
+    - min: [-254, 68, 230]
+      max: [-248, 82, 240]
+    - min: [-123, 68, 211]
+      max: [-117, 77, 220]
+    - min: [-114, 68, 208]
+      max: [-104, 82, 220]
+    - min: [-101, 68, 211]
+      max: [-91, 77, 220]
+    - min: [-159, 68, 230]
+      max: [-151, 77, 241]
+    - min: [-133, 68, 230]
+      max: [-125, 77, 241]
+    - min: [-122, 68, 230]
+      max: [-116, 77, 239]
+    - min: [-113, 68, 230]
+      max: [-107, 77, 239]
+    - min: [-104, 68, 230]
+      max: [-94, 82, 242]
+    - min: [-91, 68, 230]
+      max: [-85, 82, 240]
+    - min: [-201, 68, 123]
+      max: [-190, 77, 131]
+    - min: [-200, 68, 134]
+      max: [-190, 82, 140]
+    - min: [-199, 68, 143]
+      max: [-190, 77, 149]
+    - min: [-202, 68, 152]
+      max: [-190, 82, 162]
+    - min: [-199, 68, 165]
+      max: [-190, 77, 175]
+    - min: [-201, 68, 178]
+      max: [-190, 77, 186]
+    - min: [-201, 68, 189]
+      max: [-190, 77, 197]
+    - min: [-180, 68, 123]
+      max: [-171, 77, 129]
+    - min: [-180, 68, 132]
+      max: [-171, 77, 138]
+    - min: [-180, 68, 141]
+      max: [-168, 82, 151]
+    - min: [-180, 68, 154]
+      max: [-170, 82, 160]
+    - min: [-180, 68, 163]
+      max: [-169, 77, 171]
+    - min: [-180, 68, 174]
+      max: [-170, 82, 180]
+    - min: [-180, 68, 192]
+      max: [-171, 77, 198]
+    - min: [-180, 68, 251]
+      max: [-168, 82, 261]
+    - min: [-180, 68, 277]
+      max: [-171, 77, 287]
+    - min: [-180, 68, 290]
+      max: [-169, 77, 298]
+    - min: [-180, 68, 301]
+      max: [-169, 77, 309]
+    - min: [-180, 68, 312]
+      max: [-171, 77, 318]
+    - min: [-180, 68, 321]
+      max: [-171, 77, 327]
+    - min: [-202, 68, 251]
+      max: [-190, 82, 261]
+    - min: [-200, 68, 264]
+      max: [-190, 82, 270]
+    - min: [-201, 68, 282]
+      max: [-190, 77, 290]
+    - min: [-200, 68, 293]
+      max: [-190, 82, 299]
+    - min: [-199, 68, 302]
+      max: [-190, 77, 308]
+    - min: [-202, 68, 311]
+      max: [-190, 82, 321]
+    - min: [-266, 68, 263]
+      max: [-257, 77, 273]
+    - min: [-268, 68, 276]
+      max: [-257, 77, 284]
+    - min: [-251, 68, 297]
+      max: [-243, 77, 308]
+    - min: [-240, 68, 297]
+      max: [-234, 77, 306]
+    - min: [-231, 68, 297]
+      max: [-225, 77, 306]
+    - min: [-147, 74, 163]
+      max: [-139, 79, 174]
+    - min: [-134, 74, 175]
+      max: [-128, 79, 180]
+    - min: [-114, 74, 172]
+      max: [-108, 79, 177]
+    - min: [-103, 74, 151]
+      max: [-95, 79, 162]
+  eldwood:
+    world: world
+    min: [-1600, -2750]
+    max: [-900, -1900]
+    y: [40, 260]
+    culture: valefolk
+    cap: 130
+    exclude:
+    - min: [-1190, 70, -2495]
+      max: [-1179, 86, -2485]
+    - min: [-1190, 70, -2483]
+      max: [-1179, 86, -2471]
+    - min: [-1190, 70, -2469]
+      max: [-1179, 86, -2459]
+    - min: [-1190, 70, -2457]
+      max: [-1179, 86, -2447]
+    - min: [-1190, 70, -2423]
+      max: [-1179, 86, -2413]
+    - min: [-1190, 70, -2411]
+      max: [-1179, 86, -2399]
+    - min: [-1190, 70, -2397]
+      max: [-1179, 86, -2387]
+    - min: [-1190, 70, -2385]
+      max: [-1179, 86, -2375]
+    - min: [-1190, 70, -2360]
+      max: [-1179, 86, -2350]
+    - min: [-1190, 70, -2348]
+      max: [-1179, 86, -2336]
+    - min: [-1190, 70, -2334]
+      max: [-1179, 86, -2324]
+    - min: [-1190, 70, -2322]
+      max: [-1179, 86, -2312]
+    - min: [-1190, 70, -2296]
+      max: [-1179, 86, -2286]
+    - min: [-1190, 70, -2284]
+      max: [-1179, 86, -2272]
+    - min: [-1164, 86, -2495]
+      max: [-1153, 102, -2485]
+    - min: [-1164, 86, -2483]
+      max: [-1153, 102, -2471]
+    - min: [-1164, 86, -2469]
+      max: [-1153, 102, -2459]
+    - min: [-1164, 86, -2457]
+      max: [-1153, 102, -2447]
+    - min: [-1164, 86, -2423]
+      max: [-1153, 102, -2413]
+    - min: [-1164, 86, -2411]
+      max: [-1153, 102, -2399]
+    - min: [-1164, 86, -2397]
+      max: [-1153, 102, -2387]
+    - min: [-1164, 86, -2385]
+      max: [-1153, 102, -2375]
+    - min: [-1164, 86, -2360]
+      max: [-1153, 102, -2350]
+    - min: [-1164, 86, -2348]
+      max: [-1153, 102, -2336]
+    - min: [-1164, 86, -2334]
+      max: [-1153, 102, -2324]
+    - min: [-1164, 86, -2322]
+      max: [-1153, 102, -2312]
+    - min: [-1164, 86, -2296]
+      max: [-1153, 102, -2286]
+    - min: [-1164, 86, -2284]
+      max: [-1153, 102, -2272]
+    - min: [-1140, 102, -2495]
+      max: [-1129, 118, -2485]
+    - min: [-1140, 102, -2483]
+      max: [-1129, 118, -2471]
+    - min: [-1140, 102, -2469]
+      max: [-1129, 118, -2459]
+    - min: [-1140, 102, -2457]
+      max: [-1129, 118, -2447]
+    - min: [-1140, 102, -2423]
+      max: [-1129, 118, -2413]
+    - min: [-1140, 102, -2411]
+      max: [-1129, 118, -2399]
+    - min: [-1140, 102, -2397]
+      max: [-1129, 118, -2387]
+    - min: [-1140, 102, -2385]
+      max: [-1129, 118, -2375]
+    - min: [-1140, 102, -2360]
+      max: [-1129, 118, -2350]
+    - min: [-1140, 102, -2348]
+      max: [-1129, 118, -2336]
+    - min: [-1140, 102, -2334]
+      max: [-1129, 118, -2324]
+    - min: [-1140, 102, -2322]
+      max: [-1129, 118, -2312]
+    - min: [-1140, 102, -2296]
+      max: [-1129, 118, -2286]
+    - min: [-1140, 102, -2284]
+      max: [-1129, 118, -2272]
+    - min: [-1407, 86, -2495]
+      max: [-1396, 102, -2485]
+    - min: [-1407, 86, -2483]
+      max: [-1396, 102, -2471]
+    - min: [-1407, 86, -2469]
+      max: [-1396, 102, -2459]
+    - min: [-1407, 86, -2457]
+      max: [-1396, 102, -2447]
+    - min: [-1407, 86, -2427]
+      max: [-1396, 102, -2417]
+    - min: [-1407, 86, -2415]
+      max: [-1396, 102, -2403]
+    - min: [-1407, 86, -2401]
+      max: [-1396, 102, -2391]
+    - min: [-1407, 86, -2389]
+      max: [-1396, 102, -2379]
+    - min: [-1407, 86, -2377]
+      max: [-1396, 102, -2365]
+    - min: [-1407, 86, -2363]
+      max: [-1396, 102, -2353]
+    - min: [-1407, 86, -2351]
+      max: [-1396, 102, -2341]
+    - min: [-1407, 86, -2326]
+      max: [-1396, 102, -2316]
+    - min: [-1407, 86, -2296]
+      max: [-1396, 102, -2286]
+    - min: [-1407, 86, -2284]
+      max: [-1396, 102, -2272]
+    - min: [-1431, 102, -2495]
+      max: [-1420, 118, -2485]
+    - min: [-1431, 102, -2483]
+      max: [-1420, 118, -2471]
+    - min: [-1431, 102, -2469]
+      max: [-1420, 118, -2459]
+    - min: [-1431, 102, -2457]
+      max: [-1420, 118, -2447]
+    - min: [-1431, 102, -2427]
+      max: [-1420, 118, -2417]
+    - min: [-1431, 102, -2415]
+      max: [-1420, 118, -2403]
+    - min: [-1431, 102, -2401]
+      max: [-1420, 118, -2391]
+    - min: [-1431, 102, -2389]
+      max: [-1420, 118, -2379]
+    - min: [-1431, 102, -2377]
+      max: [-1420, 118, -2365]
+    - min: [-1431, 102, -2363]
+      max: [-1420, 118, -2353]
+    - min: [-1431, 102, -2351]
+      max: [-1420, 118, -2341]
+    - min: [-1431, 102, -2326]
+      max: [-1420, 118, -2316]
+    - min: [-1431, 102, -2296]
+      max: [-1420, 118, -2286]
+    - min: [-1431, 102, -2284]
+      max: [-1420, 118, -2272]
+    - min: [-1378, -64, -2577]
+      max: [-1350, 320, -2552]
+  aurelwood:
+    world: world
+    min: [-3550, 10950]
+    max: [-2890, 11550]
+    y: [40, 260]
+    culture: goldenfolk
+    cap: 110
+    exclude:
+    - min: [-3122, 97, 11262]
+      max: [-3112, 106, 11272]
+    - min: [-3149, 111, 11251]
+      max: [-3141, 120, 11259]
+    - min: [-3147, 125, 11275]
+      max: [-3141, 134, 11281]
+    - min: [-3079, 97, 11262]
+      max: [-3069, 106, 11272]
+    - min: [-3073, 111, 11275]
+      max: [-3065, 120, 11283]
+    - min: [-3049, 125, 11253]
+      max: [-3043, 134, 11259]
+    - min: [-3039, 97, 11207]
+      max: [-3029, 106, 11217]
+    - min: [-3026, 111, 11203]
+      max: [-3018, 120, 11211]
+    - min: [-3048, 125, 11181]
+      max: [-3042, 134, 11187]
+    - min: [-3117, 97, 11146]
+      max: [-3107, 106, 11156]
+    - min: [-3084, 111, 11147]
+      max: [-3076, 120, 11155]
+    - min: [-3109, 125, 11159]
+      max: [-3103, 134, 11165]
+    - min: [-3161, 97, 11207]
+      max: [-3151, 106, 11217]
+    - min: [-3172, 111, 11203]
+      max: [-3164, 120, 11211]
+    - min: [-3148, 125, 11181]
+      max: [-3142, 134, 11187]
+    - min: [-3202, 89, 11262]
+      max: [-3194, 98, 11270]
+    - min: [-3186, 101, 11277]
+      max: [-3180, 110, 11283]
+    - min: [-3175, 113, 11252]
+      max: [-3169, 122, 11258]
+    - min: [-3149, 89, 11307]
+      max: [-3141, 98, 11315]
+    - min: [-3120, 101, 11308]
+      max: [-3114, 110, 11314]
+    - min: [-3133, 113, 11322]
+      max: [-3127, 122, 11328]
+    - min: [-3079, 89, 11307]
+      max: [-3071, 98, 11315]
+    - min: [-3050, 101, 11308]
+      max: [-3044, 110, 11314]
+    - min: [-3063, 113, 11322]
+      max: [-3057, 122, 11328]
+    - min: [-3011, 89, 11277]
+      max: [-3003, 98, 11285]
+    - min: [-3010, 101, 11250]
+      max: [-3004, 110, 11256]
+    - min: [-2997, 113, 11263]
+      max: [-2991, 122, 11269]
+    - min: [-2999, 89, 11208]
+      max: [-2991, 98, 11216]
+    - min: [-2998, 101, 11181]
+      max: [-2992, 110, 11187]
+    - min: [-2985, 113, 11194]
+      max: [-2979, 122, 11200]
+    - min: [-3048, 89, 11133]
+      max: [-3040, 98, 11141]
+    - min: [-3019, 101, 11134]
+      max: [-3013, 110, 11140]
+    - min: [-3032, 113, 11121]
+      max: [-3026, 122, 11127]
+    - min: [-3114, 89, 11109]
+      max: [-3106, 98, 11117]
+    - min: [-3085, 101, 11110]
+      max: [-3079, 110, 11116]
+    - min: [-3098, 113, 11097]
+      max: [-3092, 122, 11103]
+    - min: [-3180, 89, 11133]
+      max: [-3172, 98, 11141]
+    - min: [-3151, 101, 11134]
+      max: [-3145, 110, 11140]
+    - min: [-3164, 113, 11121]
+      max: [-3158, 122, 11127]
+    - min: [-3214, 89, 11193]
+      max: [-3206, 98, 11201]
+    - min: [-3198, 101, 11208]
+      max: [-3192, 110, 11214]
+    - min: [-3187, 113, 11183]
+      max: [-3181, 122, 11189]
+  highmead:
+    world: world
+    min: [12750, -150]
+    max: [13750, 650]
+    y: [40, 260]
+    culture: riderfolk
+    cap: 140
+    exclude:
+    - min: [12871, -64, 201]
+      max: [13284, 320, 369]
+  valcrest:
+    world: world
+    min: [6550, 8000]
+    max: [7450, 8900]
+    y: [40, 260]
+    culture: crestfolk
+    cap: 220
+    exclude:
+    - min: [6824, 132, 8356]
+      max: [6831, 142, 8363]
+    - min: [6819, 132, 8366]
+      max: [6826, 142, 8373]
+    - min: [6815, 132, 8376]
+      max: [6822, 142, 8383]
+    - min: [6811, 132, 8386]
+      max: [6818, 146, 8392]
+    - min: [6808, 132, 8395]
+      max: [6815, 142, 8401]
+    - min: [6807, 132, 8493]
+      max: [6814, 142, 8500]
+    - min: [6809, 132, 8503]
+      max: [6817, 142, 8509]
+    - min: [6813, 132, 8512]
+      max: [6820, 142, 8519]
+    - min: [6816, 132, 8522]
+      max: [6824, 142, 8528]
+    - min: [6820, 132, 8531]
+      max: [6828, 146, 8537]
+    - min: [6825, 132, 8540]
+      max: [6832, 142, 8546]
+    - min: [6831, 132, 8549]
+      max: [6837, 142, 8556]
+    - min: [6837, 132, 8559]
+      max: [6844, 142, 8565]
+    - min: [6844, 132, 8568]
+      max: [6851, 142, 8575]
+    - min: [6853, 132, 8578]
+      max: [6859, 142, 8585]
+    - min: [6862, 132, 8587]
+      max: [6868, 142, 8594]
+    - min: [6871, 132, 8595]
+      max: [6877, 142, 8602]
+    - min: [6880, 132, 8602]
+      max: [6886, 142, 8609]
+    - min: [6889, 132, 8609]
+      max: [6895, 142, 8616]
+    - min: [6898, 132, 8615]
+      max: [6905, 142, 8622]
+    - min: [6908, 132, 8620]
+      max: [6914, 142, 8627]
+    - min: [7084, 132, 8621]
+      max: [7090, 146, 8628]
+    - min: [7093, 132, 8616]
+      max: [7100, 146, 8623]
+    - min: [7103, 132, 8610]
+      max: [7110, 146, 8617]
+    - min: [7113, 132, 8603]
+      max: [7120, 142, 8610]
+    - min: [7123, 132, 8596]
+      max: [7129, 142, 8602]
+    - min: [7132, 132, 8587]
+      max: [7138, 146, 8594]
+    - min: [7141, 132, 8578]
+      max: [7147, 142, 8585]
+    - min: [7149, 132, 8569]
+      max: [7156, 142, 8575]
+    - min: [7155, 132, 8560]
+      max: [7162, 142, 8566]
+    - min: [7161, 132, 8551]
+      max: [7168, 142, 8557]
+    - min: [7167, 132, 8541]
+      max: [7174, 142, 8548]
+    - min: [7172, 132, 8532]
+      max: [7179, 146, 8538]
+    - min: [7176, 132, 8522]
+      max: [7183, 142, 8529]
+    - min: [7180, 132, 8512]
+      max: [7187, 142, 8519]
+    - min: [7183, 132, 8503]
+      max: [7191, 142, 8509]
+    - min: [7185, 132, 8494]
+      max: [7193, 142, 8500]
+    - min: [7186, 132, 8401]
+      max: [7193, 142, 8407]
+    - min: [7183, 132, 8391]
+      max: [7191, 142, 8398]
+    - min: [7180, 132, 8382]
+      max: [7188, 142, 8388]
+    - min: [7177, 132, 8372]
+      max: [7184, 142, 8379]
+    - min: [7172, 132, 8363]
+      max: [7179, 142, 8369]
+    - min: [6785, 132, 8406]
+      max: [6792, 142, 8412]
+    - min: [6782, 132, 8415]
+      max: [6791, 142, 8421]
+    - min: [6781, 132, 8471]
+      max: [6791, 142, 8478]
+    - min: [6783, 132, 8481]
+      max: [6792, 142, 8488]
+    - min: [6785, 132, 8491]
+      max: [6792, 142, 8497]
+    - min: [6786, 132, 8500]
+      max: [6796, 142, 8507]
+    - min: [6790, 132, 8510]
+      max: [6797, 142, 8516]
+    - min: [6800, 132, 8538]
+      max: [6809, 146, 8545]
+    - min: [6805, 132, 8548]
+      max: [6814, 142, 8554]
+    - min: [6811, 132, 8557]
+      max: [6818, 146, 8564]
+    - min: [6817, 132, 8567]
+      max: [6825, 142, 8574]
+    - min: [6824, 132, 8577]
+      max: [6832, 142, 8584]
+    - min: [6832, 132, 8587]
+      max: [6839, 142, 8594]
+    - min: [6842, 132, 8596]
+      max: [6848, 142, 8604]
+    - min: [6861, 132, 8614]
+      max: [6868, 146, 8622]
+    - min: [6871, 132, 8621]
+      max: [6878, 142, 8630]
+    - min: [6881, 132, 8628]
+      max: [6888, 142, 8636]
+    - min: [6891, 132, 8634]
+      max: [6897, 142, 8641]
+    - min: [6900, 132, 8639]
+      max: [6907, 142, 8646]
+    - min: [7093, 132, 8640]
+      max: [7100, 142, 8647]
+    - min: [7103, 132, 8634]
+      max: [7109, 142, 8642]
+    - min: [7112, 132, 8628]
+      max: [7118, 142, 8637]
+    - min: [7121, 132, 8622]
+      max: [7127, 142, 8631]
+    - min: [7130, 132, 8616]
+      max: [7137, 142, 8623]
+    - min: [7149, 132, 8599]
+      max: [7157, 142, 8605]
+    - min: [7158, 132, 8589]
+      max: [7166, 142, 8596]
+    - min: [7166, 132, 8579]
+      max: [7174, 142, 8586]
+    - min: [7174, 132, 8570]
+      max: [7181, 142, 8576]
+    - min: [7180, 132, 8561]
+      max: [7187, 142, 8567]
+    - min: [7185, 132, 8551]
+      max: [7193, 142, 8558]
+    - min: [7190, 132, 8541]
+      max: [7198, 142, 8548]
+    - min: [7200, 132, 8516]
+      max: [7209, 142, 8523]
+    - min: [7203, 132, 8507]
+      max: [7212, 142, 8513]
+    - min: [7205, 132, 8497]
+      max: [7214, 146, 8504]
+    - min: [7207, 132, 8487]
+      max: [7217, 142, 8494]
+    - min: [7210, 132, 8478]
+      max: [7217, 142, 8484]
+    - min: [7210, 132, 8422]
+      max: [7219, 142, 8429]
+    - min: [7209, 132, 8413]
+      max: [7218, 142, 8419]
+    - min: [6761, 132, 8401]
+      max: [6769, 142, 8407]
+    - min: [6759, 132, 8410]
+      max: [6768, 146, 8416]
+    - min: [6758, 132, 8419]
+      max: [6765, 142, 8426]
+    - min: [6756, 132, 8429]
+      max: [6766, 142, 8436]
+    - min: [6756, 132, 8439]
+      max: [6765, 142, 8446]
+    - min: [6755, 132, 8449]
+      max: [6765, 142, 8456]
+    - min: [6757, 132, 8459]
+      max: [6765, 146, 8465]
+    - min: [6757, 132, 8468]
+      max: [6766, 142, 8475]
+    - min: [6759, 132, 8478]
+      max: [6766, 142, 8485]
+    - min: [6760, 132, 8488]
+      max: [6767, 142, 8494]
+    - min: [6761, 132, 8497]
+      max: [6770, 146, 8503]
+    - min: [6764, 132, 8506]
+      max: [6772, 142, 8512]
+    - min: [6766, 132, 8515]
+      max: [6774, 142, 8522]
+    - min: [6769, 132, 8525]
+      max: [6777, 146, 8531]
+    - min: [6778, 132, 8548]
+      max: [6787, 142, 8554]
+    - min: [6783, 132, 8557]
+      max: [6790, 142, 8563]
+    - min: [6788, 132, 8566]
+      max: [6795, 142, 8572]
+    - min: [6793, 132, 8575]
+      max: [6802, 142, 8581]
+    - min: [6798, 132, 8584]
+      max: [6808, 142, 8590]
+    - min: [6805, 132, 8593]
+      max: [6815, 146, 8600]
+    - min: [6813, 132, 8603]
+      max: [6822, 142, 8609]
+    - min: [6822, 132, 8612]
+      max: [6831, 142, 8619]
+    - min: [6845, 132, 8633]
+      max: [6852, 142, 8640]
+    - min: [6855, 132, 8638]
+      max: [6861, 142, 8648]
+    - min: [6864, 132, 8644]
+      max: [6870, 142, 8654]
+    - min: [6873, 132, 8651]
+      max: [6879, 142, 8659]
+    - min: [6882, 132, 8656]
+      max: [6888, 142, 8664]
+    - min: [7103, 132, 8660]
+      max: [7109, 142, 8670]
+    - min: [7112, 132, 8657]
+      max: [7118, 146, 8665]
+    - min: [7121, 132, 8651]
+      max: [7128, 142, 8660]
+    - min: [7131, 132, 8645]
+      max: [7137, 142, 8653]
+    - min: [7140, 132, 8638]
+      max: [7146, 142, 8648]
+    - min: [7166, 132, 8616]
+      max: [7172, 146, 8623]
+    - min: [7175, 132, 8607]
+      max: [7182, 142, 8614]
+    - min: [7181, 132, 8598]
+      max: [7191, 142, 8604]
+    - min: [7189, 132, 8588]
+      max: [7197, 142, 8595]
+    - min: [7196, 132, 8579]
+      max: [7204, 142, 8585]
+    - min: [7201, 132, 8569]
+      max: [7210, 142, 8576]
+    - min: [7207, 132, 8560]
+      max: [7215, 142, 8566]
+    - min: [7212, 132, 8551]
+      max: [7220, 142, 8557]
+    - min: [7223, 132, 8525]
+      max: [7230, 142, 8531]
+    - min: [7226, 132, 8515]
+      max: [7234, 146, 8522]
+    - min: [7229, 132, 8506]
+      max: [7236, 146, 8512]
+    - min: [7231, 132, 8496]
+      max: [7239, 142, 8503]
+    - min: [7232, 132, 8486]
+      max: [7240, 146, 8493]
+    - min: [7233, 132, 8476]
+      max: [7242, 142, 8483]
+    - min: [7234, 132, 8466]
+      max: [7243, 142, 8473]
+    - min: [7235, 132, 8456]
+      max: [7245, 142, 8463]
+    - min: [7236, 132, 8447]
+      max: [7243, 142, 8453]
+    - min: [7235, 132, 8437]
+      max: [7244, 146, 8444]
+    - min: [7235, 132, 8427]
+      max: [7243, 142, 8434]
+    - min: [7233, 132, 8418]
+      max: [7243, 142, 8424]
+    - min: [7232, 132, 8409]
+      max: [7242, 142, 8415]
+    - min: [6997, 152, 8315]
+      max: [7003, 162, 8324]
+    - min: [6988, 152, 8315]
+      max: [6994, 162, 8325]
+    - min: [6979, 152, 8317]
+      max: [6985, 166, 8324]
+    - min: [6970, 152, 8319]
+      max: [6976, 162, 8326]
+    - min: [6961, 152, 8321]
+      max: [6967, 166, 8328]
+    - min: [6951, 152, 8324]
+      max: [6958, 166, 8332]
+    - min: [6941, 152, 8328]
+      max: [6948, 162, 8336]
+    - min: [6932, 152, 8333]
+      max: [6938, 162, 8341]
+    - min: [6922, 152, 8339]
+      max: [6929, 162, 8347]
+    - min: [6913, 152, 8346]
+      max: [6919, 162, 8354]
+    - min: [6904, 152, 8354]
+      max: [6910, 166, 8363]
+    - min: [6895, 152, 8364]
+      max: [6901, 162, 8373]
+    - min: [6887, 152, 8376]
+      max: [6894, 162, 8383]
+    - min: [6881, 152, 8386]
+      max: [6888, 162, 8392]
+    - min: [6877, 152, 8395]
+      max: [6885, 162, 8401]
+    - min: [6873, 152, 8404]
+      max: [6881, 166, 8410]
+    - min: [6870, 152, 8483]
+      max: [6879, 162, 8489]
+    - min: [6873, 152, 8492]
+      max: [6882, 162, 8498]
+    - min: [6878, 152, 8501]
+      max: [6885, 162, 8508]
+    - min: [6882, 152, 8511]
+      max: [6890, 162, 8517]
+    - min: [6888, 152, 8520]
+      max: [6895, 162, 8526]
+    - min: [6895, 152, 8529]
+      max: [6902, 162, 8536]
+    - min: [6903, 152, 8539]
+      max: [6912, 166, 8545]
+    - min: [6913, 152, 8548]
+      max: [6921, 162, 8554]
+    - min: [6924, 152, 8554]
+      max: [6930, 162, 8561]
+    - min: [6933, 152, 8560]
+      max: [6939, 162, 8568]
+    - min: [6942, 152, 8564]
+      max: [6948, 162, 8572]
+    - min: [7051, 152, 8565]
+      max: [7058, 162, 8572]
+    - min: [7061, 152, 8560]
+      max: [7068, 162, 8567]
+    - min: [7071, 152, 8553]
+      max: [7078, 162, 8561]
+    - min: [7081, 152, 8546]
+      max: [7087, 166, 8554]
+    - min: [7090, 152, 8537]
+      max: [7096, 166, 8546]
+    - min: [7099, 152, 8527]
+      max: [7105, 162, 8535]
+    - min: [7106, 152, 8517]
+      max: [7114, 162, 8524]
+    - min: [7111, 152, 8508]
+      max: [7120, 166, 8514]
+    - min: [7115, 152, 8499]
+      max: [7124, 162, 8505]
+    - min: [7119, 152, 8490]
+      max: [7127, 162, 8496]
+    - min: [7122, 152, 8411]
+      max: [7130, 162, 8417]
+    - min: [7118, 152, 8402]
+      max: [7127, 162, 8408]
+    - min: [7115, 152, 8392]
+      max: [7123, 162, 8399]
+    - min: [7110, 152, 8382]
+      max: [7117, 166, 8389]
+    - min: [7103, 152, 8372]
+      max: [7111, 162, 8379]
+    - min: [7096, 152, 8363]
+      max: [7104, 162, 8369]
+    - min: [7087, 152, 8354]
+      max: [7096, 166, 8360]
+    - min: [7078, 152, 8345]
+      max: [7085, 166, 8351]
+    - min: [7068, 152, 8337]
+      max: [7075, 162, 8345]
+    - min: [7059, 152, 8331]
+      max: [7065, 166, 8339]
+    - min: [7050, 152, 8327]
+      max: [7056, 162, 8335]
+    - min: [7041, 152, 8324]
+      max: [7047, 166, 8331]
+    - min: [7031, 152, 8320]
+      max: [7038, 166, 8328]
+    - min: [7021, 152, 8318]
+      max: [7028, 162, 8326]
+    - min: [7011, 152, 8316]
+      max: [7018, 162, 8325]
+    - min: [6997, 152, 8283]
+      max: [7003, 166, 8290]
+    - min: [6988, 152, 8283]
+      max: [6994, 162, 8290]
+    - min: [6979, 152, 8283]
+      max: [6985, 162, 8291]
+    - min: [6970, 152, 8284]
+      max: [6976, 166, 8292]
+    - min: [6961, 152, 8286]
+      max: [6967, 162, 8294]
+    - min: [6951, 152, 8289]
+      max: [6958, 166, 8296]
+    - min: [6942, 152, 8291]
+      max: [6948, 162, 8299]
+    - min: [6932, 152, 8295]
+      max: [6939, 162, 8303]
+    - min: [6922, 152, 8299]
+      max: [6929, 162, 8308]
+    - min: [6913, 152, 8306]
+      max: [6919, 162, 8313]
+    - min: [6904, 152, 8310]
+      max: [6910, 162, 8320]
+    - min: [6895, 152, 8317]
+      max: [6901, 166, 8326]
+    - min: [6885, 152, 8325]
+      max: [6892, 162, 8334]
+    - min: [6876, 152, 8334]
+      max: [6882, 162, 8344]
+    - min: [6865, 152, 8347]
+      max: [6875, 166, 8353]
+    - min: [6859, 152, 8356]
+      max: [6868, 166, 8362]
+    - min: [6853, 152, 8365]
+      max: [6862, 162, 8372]
+    - min: [6848, 152, 8375]
+      max: [6857, 166, 8381]
+    - min: [6844, 152, 8384]
+      max: [6853, 166, 8390]
+    - min: [6841, 152, 8393]
+      max: [6850, 162, 8399]
+    - min: [6840, 152, 8500]
+      max: [6849, 166, 8507]
+    - min: [6844, 152, 8510]
+      max: [6853, 166, 8516]
+    - min: [6848, 152, 8519]
+      max: [6857, 162, 8525]
+    - min: [6853, 152, 8528]
+      max: [6861, 162, 8534]
+    - min: [6859, 152, 8537]
+      max: [6867, 162, 8544]
+    - min: [6865, 152, 8547]
+      max: [6874, 162, 8553]
+    - min: [6874, 152, 8556]
+      max: [6882, 162, 8563]
+    - min: [6883, 152, 8566]
+      max: [6892, 166, 8573]
+    - min: [6895, 152, 8574]
+      max: [6901, 166, 8582]
+    - min: [6904, 152, 8581]
+      max: [6910, 166, 8588]
+    - min: [6913, 152, 8587]
+      max: [6919, 162, 8595]
+    - min: [6922, 152, 8592]
+      max: [6928, 162, 8600]
+    - min: [6931, 152, 8597]
+      max: [6937, 162, 8604]
+    - min: [6940, 152, 8599]
+      max: [6946, 162, 8609]
+    - min: [7053, 152, 8600]
+      max: [7059, 166, 8609]
+    - min: [7062, 152, 8597]
+      max: [7068, 166, 8604]
+    - min: [7071, 152, 8592]
+      max: [7078, 162, 8601]
+    - min: [7081, 152, 8587]
+      max: [7087, 162, 8595]
+    - min: [7090, 152, 8580]
+      max: [7096, 166, 8590]
+    - min: [7099, 152, 8575]
+      max: [7105, 162, 8582]
+    - min: [7108, 152, 8566]
+      max: [7114, 166, 8575]
+    - min: [7117, 152, 8557]
+      max: [7124, 166, 8566]
+    - min: [7125, 152, 8548]
+      max: [7134, 162, 8554]
+    - min: [7131, 152, 8539]
+      max: [7140, 162, 8545]
+    - min: [7138, 152, 8529]
+      max: [7145, 162, 8536]
+    - min: [7143, 152, 8520]
+      max: [7151, 162, 8526]
+    - min: [7146, 152, 8511]
+      max: [7156, 166, 8517]
+    - min: [7150, 152, 8501]
+      max: [7159, 166, 8508]
+    - min: [7151, 152, 8393]
+      max: [7159, 162, 8400]
+    - min: [7148, 152, 8384]
+      max: [7155, 162, 8390]
+    - min: [7143, 152, 8375]
+      max: [7152, 162, 8381]
+    - min: [7138, 152, 8366]
+      max: [7147, 166, 8372]
+    - min: [7133, 152, 8357]
+      max: [7141, 162, 8363]
+    - min: [7127, 152, 8348]
+      max: [7134, 166, 8354]
+    - min: [7119, 152, 8338]
+      max: [7127, 166, 8345]
+    - min: [7110, 152, 8329]
+      max: [7118, 162, 8335]
+    - min: [7099, 152, 8320]
+      max: [7109, 166, 8326]
+    - min: [7090, 152, 8311]
+      max: [7096, 166, 8319]
+    - min: [7081, 152, 8306]
+      max: [7087, 162, 8313]
+    - min: [7072, 152, 8300]
+      max: [7078, 162, 8309]
+    - min: [7063, 152, 8297]
+      max: [7069, 166, 8304]
+    - min: [7054, 152, 8292]
+      max: [7060, 162, 8301]
+    - min: [7044, 152, 8289]
+      max: [7051, 166, 8297]
+    - min: [7035, 152, 8286]
+      max: [7041, 162, 8294]
+    - min: [7026, 152, 8285]
+      max: [7032, 162, 8293]
+    - min: [7017, 152, 8283]
+      max: [7023, 162, 8292]
+    - min: [7008, 152, 8281]
+      max: [7014, 162, 8291]
+    - min: [6996, 172, 8365]
+      max: [7004, 186, 8374]
+    - min: [6987, 172, 8365]
+      max: [6993, 182, 8374]
+    - min: [6978, 172, 8367]
+      max: [6984, 182, 8375]
+    - min: [6969, 172, 8370]
+      max: [6975, 182, 8378]
+    - min: [6960, 172, 8374]
+      max: [6966, 186, 8382]
+    - min: [6951, 172, 8379]
+      max: [6957, 186, 8387]
+    - min: [6942, 172, 8386]
+      max: [6948, 182, 8395]
+    - min: [6933, 172, 8396]
+      max: [6939, 186, 8404]
+    - min: [6925, 172, 8407]
+      max: [6934, 186, 8413]
+    - min: [6921, 172, 8416]
+      max: [6929, 186, 8422]
+    - min: [6918, 172, 8425]
+      max: [6926, 182, 8432]
+    - min: [6915, 172, 8435]
+      max: [6925, 182, 8441]
+    - min: [6915, 172, 8444]
+      max: [6924, 186, 8450]
+    - min: [6916, 172, 8453]
+      max: [6923, 186, 8459]
+    - min: [6916, 172, 8462]
+      max: [6924, 186, 8468]
+    - min: [6918, 172, 8471]
+      max: [6927, 182, 8477]
+    - min: [6922, 172, 8480]
+      max: [6929, 186, 8486]
+    - min: [6927, 172, 8489]
+      max: [6934, 186, 8495]
+    - min: [6933, 172, 8498]
+      max: [6941, 186, 8504]
+    - min: [6943, 172, 8507]
+      max: [6949, 182, 8514]
+    - min: [7048, 172, 8509]
+      max: [7054, 186, 8517]
+    - min: [7057, 172, 8501]
+      max: [7063, 182, 8507]
+    - min: [7064, 172, 8491]
+      max: [7071, 182, 8498]
+    - min: [7069, 172, 8482]
+      max: [7076, 186, 8488]
+    - min: [7072, 172, 8473]
+      max: [7081, 186, 8479]
+    - min: [7075, 172, 8464]
+      max: [7083, 186, 8470]
+    - min: [7076, 172, 8455]
+      max: [7085, 186, 8461]
+    - min: [7077, 172, 8445]
+      max: [7085, 186, 8452]
+    - min: [7076, 172, 8435]
+      max: [7084, 186, 8442]
+    - min: [7074, 172, 8425]
+      max: [7082, 182, 8432]
+    - min: [7071, 172, 8416]
+      max: [7079, 186, 8422]
+    - min: [7066, 172, 8407]
+      max: [7075, 182, 8413]
+    - min: [7061, 172, 8398]
+      max: [7069, 186, 8404]
+    - min: [7053, 172, 8389]
+      max: [7060, 186, 8395]
+    - min: [7043, 172, 8380]
+      max: [7050, 182, 8387]
+    - min: [7034, 172, 8374]
+      max: [7040, 186, 8382]
+    - min: [7025, 172, 8370]
+      max: [7031, 186, 8378]
+    - min: [7016, 172, 8367]
+      max: [7022, 186, 8376]
+    - min: [7007, 172, 8366]
+      max: [7013, 186, 8373]
+    - min: [6995, 172, 8338]
+      max: [7005, 186, 8345]
+    - min: [6986, 172, 8338]
+      max: [6992, 186, 8346]
+    - min: [6977, 172, 8339]
+      max: [6983, 182, 8347]
+    - min: [6968, 172, 8342]
+      max: [6974, 182, 8349]
+    - min: [6959, 172, 8345]
+      max: [6965, 182, 8352]
+    - min: [6949, 172, 8349]
+      max: [6956, 186, 8356]
+    - min: [6940, 172, 8354]
+      max: [6946, 182, 8361]
+    - min: [6930, 172, 8361]
+      max: [6937, 182, 8367]
+    - min: [6921, 172, 8369]
+      max: [6927, 182, 8376]
+    - min: [6912, 172, 8379]
+      max: [6918, 182, 8386]
+    - min: [6905, 172, 8389]
+      max: [6912, 186, 8395]
+    - min: [6900, 172, 8398]
+      max: [6906, 186, 8405]
+    - min: [6895, 172, 8408]
+      max: [6902, 186, 8414]
+    - min: [6892, 172, 8417]
+      max: [6900, 182, 8423]
+    - min: [6890, 172, 8426]
+      max: [6898, 186, 8432]
+    - min: [6888, 172, 8435]
+      max: [6896, 182, 8441]
+    - min: [6887, 172, 8444]
+      max: [6896, 186, 8450]
+    - min: [6888, 172, 8453]
+      max: [6895, 186, 8459]
+    - min: [6888, 172, 8462]
+      max: [6897, 186, 8468]
+    - min: [6891, 172, 8471]
+      max: [6898, 186, 8478]
+    - min: [6893, 172, 8481]
+      max: [6900, 182, 8487]
+    - min: [6897, 172, 8490]
+      max: [6904, 182, 8496]
+    - min: [6901, 172, 8499]
+      max: [6908, 182, 8505]
+    - min: [6907, 172, 8508]
+      max: [6914, 186, 8514]
+    - min: [6914, 172, 8517]
+      max: [6920, 182, 8523]
+    - min: [6922, 172, 8526]
+      max: [6929, 182, 8532]
+    - min: [6932, 172, 8533]
+      max: [6938, 182, 8540]
+    - min: [6941, 172, 8539]
+      max: [6947, 186, 8546]
+    - min: [7051, 172, 8541]
+      max: [7057, 186, 8548]
+    - min: [7060, 172, 8535]
+      max: [7066, 186, 8542]
+    - min: [7069, 172, 8528]
+      max: [7075, 186, 8535]
+    - min: [7078, 172, 8519]
+      max: [7084, 182, 8526]
+    - min: [7085, 172, 8510]
+      max: [7092, 186, 8516]
+    - min: [7091, 172, 8500]
+      max: [7098, 186, 8507]
+    - min: [7096, 172, 8490]
+      max: [7103, 186, 8497]
+    - min: [7100, 172, 8480]
+      max: [7107, 182, 8487]
+    - min: [7102, 172, 8471]
+      max: [7110, 186, 8477]
+    - min: [7103, 172, 8462]
+      max: [7112, 186, 8468]
+    - min: [7105, 172, 8453]
+      max: [7112, 186, 8459]
+    - min: [7104, 172, 8444]
+      max: [7113, 182, 8450]
+    - min: [7104, 172, 8435]
+      max: [7112, 182, 8441]
+    - min: [7103, 172, 8426]
+      max: [7110, 186, 8432]
+    - min: [7101, 172, 8417]
+      max: [7108, 182, 8423]
+    - min: [7098, 172, 8408]
+      max: [7105, 182, 8414]
+    - min: [7094, 172, 8399]
+      max: [7101, 186, 8405]
+    - min: [7089, 172, 8390]
+      max: [7096, 182, 8396]
+    - min: [7083, 172, 8381]
+      max: [7090, 186, 8387]
+    - min: [7075, 172, 8372]
+      max: [7082, 182, 8378]
+    - min: [7065, 172, 8363]
+      max: [7072, 186, 8369]
+    - min: [7056, 172, 8356]
+      max: [7062, 186, 8362]
+    - min: [7046, 172, 8350]
+      max: [7053, 186, 8357]
+    - min: [7036, 172, 8346]
+      max: [7043, 186, 8352]
+    - min: [7027, 172, 8342]
+      max: [7033, 186, 8349]
+    - min: [7017, 172, 8340]
+      max: [7024, 182, 8347]
+    - min: [7008, 172, 8338]
+      max: [7014, 182, 8346]
+    - min: [6736, -64, 8186]
+      max: [7264, 320, 8364]
+    - min: [7150, -64, 8424]
+      max: [7202, 320, 8476]
+  deepwall:
+    world: world
+    min: [-10260, -3460]
+    max: [-9370, -2970]
+    y: [40, 260]
+    culture: wallguard
+    cap: 120
+    exclude:
+    - min: [-10076, -64, -3109]
+      max: [-10044, 320, -3077]
+    - min: [-10014, -64, -3353]
+      max: [-9966, 320, -3321]
+    - min: [-10149, -64, -3135]
+      max: [-10105, 320, -3091]
+    - min: [-10098, -64, -3265]
+      max: [-10022, 320, -3165]
+    - min: [-10076, -64, -3353]
+      max: [-10044, 320, -3321]
+    - min: [-10006, -64, -3109]
+      max: [-9974, 320, -3077]
+  veilfall:
+    world: world
+    min: [8345, 8353]
+    max: [8708, 8783]
+    y: [40, 260]
+    culture: rangers
+    cap: 60
+  gloomweald:
+    world: world
+    min: [4200, -6800]
+    max: [4800, -6200]
+    y: [40, 260]
+    culture: woodfolk
+    cap: 110
+  silverhaven:
+    world: world
+    min: [-15140, 7700]
+    max: [-14580, 8170]
+    y: [40, 260]
+    culture: havenfolk
+    cap: 110
+    exclude:
+    - min: [-14714, 86, 7977]
+      max: [-14703, 95, 7985]
+    - min: [-14717, 86, 7988]
+      max: [-14708, 95, 7994]
+    - min: [-14720, 86, 7997]
+      max: [-14711, 95, 8003]
+    - min: [-14721, 86, 7865]
+      max: [-14710, 95, 7873]
+    - min: [-14718, 86, 7875]
+      max: [-14708, 100, 7881]
+    - min: [-14715, 86, 7885]
+      max: [-14706, 95, 7891]
+    - min: [-14774, 75, 7835]
+      max: [-14765, 84, 7845]
+    - min: [-14767, 75, 7847]
+      max: [-14756, 84, 7855]
+    - min: [-14761, 75, 7857]
+      max: [-14750, 84, 7865]
+    - min: [-14755, 75, 7870]
+      max: [-14746, 84, 7876]
+    - min: [-14751, 75, 7879]
+      max: [-14739, 89, 7889]
+    - min: [-14750, 75, 7982]
+      max: [-14739, 84, 7990]
+    - min: [-14755, 75, 7995]
+      max: [-14745, 89, 8001]
+    - min: [-14758, 75, 8003]
+      max: [-14749, 84, 8009]
+    - min: [-14764, 75, 8012]
+      max: [-14755, 84, 8022]
+    - min: [-14771, 75, 8024]
+      max: [-14762, 84, 8030]
+    - min: [-14778, 75, 8033]
+      max: [-14767, 84, 8041]
+    - min: [-14787, 75, 8043]
+      max: [-14778, 84, 8049]
+    - min: [-14797, 75, 8051]
+      max: [-14787, 89, 8063]
+    - min: [-14810, 64, 7858]
+      max: [-14799, 73, 7866]
+    - min: [-14803, 64, 7869]
+      max: [-14793, 78, 7875]
+    - min: [-14798, 64, 7877]
+      max: [-14789, 73, 7883]
+    - min: [-14794, 64, 7885]
+      max: [-14785, 73, 7891]
+    - min: [-14791, 64, 7893]
+      max: [-14780, 73, 7901]
+    - min: [-14788, 64, 7903]
+      max: [-14779, 73, 7909]
+    - min: [-14786, 64, 7912]
+      max: [-14777, 73, 7918]
+    - min: [-14785, 64, 7921]
+      max: [-14776, 73, 7927]
+    - min: [-14785, 64, 7944]
+      max: [-14774, 73, 7952]
+    - min: [-14786, 64, 7954]
+      max: [-14776, 78, 7960]
+    - min: [-14788, 64, 7963]
+      max: [-14779, 73, 7969]
+    - min: [-14791, 64, 7972]
+      max: [-14782, 73, 7978]
+    - min: [-14794, 64, 7980]
+      max: [-14783, 73, 7988]
+    - min: [-14800, 64, 7991]
+      max: [-14791, 73, 7997]
+    - min: [-14805, 64, 7999]
+      max: [-14796, 73, 8005]
+    - min: [-14810, 64, 8007]
+      max: [-14801, 73, 8013]
+    - min: [-14818, 64, 8015]
+      max: [-14807, 73, 8023]
+    - min: [-14827, 64, 8024]
+      max: [-14821, 78, 8034]
+    - min: [-14793, 64, 7849]
+      max: [-14784, 73, 7855]
+    - min: [-14787, 64, 7857]
+      max: [-14778, 73, 7863]
+    - min: [-14781, 64, 7866]
+      max: [-14770, 73, 7874]
+    - min: [-14772, 64, 7886]
+      max: [-14763, 73, 7892]
+    - min: [-14769, 64, 7896]
+      max: [-14760, 73, 7902]
+    - min: [-14767, 64, 7905]
+      max: [-14755, 78, 7915]
+    - min: [-14765, 64, 7917]
+      max: [-14756, 73, 7923]
+    - min: [-14765, 64, 7950]
+      max: [-14755, 78, 7956]
+    - min: [-14767, 64, 7960]
+      max: [-14758, 73, 7966]
+    - min: [-14769, 64, 7969]
+      max: [-14760, 73, 7979]
+    - min: [-14773, 64, 7981]
+      max: [-14764, 73, 7987]
+    - min: [-14784, 64, 8004]
+      max: [-14775, 73, 8010]
+    - min: [-14789, 64, 8013]
+      max: [-14780, 73, 8019]
+    - min: [-14796, 64, 8021]
+      max: [-14787, 73, 8027]
+    - min: [-14803, 64, 8029]
+      max: [-14794, 73, 8035]
+    - min: [-14810, 64, 8036]
+      max: [-14804, 78, 8046]
+    - min: [-14872, 64, 7815]
+      max: [-14866, 73, 7824]
+    - min: [-14837, 64, 7827]
+      max: [-14829, 73, 7838]
+  ashmar:
+    world: world
+    min: [9585, 7600]
+    max: [10800, 9165]
+    y: [40, 260]
+    culture: ashorc
+    cap: 110
+    seat-plain: 0.0
+  duskspire:
+    world: world
+    min: [8315, 7865]
+    max: [8845, 8295]
+    y: [40, 260]
+    culture: duskorc
+    cap: 70
+    seat-plain: 0.0
+  eastroad-rest:
+    world: world
+    min: [7176, 8704]
+    max: [7216, 8744]
+    y: [40, 260]
+    culture: townsfolk:3,crestfolk:1
+    cap: 12
+  eastroad-orcs:
+    world: world
+    min: [9204, 8449]
+    max: [9244, 8489]
+    y: [40, 260]
+    culture: ashorc
+    cap: 10
+    seat-plain: 0.0
