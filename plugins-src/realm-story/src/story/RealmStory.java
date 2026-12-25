@@ -81,6 +81,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
 
     // ---------- lifecycle ----------
     @Override public void onEnable() {
+        INST = this;
         KEY = new NamespacedKey(this, "chr"); ITEM = new NamespacedKey(this, "item"); PONY = new NamespacedKey(this, "pony");
         saveDefaultConfig();
         load();
@@ -149,6 +150,9 @@ public final class RealmStory extends JavaPlugin implements Listener {
 
     // ---------- player data ----------
     private File pfile(UUID u) { return new File(new File(getDataFolder(), "players"), u + ".yml"); }
+    private static RealmStory INST;
+    /** For other plugins: does this player hold this story flag? (false when unknown) */
+    public static boolean hasFlag(UUID u, String flag) { try { return INST != null && INST.pd(u).flags.contains(flag); } catch (Throwable t) { return false; } }
     private PD pd(Player p) { return pd(p.getUniqueId()); }
     private PD pd(UUID u) {
         return pds.computeIfAbsent(u, k -> {
@@ -476,6 +480,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         PD d = pd(p); long now = System.currentTimeMillis();
         Long lc = d.lastClick.get(c.talkAs); if (lc != null && now - lc < 900) return; d.lastClick.put(c.talkAs, now);
         List<Rule> rules = talk.get(c.talkAs); if (rules == null) return;
+        final long LT = Math.max(10, getConfig().getLong("line-ticks", 60));
         int[] st = d.talking.get(c.talkAs);
         if (st == null || st[0] >= rules.size()) {
             st = null;
@@ -486,10 +491,11 @@ public final class RealmStory extends JavaPlugin implements Listener {
         if (!r.any.isEmpty()) { speak(p, c, r.any.get(rnd.nextInt(r.any.size()))); d.talking.remove(c.talkAs); if (!r.acts.isEmpty()) run(p, r.acts, 0); return; }
         if (st[1] < r.pages.size()) {
             List<String> page = r.pages.get(st[1]); long delay = 0;
-            for (String line : page) { if (delay == 0) speak(p, c, line); else { String ln = line; Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline()) speak(p, c, ln); }, delay); } delay += 40; }
+            for (String line : page) { if (delay == 0) speak(p, c, line); else { String ln = line; Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline()) speak(p, c, ln); }, delay); } delay += LT; }
+            if (page.size() > 1) d.lastClick.put(c.talkAs, now + (page.size() - 1) * LT * 50L); // no new click until the last line of this page has been said
         }
         st[1]++;
-        if (st[1] >= r.pages.size()) { d.talking.remove(c.talkAs); if (!r.acts.isEmpty()) { List<String> acts = r.acts; long wait = Math.max(0, (r.pages.isEmpty() ? 0 : r.pages.get(r.pages.size() - 1).size() - 1) * 40L); if (wait == 0) run(p, acts, 0); else Bukkit.getScheduler().runTaskLater(this, () -> run(p, acts, 0), wait); } }
+        if (st[1] >= r.pages.size()) { d.talking.remove(c.talkAs); if (!r.acts.isEmpty()) { List<String> acts = r.acts; long wait = Math.max(0, (r.pages.isEmpty() ? 0 : r.pages.get(r.pages.size() - 1).size() - 1) * LT); if (wait == 0) run(p, acts, 0); else Bukkit.getScheduler().runTaskLater(this, () -> run(p, acts, 0), wait); } }
         else d.talking.put(c.talkAs, st);
     }
 

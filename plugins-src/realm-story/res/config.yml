@@ -279,9 +279,7 @@ talk:
       do: ["give:compass", "flag:compass_given"]
     - if: "!met"
       pages:
-        - ["New, are you? Good. I need legs.", "Five neighbours have lost things, and I've lost a parcel of my own. I can't leave the counter."]
-        - ["Here. Post bag. It only holds what matters, so don't try stuffing your lunch in it."]
-        - ["If it's lost in Hollowmere, it's in a barrel. Start with the barrels. Ask each of them what they're missing.", "Press T to talk to folk further off. And if you forget what you're doing, type /quest. I do it all the time."]
+        - ["New, are you? Good. I need legs.", "Five neighbours have lost things, and I've lost a parcel of my own.", "Here. Post bag. It only holds what matters, so don't try stuffing your lunch in it.", "If it's lost in Hollowmere, it's in a barrel. Start with the barrels. Ask each of them what they're missing.", "And if you forget what you're doing, type /quest. I do it all the time."]
       do: ["flag:met", "giveifnone:bag"]
     - if: "met !chron"
       pages: [["Type /chronicle. It's empty. It won't stay empty."]]
@@ -841,6 +839,8 @@ choices:
 
 # friends playing together: /company invite, accept, leave, list. Games read plugins/RealmStory/companies.yml
 # no floating names over any plugin-made figure or creature; a story character's name shows above the hotbar when looked at within this many blocks (0 = never)
+# ticks between the lines of one page of talk (20 = one second)
+line-ticks: 60
 hide-names: true
 look-name-range: 5
 
