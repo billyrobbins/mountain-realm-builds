@@ -1103,6 +1103,7 @@ areas:
     min: [-3550, 10950]
     max: [-2890, 11550]
     y: [40, 260]
+    pens: false
     culture: goldenfolk
     cap: 110
     exclude:
