@@ -430,7 +430,7 @@ talk:
     - if: "!met"
       any: ["Hot trays. Don't lean."]
     - if: "has:pin !ret_pin"
-      pages: [["I'm three loaves short and no hands. Cut ripe wheat from any field round the village. Nine ears makes three loaves. Bake me three, keep one."]]
+      pages: [["I'm three loaves short and no hands. Cut ripe wheat from any field round the village. Nine ears makes three loaves. Use the table in the corner here. Bake me three, keep one."]]
       do: ["take:pin", "flag:ret_pin", "inc:returned", "flag:bake"]
     - if: "o_specs !ret_specs"
       pages: [["He left them on my counter. I put them in the lost barrel in the hedge by the well, so he'd find them.", "He can't see the barrel, of course. I didn't think that through."]]
@@ -447,7 +447,7 @@ talk:
       pages: [["Eat it outside the village. Nobody goes hungry inside one.", "One diamond. That's all the money there is in this realm. Nine make a block. Go and spend it on the green."]]
       do: ["takemat:BREAD*2", "flag:bread_done", "givemat:DIAMOND*1", "flag:diamond_given"]
     - if: "bake !bread_done"
-      pages: [["I'm three loaves short and no hands. Cut ripe wheat from any field round the village. Nine ears makes three loaves. Bake me three, keep one."]]
+      pages: [["I'm three loaves short and no hands. Cut ripe wheat from any field round the village. Nine ears makes three loaves. Use the table in the corner here. Bake me three, keep one."]]
     - if: "diamond_given !spent"
       pages: [["One diamond. That's all the money there is in this realm. Nine make a block. Go and spend it on the green."]]
     - if: "spent"
