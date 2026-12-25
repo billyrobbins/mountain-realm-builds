@@ -40,7 +40,7 @@ public final class StoryWalk {
     private final Map<String, List<Rule>> clickGroups = new LinkedHashMap<>(); private final List<Rule> allRules = new ArrayList<>();
     private final Set<String> settable = new HashSet<>(), usedPos = new LinkedHashSet<>(), unknownVerbs = new TreeSet<>();
     private final Set<String> goalsShown = new LinkedHashSet<>();
-    private static final Set<String> VERBS = Set.of("flag", "unflag", "inc", "give", "take", "givemat", "takemat", "giveifnone", "choice", "tp", "cmd", "tell", "voice", "say", "telling", "sound", "stampday", "givenamed", "pony", "unpony", "wait");
+    private static final Set<String> VERBS = Set.of("flag", "unflag", "inc", "give", "take", "givemat", "takemat", "giveifnone", "choice", "tp", "cmd", "tell", "voice", "say", "telling", "sound", "stampday", "givenamed", "pony", "unpony", "wait", "steal");
     private static final int CAP = 20;
 
     /** @param external flags other plugins set with "quest flag" (flag -> where found); @param autoShards Chronicle shards it awards by itself */
@@ -109,6 +109,8 @@ public final class StoryWalk {
             if (v[0].equals("flag")) settable.add(v[1]); else if (v[0].equals("give") && bagSlot(v[1])) settable.add("own_" + v[1]);
             else if (v[0].equals("cmd")) { Matcher m = QF.matcher(v[1]); if (m.find()) settable.add(m.group(1)); } }
         for (Rule r : allRules) if (r.foundId != null) settable.add("found_" + r.foundId);
+        ConfigurationSection stg = c.getConfigurationSection("stages");   // flags that /quest skip or /quest set hand out (kept for older saves)
+        if (stg != null) for (String k : stg.getKeys(false)) settable.addAll(stg.getStringList(k + ".flags"));
     }
     private static final Pattern QF = Pattern.compile("^quest flag \\S+ ([A-Za-z0-9_]+)"), SH = Pattern.compile("^chronicle admin shard \\S+ (\\S+)$"), HU = Pattern.compile("^hub unlock \\S+ (\\S+)"), LW = Pattern.compile("^lp user \\S+ permission set essentials\\.warps\\.(\\S+) true");
     private static String[] split(String a) { int i = a.indexOf(':'); return i < 0 ? new String[] { a.trim(), "" } : new String[] { a.substring(0, i).trim(), a.substring(i + 1) }; }
