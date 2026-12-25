@@ -800,6 +800,10 @@ choices:
         text: "Call out a warning"
         do: ["flag:pool_warned", "flag:pool_done", "cmd:chronicle admin wretch {player} 4 warned", "wait:40", "voice:Why? Why would it? Nobody does."]
 
+# friends playing together: /company invite, accept, leave, list. Games read plugins/RealmStory/companies.yml
+company:
+  max: 4
+
 stages:
   crossway:
     flags: [met, chron, ask_scoop, ret_scoop, ask_specs, ret_specs, ask_dipper, ret_dipper, ask_key, key_shown, door_tried, homes_told, ask_pin, ret_pin, bake, bread_done, diamond_given, spent, drawer_open, got_parcel, shard1, sent, hamlet, slept, voice, at_crossway]
