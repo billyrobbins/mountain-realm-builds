@@ -106,6 +106,16 @@ characters:
   sergeant: {name: "Gate sergeant", at: [7002.5, 133, 8740.5, 180], skin: crestfolk_2, scale: 1.0, hand: IRON_SWORD}
   cleaner: {name: "Statue cleaner", at: [6998.5, 133, 8740.5, 180], skin: crestfolk_5, scale: 1.0, hand: BRUSH}
   ione: {name: "Ione Castellan", at: [7002.5, 193, 8400.5, 0], skin: crestfolk_3, scale: 1.0}
+  # chapter 13: the muster camp before the Ashen Gate. Everyone you helped, shown once the twelfth shard is held. Only Bram speaks.
+  bram-camp: {name: "Bram Holloway", at: [9662.5, 88, 8900.5, 90], skin: townsfolk_7, scale: 1.0, hand: PAPER, show: "shard12"}
+  gritta-camp: {name: "Old Gritta", at: [9657.5, 88, 8892.5, 90], skin: stonekin_8, scale: 0.85, hand: LANTERN, show: "shard12"}
+  rhoswen-camp: {name: "Rhoswen Hart", at: [9642.5, 88, 8878.5, 0], skin: riderfolk_2, scale: 1.0, hand: IRON_SWORD, show: "shard12"}
+  brannoc-camp: {name: "Brannoc Reed", at: [9606.5, 90, 8910.5, -90], skin: wallguard_2, scale: 1.0, hand: WHITE_BANNER, show: "shard12"}
+  isavel-camp: {name: "Isavel Thorne", at: [9650.5, 89, 8890.5, 0], skin: valefolk_2, scale: 1.0, hand: BOOK, show: "shard12"}
+  jory-camp: {name: "Jory Pell", at: [9650.5, 87, 8910.5, 180], skin: lakefolk_7, scale: 1.0, hand: LEAD, show: "shard12"}
+  fennick-camp: {name: "Fennick Locke", at: [9639.5, 88, 8910.5, 180], skin: townsfolk_3, scale: 1.0, hand: TRIPWIRE_HOOK, show: "shard12"}
+  sable-camp: {name: "Sable", at: [9610.5, 88, 8891.5, -90], skin: rangers_4, scale: 1.0, hand: BOW, show: "shard12"}
+  tansy-camp: {name: "Tansy Quillfoot", at: [9625.5, 88, 8890.5, 0], skin: burrowfolk_3, scale: 0.62, hand: PAPER, show: "shard12"}
   # chapter 12: two residents at the Duskspire gate. The dungeon itself (DuskspireDeep) owns the guide and the Three.
   dusk1: {name: "Resident", at: [8360.5, 70, 8083.5, 180], skin: duskorc_1, scale: 1.0}
   dusk2: {name: "Old resident", at: [8364.5, 70, 8083.5, 180], skin: duskorc_2, scale: 1.0}
@@ -169,6 +179,7 @@ items:
 
 # where a player's compass needle points: the gate of the next capital in their story. First match wins.
 compass:
+  - {if: "shard13", at: [7016, 133, 8770]}
   - {if: "shard12", at: [9654, 88, 8900]}
   - {if: "ch10_done", at: [8362, 70, 8080]}
   - {if: "shard10", at: [7016, 133, 8770]}
@@ -195,6 +206,7 @@ tellings:
   veilfall: "Veilfall's telling: We scouted Ashmar the week before. It was a green country. Orchards. There was no dark tower. We do not tell this in the cities."
   valcrest: "Valcrest's telling: The king fell defending us all. The statue shows how. I have polished that statue for twenty years and I will not hear otherwise. Take this and go, before I ask why it was glowing."
   duskspire: "Duskspire's telling: We were his guard. He told us: hold this gate until I come back. He walked past us with the crown in pieces and did not turn round. We are holding the gate."
+  ashmar: "Ashmar's telling: There was no Cinder Lord. There was a king, and a crown that worked."
 
 # first match wins. {n:name} = a counter
 goals:
@@ -252,7 +264,10 @@ goals:
   - {if: "!shard11", text: "Hold the gate. Fall back when the Marshal calls it."}
   - {if: "!ch11_done", text: "Talk to Ione."}
   - {if: "!shard12", text: "Follow your guide under Duskspire."}
-  - {if: "shard12", text: "Take the mountain road to the Ashen Gate.", last: true}
+  - {if: "!bram13", text: "Take the mountain road to the Ashen Gate."}
+  - {if: "!shard13", text: "Break the Ashen Gate. Climb the mountain."}
+  - {if: "!ch13_done", text: "Take the shards to Ione."}
+  - {if: "ch13_done", text: "The Silverhaven gate is open.", last: true}
 
 talk:
   tansy:
@@ -567,6 +582,10 @@ talk:
   cleaner:
     - if: "ch10_done !shard11"
       pages: [["The king's raised hand glows at night. I've stopped mentioning it. They moved me to days."]]
+  bram-camp:
+    - if: "shard12 !shard13"
+      pages: [["Twelve marks. One left, and it's in there. I drew you a map of the last bit. It's mostly the word 'up'."]]
+      do: ["flag:bram13", "cmd:raid start {player}"]
   dusk1:
     - if: "ch11_done"
       pages: [["The Three don't hurt us. They wait. We've learned to wait round them."]]
@@ -587,6 +606,8 @@ talk:
         - ["They came down the Dusk road."]
         - ["Once. It works once. Do not make me regret it."]
       do: ["flag:ch11_done", "give:token", "wait:60", "voice:It knows the way. Under. Not the stair. It will show, if it is let.", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+    - if: "shard13 !ch13_done"
+      do: ["tell:Ione takes the shards without a word and sets them into the empty throne, with your name.", "wait:60", "say:ione:Nobody sits there. Now nobody can.", "flag:ch13_done", "cmd:hub unlock {player} silver", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
     - if: "ch11_done"
       any: ["Nobody sits there."]
   guard:
@@ -798,6 +819,8 @@ watch:
 
 # flags set from outside with `quest flag <player> <flag>` (other plugins' finish commands) run these once
 on-flag:
+  # chapter 13: AshmarRaid runs `quest flag <player> shard13` when the crown is broken
+  shard13: {do: ["wait:100", "telling:ashmar"]}
   luck:
     if: "rhoswen"
     do: ["cmd:chronicle admin shard {player} highmead", "tell:The rescued rider gives you the pouch."]
