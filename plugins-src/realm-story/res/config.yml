@@ -458,7 +458,7 @@ talk:
       any: ["You breathe out before you loose. Good. Most people hold it."]
   fisherman:
     - if: "ch5_done !shard6"
-      pages: [["Jory talks to the statues. Hut on the left bank. He'll say they talk back."]]
+      pages: [["Jory talks to the statues. He's up the lookout above the landing, where he can see both their faces. He'll say they talk back."]]
   boatmender:
     - if: "ch5_done !shard6"
       pages: [["Something shines under the falls on clear mornings. Nobody's fool enough to go and look."]]
@@ -556,7 +556,7 @@ talk:
       any: ["Quieter. Good."]
   sergeant:
     - if: "ch10_done !shard11"
-      pages: [["The Marshal's on the seventh level and she is not seeing anyone. You'll see her anyway, I expect."]]
+      pages: [["The Marshal's in the hall on the Crown, top of the city, and she is not seeing anyone. You'll see her anyway, I expect."]]
   cleaner:
     - if: "ch10_done !shard11"
       pages: [["The king's raised hand glows at night. I've stopped mentioning it. They moved me to days."]]
