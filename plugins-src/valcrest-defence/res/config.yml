@@ -9,7 +9,7 @@ paste-anchor: {x: 7000, y: 132, z: 8740}
 muster-seconds: 20
 max-players: 4
 # a RealmStory flag a player needs before joining ("" = no check)
-join-flag: ""
+join-flag: "ione"
 wave: {attack-base: 1.0, base: 6, per-extra-player: 3, max: 14, bowman-every: 5, alive-cap-factor: 2.0}
 death-penalty: {gate: 5.0, stair: 1, captain-speed-seconds: 3}
 allowed-commands: [defence, quest, bag, chronicle, msg, tell, r, w]
