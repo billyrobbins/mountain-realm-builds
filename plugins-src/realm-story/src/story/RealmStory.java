@@ -1,0 +1,540 @@
+package story;
+
+import io.papermc.paper.datacomponent.item.ResolvableProfile;
+import net.kyori.adventure.bossbar.BossBar;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.*;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.block.Block;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.*;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDismountEvent;
+import org.bukkit.event.inventory.*;
+import org.bukkit.event.player.*;
+import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.world.ChunkUnloadEvent;
+import org.bukkit.inventory.EntityEquipment;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.profile.PlayerTextures;
+
+import java.io.File;
+import java.util.*;
+
+/** The Shardthrone story: talking characters, goals, private lost things, hand-ins, triggers, tellings. All content is in config.yml. */
+public final class RealmStory extends JavaPlugin implements Listener {
+
+    // ---------- model ----------
+    static final class Chr { String id, name, talkAs, skin, pose, hand, show; double x, y, z, scale; float yaw; boolean slim; }
+    static final class Rule { String cond; List<List<String>> pages = new ArrayList<>(); List<String> acts = new ArrayList<>(); }
+    static final class CItem { String item, cond; boolean vanish; List<String> acts = new ArrayList<>(); }
+    static final class Cont { int x, y, z; String lockedIf; List<CItem> items = new ArrayList<>(); }
+    static final class Trig { String type, cond, material, counter, sells, sellsName; int[] box; int price; List<String> acts = new ArrayList<>(); }
+    static final class Goal { String cond, text; boolean last; }
+    static final class Live { Chr c; Mannequin m; Entity seat; }
+    static final class PD {
+        final Set<String> flags = new LinkedHashSet<>(); final Map<String, Integer> n = new HashMap<>(); final List<String> tellings = new ArrayList<>();
+        final Map<String, int[]> talking = new HashMap<>(); final Map<String, Long> lastClick = new HashMap<>();
+        final Set<Integer> inside = new HashSet<>(); BossBar bar; String goal = ""; long hideBarAt = 0; boolean dirty, bedOk;
+    }
+    static final class Holder implements InventoryHolder {
+        final Cont c; final Map<Integer, CItem> slots = new HashMap<>(); Inventory inv;
+        Holder(Cont c) { this.c = c; }
+        @Override public Inventory getInventory() { return inv; }
+    }
+
+    private NamespacedKey KEY, ITEM;
+    private String worldName = "world";
+    private final Map<String, Chr> chars = new LinkedHashMap<>();
+    private final Map<String, List<Rule>> talk = new HashMap<>();
+    private final List<Cont> conts = new ArrayList<>();
+    private final List<Trig> trigs = new ArrayList<>();
+    private final List<Goal> goals = new ArrayList<>();
+    private final Map<String, Live> live = new HashMap<>();
+    private final Map<UUID, PD> pds = new HashMap<>();
+    private double talkRange = 8;
+    private long installedAt;
+
+    // ---------- lifecycle ----------
+    @Override public void onEnable() {
+        KEY = new NamespacedKey(this, "chr"); ITEM = new NamespacedKey(this, "item");
+        saveDefaultConfig();
+        load();
+        Bukkit.getPluginManager().registerEvents(this, this);
+        Bukkit.getScheduler().runTaskTimer(this, this::tick, 40L, 10L);
+        Bukkit.getScheduler().runTaskTimer(this, this::saveDirty, 1200L, 1200L);
+        for (Player p : Bukkit.getOnlinePlayers()) refresh(p);
+        getLogger().info("Story ready: " + chars.size() + " characters, " + conts.size() + " containers, " + trigs.size() + " triggers, " + goals.size() + " goals");
+    }
+    @Override public void onDisable() {
+        for (String id : new ArrayList<>(live.keySet())) despawn(id);
+        for (Map.Entry<UUID, PD> e : pds.entrySet()) { save(e.getKey(), e.getValue()); Player p = Bukkit.getPlayer(e.getKey()); if (p != null && e.getValue().bar != null) p.hideBossBar(e.getValue().bar); }
+    }
+
+    private void load() {
+        reloadConfig();
+        var cf = getConfig();
+        worldName = cf.getString("world", "world"); talkRange = cf.getDouble("talk-range", 8);
+        installedAt = cf.getLong("installed-at", 0);
+        if (installedAt <= 0) { installedAt = System.currentTimeMillis(); cf.set("installed-at", installedAt); saveConfig(); }
+        for (String id : new ArrayList<>(live.keySet())) despawn(id);
+        chars.clear(); talk.clear(); conts.clear(); trigs.clear(); goals.clear();
+        ConfigurationSection cs = cf.getConfigurationSection("characters");
+        if (cs != null) for (String id : cs.getKeys(false)) {
+            ConfigurationSection s = cs.getConfigurationSection(id); if (s == null) continue;
+            Chr c = new Chr(); c.id = id; c.name = s.getString("name", id); c.talkAs = s.getString("talk-as", id); c.skin = s.getString("skin", "townsfolk_1");
+            c.pose = s.getString("pose", "stand"); c.hand = s.getString("hand"); c.show = s.getString("show"); c.scale = s.getDouble("scale", 1.0); c.slim = "slim".equalsIgnoreCase(s.getString("model"));
+            List<Double> at = s.getDoubleList("at"); if (at.size() < 3) continue;
+            c.x = at.get(0); c.y = at.get(1); c.z = at.get(2); c.yaw = at.size() > 3 ? at.get(3).floatValue() : 0f;
+            chars.put(id, c);
+        }
+        ConfigurationSection ts = cf.getConfigurationSection("talk");
+        if (ts != null) for (String id : ts.getKeys(false)) {
+            List<Rule> rules = new ArrayList<>();
+            for (Map<?, ?> m : ts.getMapList(id)) {
+                Rule r = new Rule(); r.cond = str(m.get("if")); r.acts = strs(m.get("do"));
+                Object pg = m.get("pages"); if (pg instanceof List<?> l) for (Object o : l) r.pages.add(strs(o));
+                rules.add(r);
+            }
+            talk.put(id, rules);
+        }
+        for (Map<?, ?> m : cf.getMapList("containers")) {
+            Cont c = new Cont(); List<?> at = (List<?>) m.get("at"); if (at == null || at.size() < 3) continue;
+            c.x = num(at.get(0)); c.y = num(at.get(1)); c.z = num(at.get(2)); c.lockedIf = str(m.get("locked-if"));
+            Object its = m.get("items"); if (its instanceof List<?> l) for (Object o : l) if (o instanceof Map<?, ?> im) {
+                CItem ci = new CItem(); ci.item = str(im.get("item")); ci.cond = str(im.get("if")); ci.vanish = Boolean.TRUE.equals(im.get("vanish")); ci.acts = strs(im.get("do")); c.items.add(ci);
+            }
+            conts.add(c);
+        }
+        for (Map<?, ?> m : cf.getMapList("triggers")) {
+            Trig t = new Trig(); t.type = str(m.get("type")); t.cond = str(m.get("if")); t.acts = strs(m.get("do")); t.material = str(m.get("material")); t.counter = str(m.get("counter"));
+            t.sells = str(m.get("sells")); t.sellsName = str(m.get("sells-name")); t.price = m.get("price") == null ? 1 : num(m.get("price"));
+            if (m.get("box") instanceof List<?> b) { t.box = new int[b.size()]; for (int i = 0; i < b.size(); i++) t.box[i] = num(b.get(i)); }
+            if (t.type != null) trigs.add(t);
+        }
+        for (Map<?, ?> m : cf.getMapList("goals")) { Goal g = new Goal(); g.cond = str(m.get("if")); g.text = str(m.get("text")); g.last = Boolean.TRUE.equals(m.get("last")); goals.add(g); }
+        World w = Bukkit.getWorld(worldName);
+        if (w != null) for (Chr c : chars.values()) if (w.isChunkLoaded(((int) Math.floor(c.x)) >> 4, ((int) Math.floor(c.z)) >> 4)) spawn(c);
+    }
+    private static String str(Object o) { return o == null ? null : String.valueOf(o); }
+    private static int num(Object o) { return o instanceof Number n ? n.intValue() : Integer.parseInt(String.valueOf(o).trim()); }
+    private static List<String> strs(Object o) { List<String> r = new ArrayList<>(); if (o instanceof List<?> l) for (Object x : l) r.add(String.valueOf(x)); else if (o != null) r.add(String.valueOf(o)); return r; }
+
+    // ---------- player data ----------
+    private File pfile(UUID u) { return new File(new File(getDataFolder(), "players"), u + ".yml"); }
+    private PD pd(Player p) { return pd(p.getUniqueId()); }
+    private PD pd(UUID u) {
+        return pds.computeIfAbsent(u, k -> {
+            PD d = new PD(); File f = pfile(u);
+            if (f.exists()) {
+                YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
+                d.flags.addAll(y.getStringList("flags")); d.tellings.addAll(y.getStringList("tellings"));
+                ConfigurationSection c = y.getConfigurationSection("counters"); if (c != null) for (String s : c.getKeys(false)) d.n.put(s, c.getInt(s));
+            }
+            return d;
+        });
+    }
+    private void save(UUID u, PD d) {
+        if (!d.dirty) return;
+        YamlConfiguration y = new YamlConfiguration();
+        Player p = Bukkit.getPlayer(u); if (p != null) y.set("name", p.getName());
+        y.set("flags", new ArrayList<>(d.flags)); y.set("tellings", d.tellings);
+        for (Map.Entry<String, Integer> e : d.n.entrySet()) y.set("counters." + e.getKey(), e.getValue());
+        try { File f = pfile(u); f.getParentFile().mkdirs(); y.save(f); d.dirty = false; } catch (Exception ex) { getLogger().warning("Could not save " + u + ": " + ex); }
+    }
+    private void saveDirty() { for (Map.Entry<UUID, PD> e : pds.entrySet()) save(e.getKey(), e.getValue()); }
+
+    // ---------- conditions and actions ----------
+    private boolean test(Player p, String cond) {
+        if (cond == null || cond.isBlank()) return true;
+        PD d = pd(p);
+        for (String tok : cond.trim().split("\\s+")) {
+            boolean neg = tok.startsWith("!"); String t = neg ? tok.substring(1) : tok; boolean v;
+            if (t.startsWith("has:")) { String[] a = t.substring(4).split("\\*"); v = countItem(p, a[0]) >= (a.length > 1 ? Integer.parseInt(a[1]) : 1); }
+            else if (t.startsWith("mat:")) { String[] a = t.substring(4).split("\\*"); v = countMat(p, mat(a[0])) >= (a.length > 1 ? Integer.parseInt(a[1]) : 1); }
+            else if (t.startsWith("n:")) {
+                String e = t.substring(2); int i; int have;
+                if ((i = e.indexOf(">=")) > 0) { have = d.n.getOrDefault(e.substring(0, i), 0); v = have >= Integer.parseInt(e.substring(i + 2)); }
+                else if ((i = e.indexOf('<')) > 0) { have = d.n.getOrDefault(e.substring(0, i), 0); v = have < Integer.parseInt(e.substring(i + 1)); }
+                else if ((i = e.indexOf('=')) > 0) { have = d.n.getOrDefault(e.substring(0, i), 0); v = have == Integer.parseInt(e.substring(i + 1)); }
+                else v = d.n.getOrDefault(e, 0) > 0;
+            } else v = d.flags.contains(t);
+            if (v == neg) return false;
+        }
+        return true;
+    }
+    private static Material mat(String s) { try { return Material.valueOf(s.trim().toUpperCase(Locale.ROOT)); } catch (Exception e) { return null; } }
+    private String itemId(ItemStack s) { if (s == null || !s.hasItemMeta()) return null; return s.getItemMeta().getPersistentDataContainer().get(ITEM, PersistentDataType.STRING); }
+    private int countItem(Player p, String id) { int n = 0; for (ItemStack s : p.getInventory().getContents()) if (id.equals(itemId(s))) n += s.getAmount(); return n; }
+    private int countMat(Player p, Material m) { if (m == null) return 0; int n = 0; for (ItemStack s : p.getInventory().getContents()) if (s != null && s.getType() == m && itemId(s) == null) n += s.getAmount(); return n; }
+    private void takeItem(Player p, String id, int amt) {
+        ItemStack[] c = p.getInventory().getContents();
+        for (int i = 0; i < c.length && amt > 0; i++) if (c[i] != null && id.equals(itemId(c[i]))) { int k = Math.min(amt, c[i].getAmount()); amt -= k; if (c[i].getAmount() == k) p.getInventory().setItem(i, null); else c[i].setAmount(c[i].getAmount() - k); }
+    }
+    private void takeMat(Player p, Material m, int amt) {
+        ItemStack[] c = p.getInventory().getContents();
+        for (int i = 0; i < c.length && amt > 0; i++) if (c[i] != null && c[i].getType() == m && itemId(c[i]) == null) { int k = Math.min(amt, c[i].getAmount()); amt -= k; if (c[i].getAmount() == k) p.getInventory().setItem(i, null); else c[i].setAmount(c[i].getAmount() - k); }
+    }
+    private void giveStack(Player p, ItemStack s) { for (ItemStack left : p.getInventory().addItem(s).values()) p.getWorld().dropItem(p.getLocation(), left); }
+    private ItemStack makeItem(String id) {
+        ConfigurationSection s = getConfig().getConfigurationSection("items." + id); if (s == null) return null;
+        Material m = mat(s.getString("material", "PAPER")); if (m == null) m = Material.PAPER;
+        ItemStack it = new ItemStack(m); ItemMeta im = it.getItemMeta();
+        im.displayName(Component.text(s.getString("name", id), NamedTextColor.GOLD).decoration(TextDecoration.ITALIC, false));
+        List<Component> lore = new ArrayList<>(); for (String l : s.getStringList("lore")) lore.add(Component.text(l, NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, true));
+        if (!lore.isEmpty()) im.lore(lore);
+        if (s.getBoolean("glint", false)) { try { im.setEnchantmentGlintOverride(true); } catch (Throwable ignored) { } }
+        im.getPersistentDataContainer().set(ITEM, PersistentDataType.STRING, id);
+        it.setItemMeta(im); return it;
+    }
+
+    private void run(Player p, List<String> acts, int from) {
+        if (!p.isOnline()) return;
+        PD d = pd(p);
+        for (int i = from; i < acts.size(); i++) {
+            String a = acts.get(i); int c = a.indexOf(':'); String k = c < 0 ? a : a.substring(0, c), v = c < 0 ? "" : a.substring(c + 1);
+            try {
+                switch (k) {
+                    case "flag" -> { d.flags.add(v); d.dirty = true; }
+                    case "unflag" -> { d.flags.remove(v); d.dirty = true; }
+                    case "inc" -> { d.n.merge(v, 1, Integer::sum); d.dirty = true; }
+                    case "give" -> { ItemStack s = makeItem(v); if (s != null) giveStack(p, s); }
+                    case "take" -> takeItem(p, v, 64);
+                    case "givemat" -> { String[] x = v.split("\\*"); Material m = mat(x[0]); if (m != null) giveStack(p, new ItemStack(m, x.length > 1 ? Integer.parseInt(x[1]) : 1)); }
+                    case "takemat" -> { String[] x = v.split("\\*"); Material m = mat(x[0]); if (m != null) takeMat(p, m, x.length > 1 ? Integer.parseInt(x[1]) : 1); }
+                    case "giveifnone" -> { Material m = mat(v); if (m != null && countMat(p, m) == 0) giveStack(p, new ItemStack(m)); }
+                    case "cmd" -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), v.replace("{player}", p.getName()).replace("{uuid}", p.getUniqueId().toString()));
+                    case "tell" -> p.sendMessage(Component.text(v, NamedTextColor.GRAY, TextDecoration.ITALIC));
+                    case "voice" -> p.sendMessage(Component.text("\u201C" + v + "\u201D", NamedTextColor.DARK_GRAY, TextDecoration.ITALIC));
+                    case "say" -> { int j = v.indexOf(':'); Chr ch = chars.get(v.substring(0, j)); if (ch != null) speak(p, ch, v.substring(j + 1)); }
+                    case "telling" -> telling(p, v);
+                    case "sound" -> { try { p.playSound(p.getLocation(), Sound.valueOf(v), 1f, 1f); } catch (Throwable ignored) { } }
+                    case "wait" -> { final int next = i + 1; Bukkit.getScheduler().runTaskLater(this, () -> run(p, acts, next), Long.parseLong(v.trim())); refresh(p); return; }
+                    default -> getLogger().warning("Unknown action: " + a);
+                }
+            } catch (Throwable t) { getLogger().warning("Action failed: " + a + " : " + t); }
+        }
+        refresh(p);
+    }
+    private void telling(Player p, String id) {
+        String text = getConfig().getString("tellings." + id); if (text == null) return;
+        PD d = pd(p); if (!d.tellings.contains(id)) { d.tellings.add(id); d.dirty = true; }
+        p.sendMessage(Component.empty());
+        p.sendMessage(Component.text(text, NamedTextColor.YELLOW, TextDecoration.ITALIC));
+        p.sendMessage(Component.empty());
+    }
+    private void speak(Player p, Chr c, String line) {
+        Component msg = Component.text(c.name, NamedTextColor.GOLD).append(Component.text(": ", NamedTextColor.GRAY)).append(Component.text(line, NamedTextColor.WHITE));
+        Set<Player> to = new LinkedHashSet<>(); to.add(p);
+        World w = p.getWorld(); if (w.getName().equals(worldName)) { Location l = new Location(w, c.x, c.y, c.z); for (Player o : w.getPlayers()) if (o.getLocation().distanceSquared(l) <= talkRange * talkRange) to.add(o); }
+        for (Player o : to) o.sendMessage(msg);
+    }
+
+    // ---------- goals ----------
+    private String goalOf(Player p) {
+        PD d = pd(p);
+        for (Goal g : goals) if (test(p, g.cond)) {
+            String t = g.text; int i;
+            while ((i = t.indexOf("{n:")) >= 0) { int j = t.indexOf('}', i); String k = t.substring(i + 3, j); t = t.substring(0, i) + d.n.getOrDefault(k, 0) + t.substring(j + 1); }
+            return (g.last ? "\u0001" : "") + t;
+        }
+        return "";
+    }
+    private void refresh(Player p) {
+        if (!p.isOnline()) return;
+        PD d = pd(p); String g = goalOf(p); boolean last = g.startsWith("\u0001"); if (last) g = g.substring(1);
+        if (g.equals(d.goal) && d.bar != null) return;
+        boolean changed = !g.equals(d.goal) && !d.goal.isEmpty(); d.goal = g;
+        if (g.isEmpty() || d.flags.contains("_hidebar")) { if (d.bar != null) { p.hideBossBar(d.bar); d.bar = null; } return; }
+        Component name = Component.text(g, NamedTextColor.YELLOW);
+        if (d.bar == null) { d.bar = BossBar.bossBar(name, 1f, BossBar.Color.YELLOW, BossBar.Overlay.PROGRESS); } else d.bar.name(name);
+        p.showBossBar(d.bar);
+        d.hideBarAt = last ? System.currentTimeMillis() + 45000 : 0;
+        if (changed) { p.sendMessage(Component.text("Goal: ", NamedTextColor.GOLD).append(Component.text(g, NamedTextColor.YELLOW))); try { p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.6f, 1.4f); } catch (Throwable ignored) { } }
+    }
+
+    // ---------- characters ----------
+    private void despawn(String id) { Live l = live.remove(id); if (l == null) return; try { if (l.m != null) l.m.remove(); } catch (Exception ignored) { } try { if (l.seat != null) l.seat.remove(); } catch (Exception ignored) { } }
+    private void spawn(Chr c) {
+        if (live.containsKey(c.id)) return;
+        World w = Bukkit.getWorld(worldName); if (w == null) return;
+        boolean sit = "sit".equals(c.pose);
+        Location loc = new Location(w, c.x, c.y, c.z, c.yaw, 0f);
+        // clear leftovers of ours at this spot (e.g. after a crash)
+        for (Entity e : w.getNearbyEntities(loc, 1.5, 2, 1.5)) if (c.id.equals(e.getPersistentDataContainer().get(KEY, PersistentDataType.STRING))) e.remove();
+        Live l = new Live(); l.c = c;
+        try {
+            if (sit) l.seat = w.spawn(loc, ItemDisplay.class, d -> { d.setPersistent(false); d.getPersistentDataContainer().set(KEY, PersistentDataType.STRING, c.id); });
+            l.m = w.spawn(loc, Mannequin.class, mq -> {
+                mq.setPersistent(false);
+                mq.getPersistentDataContainer().set(KEY, PersistentDataType.STRING, c.id);
+                mq.setImmovable(true); mq.setInvulnerable(true); mq.setSilent(true); mq.setCollidable(false);
+                mq.setDescription(null);
+                mq.customName(Component.text(c.name, NamedTextColor.GOLD)); mq.setCustomNameVisible(false);
+                String ns = getConfig().getString("pack-namespace", "shardthrone");
+                mq.setProfile(ResolvableProfile.resolvableProfile().skinPatch(b -> b.body(Key.key(ns, "entity/folk/" + c.skin))
+                        .model(c.slim ? PlayerTextures.SkinModel.SLIM : PlayerTextures.SkinModel.CLASSIC)).build());
+                if (c.scale != 1.0) { AttributeInstance ai = mq.getAttribute(Attribute.SCALE); if (ai != null) ai.setBaseValue(c.scale); }
+                EntityEquipment eq = mq.getEquipment(); Material hm = c.hand == null ? null : mat(c.hand);
+                if (eq != null && hm != null) eq.setItemInMainHand(new ItemStack(hm));
+                if (c.show != null) mq.setVisibleByDefault(false);
+            });
+            if (l.seat != null) l.seat.addPassenger(l.m);
+            l.m.setRotation(c.yaw, 0f); l.m.setBodyYaw(c.yaw);
+        } catch (Throwable t) {
+            getLogger().warning("Could not spawn " + c.id + ": " + t);
+            try { if (l.m != null) l.m.remove(); if (l.seat != null) l.seat.remove(); } catch (Exception ignored) { }
+            return;
+        }
+        live.put(c.id, l);
+    }
+    private Chr chrOf(Entity e) { if (e == null) return null; String id = e.getPersistentDataContainer().get(KEY, PersistentDataType.STRING); return id == null ? null : chars.get(id); }
+
+    private int tickN = 0;
+    private void tick() {
+        tickN++;
+        long now = System.currentTimeMillis();
+        for (Live l : live.values()) {
+            if (l.m == null || !l.m.isValid()) continue;
+            Location at = l.m.getLocation(); Player near = null; double best = 36;
+            for (Player p : at.getWorld().getPlayers()) {
+                double ds = p.getLocation().distanceSquared(at);
+                if (l.c.show != null && ds < 96 * 96) {
+                    boolean want = test(p, l.c.show), can = p.canSee(l.m);
+                    if (want && !can) p.showEntity(this, l.m);
+                    else if (!want && can && ds > 16 * 16) p.hideEntity(this, l.m);   // never vanish in front of someone
+                    if (!want && !can) continue;
+                }
+                if (ds < best) { best = ds; near = p; }
+            }
+            if (near != null) {
+                Location e = near.getEyeLocation(); double dx = e.getX() - at.getX(), dz = e.getZ() - at.getZ(), dy = e.getY() - (at.getY() + 1.62 * l.c.scale);
+                float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz)), pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+                if ("sit".equals(l.c.pose)) { float dyaw = wrap(yaw - l.c.yaw); yaw = l.c.yaw + Math.max(-60, Math.min(60, dyaw)); }
+                l.m.setRotation(yaw, Math.max(-30, Math.min(30, pitch)));
+                if (!"sit".equals(l.c.pose)) l.m.setBodyYaw(yaw);
+            }
+        }
+        if (tickN % 4 == 0) for (Player p : Bukkit.getOnlinePlayers()) {
+            PD d = pds.get(p.getUniqueId()); if (d == null) continue;
+            if (d.bar != null && d.hideBarAt > 0 && now > d.hideBarAt) { p.hideBossBar(d.bar); d.hideBarAt = 0; }
+        }
+    }
+    private static float wrap(float a) { while (a > 180) a -= 360; while (a < -180) a += 360; return a; }
+
+    @EventHandler public void onChunkLoad(ChunkLoadEvent e) {
+        if (!e.getWorld().getName().equals(worldName)) return;
+        int cx = e.getChunk().getX(), cz = e.getChunk().getZ();
+        for (Chr c : chars.values()) if ((((int) Math.floor(c.x)) >> 4) == cx && (((int) Math.floor(c.z)) >> 4) == cz) { Chr cc = c; Bukkit.getScheduler().runTask(this, () -> spawn(cc)); }
+    }
+    @EventHandler public void onChunkUnload(ChunkUnloadEvent e) {
+        if (!e.getWorld().getName().equals(worldName)) return;
+        int cx = e.getChunk().getX(), cz = e.getChunk().getZ();
+        for (Chr c : chars.values()) if ((((int) Math.floor(c.x)) >> 4) == cx && (((int) Math.floor(c.z)) >> 4) == cz) despawn(c.id);
+    }
+    @EventHandler(priority = EventPriority.LOWEST) public void onDamage(EntityDamageEvent e) { if (chrOf(e.getEntity()) != null) e.setCancelled(true); }
+    @EventHandler public void onDismount(EntityDismountEvent e) { if (chrOf(e.getEntity()) != null) e.setCancelled(true); }
+
+    // ---------- talking ----------
+    @EventHandler(priority = EventPriority.HIGH) public void onClickEntity(PlayerInteractEntityEvent e) {
+        if (e.getHand() != EquipmentSlot.HAND) return;
+        Player p = e.getPlayer(); Entity en = e.getRightClicked();
+        Chr c = chrOf(en);
+        if (c == null) { if (en instanceof Mannequin) stall(p, en); return; }
+        e.setCancelled(true);
+        PD d = pd(p); long now = System.currentTimeMillis();
+        Long lc = d.lastClick.get(c.talkAs); if (lc != null && now - lc < 900) return; d.lastClick.put(c.talkAs, now);
+        List<Rule> rules = talk.get(c.talkAs); if (rules == null) return;
+        int[] st = d.talking.get(c.talkAs);
+        if (st == null || st[0] >= rules.size()) {
+            st = null;
+            for (int i = 0; i < rules.size(); i++) if (test(p, rules.get(i).cond)) { st = new int[]{i, 0}; break; }
+            if (st == null) return;
+        }
+        Rule r = rules.get(st[0]);
+        if (st[1] < r.pages.size()) {
+            List<String> page = r.pages.get(st[1]); long delay = 0;
+            for (String line : page) { if (delay == 0) speak(p, c, line); else { String ln = line; Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline()) speak(p, c, ln); }, delay); } delay += 40; }
+        }
+        st[1]++;
+        if (st[1] >= r.pages.size()) { d.talking.remove(c.talkAs); if (!r.acts.isEmpty()) { List<String> acts = r.acts; long wait = Math.max(0, (r.pages.isEmpty() ? 0 : r.pages.get(r.pages.size() - 1).size() - 1) * 40L); if (wait == 0) run(p, acts, 0); else Bukkit.getScheduler().runTaskLater(this, () -> run(p, acts, 0), wait); } }
+        else d.talking.put(c.talkAs, st);
+    }
+
+    private void stall(Player p, Entity keeper) {
+        Location l = keeper.getLocation(); if (!l.getWorld().getName().equals(worldName)) return;
+        for (Trig t : trigs) {
+            if (!"stall".equals(t.type) || t.box == null || !in2(t.box, l.getBlockX(), l.getBlockZ())) continue;
+            boolean story = test(p, t.cond);
+            boolean held = p.getInventory().getItemInMainHand().getType() == Material.DIAMOND && itemId(p.getInventory().getItemInMainHand()) == null;
+            if (!story && !held) continue;
+            if (countMat(p, Material.DIAMOND) < t.price) continue;
+            takeMat(p, Material.DIAMOND, t.price);
+            if (t.sells != null) {
+                String[] x = t.sells.split("\\*"); Material m = mat(x[0]);
+                if (m != null) { ItemStack s = new ItemStack(m, x.length > 1 ? Integer.parseInt(x[1]) : 1); if (t.sellsName != null) { ItemMeta im = s.getItemMeta(); im.displayName(Component.text(t.sellsName, NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false)); s.setItemMeta(im); } giveStack(p, s); }
+            }
+            try { p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_YES, 1f, 1f); } catch (Throwable ignored) { }
+            if (story) run(p, t.acts, 0);
+            return;
+        }
+    }
+    private static boolean in2(int[] b, int x, int z) { return x >= Math.min(b[0], b[2]) && x <= Math.max(b[0], b[2]) && z >= Math.min(b[1], b[3]) && z <= Math.max(b[1], b[3]); }
+    private static boolean in3(int[] b, int x, int y, int z) { return x >= Math.min(b[0], b[3]) && x <= Math.max(b[0], b[3]) && y >= Math.min(b[1], b[4]) && y <= Math.max(b[1], b[4]) && z >= Math.min(b[2], b[5]) && z <= Math.max(b[2], b[5]); }
+
+    // ---------- blocks: containers and click triggers ----------
+    @EventHandler(priority = EventPriority.HIGH) public void onClickBlock(PlayerInteractEvent e) {
+        if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getHand() != EquipmentSlot.HAND || e.getClickedBlock() == null) return;
+        Block b = e.getClickedBlock(); if (!b.getWorld().getName().equals(worldName)) return;
+        Player p = e.getPlayer(); int x = b.getX(), y = b.getY(), z = b.getZ();
+        for (Trig t : trigs) if ("click".equals(t.type) && t.box != null && t.box.length >= 6 && in3(t.box, x, y, z) && test(p, t.cond)) { run(p, t.acts, 0); break; }
+        if (p.isSneaking() && !p.getInventory().getItemInMainHand().getType().isAir()) return;
+        for (Cont c : conts) {
+            if (c.x != x || c.y != y || c.z != z) continue;
+            List<CItem> avail = new ArrayList<>(); for (CItem ci : c.items) if (test(p, ci.cond)) avail.add(ci);
+            if (avail.isEmpty()) {
+                if (c.lockedIf != null && test(p, c.lockedIf)) { e.setCancelled(true); try { p.playSound(b.getLocation(), Sound.BLOCK_CHEST_LOCKED, 1f, 1f); } catch (Throwable ignored) { } }
+                return;
+            }
+            e.setCancelled(true);
+            Holder h = new Holder(c);
+            h.inv = Bukkit.createInventory(h, 27, Component.text(b.getType() == Material.BARREL ? "Barrel" : "Chest"));
+            int slot = 12;
+            for (CItem ci : avail) { ItemStack s = makeItem(ci.item); if (s == null) continue; h.inv.setItem(slot, s); h.slots.put(slot, ci); slot += 2; }
+            p.openInventory(h.inv);
+            try { p.playSound(b.getLocation(), b.getType() == Material.BARREL ? Sound.BLOCK_BARREL_OPEN : Sound.BLOCK_CHEST_OPEN, 0.6f, 1f); } catch (Throwable ignored) { }
+            return;
+        }
+    }
+    @EventHandler public void onInvClick(InventoryClickEvent e) {
+        if (!(e.getView().getTopInventory().getHolder() instanceof Holder h)) return;
+        e.setCancelled(true);
+        if (!(e.getWhoClicked() instanceof Player p) || e.getClickedInventory() != h.inv) return;
+        CItem ci = h.slots.remove(e.getSlot()); if (ci == null) return;
+        h.inv.setItem(e.getSlot(), null);
+        if (!test(p, ci.cond)) return;
+        if (!ci.vanish) { ItemStack s = makeItem(ci.item); if (s != null) giveStack(p, s); }
+        try { p.playSound(p.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.8f, 1f); } catch (Throwable ignored) { }
+        if (h.slots.isEmpty()) Bukkit.getScheduler().runTask(this, () -> p.closeInventory());
+        run(p, ci.acts, 0);
+    }
+    @EventHandler public void onInvDrag(InventoryDragEvent e) { if (e.getView().getTopInventory().getHolder() instanceof Holder) e.setCancelled(true); }
+    @EventHandler(ignoreCancelled = true) public void onPlace(BlockPlaceEvent e) { if (itemId(e.getItemInHand()) != null) e.setCancelled(true); }
+    @EventHandler public void onPrepareCraft(PrepareItemCraftEvent e) { for (ItemStack s : e.getInventory().getMatrix()) if (itemId(s) != null) { e.getInventory().setResult(null); return; } }
+
+    // ---------- other triggers ----------
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void onCraft(CraftItemEvent e) {
+        if (!(e.getWhoClicked() instanceof Player p)) return;
+        Material m = e.getRecipe().getResult().getType();
+        for (Trig t : trigs) if ("craft".equals(t.type) && t.counter != null && m == mat(t.material) && test(p, t.cond)) {
+            int before = countMat(p, m) + (e.getCursor() != null && e.getCursor().getType() == m ? e.getCursor().getAmount() : 0); Trig tt = t;
+            Bukkit.getScheduler().runTask(this, () -> {
+                int after = countMat(p, m) + (p.getItemOnCursor().getType() == m ? p.getItemOnCursor().getAmount() : 0);
+                if (after > before) { PD d = pd(p); d.n.merge(tt.counter, after - before, Integer::sum); d.dirty = true; run(p, tt.acts, 0); }
+            });
+        }
+    }
+    @EventHandler(priority = EventPriority.MONITOR) public void onBedEnter(PlayerBedEnterEvent e) { pd(e.getPlayer()).bedOk = e.getBedEnterResult() == PlayerBedEnterEvent.BedEnterResult.OK && !e.isCancelled(); }
+    @EventHandler public void onBedLeave(PlayerBedLeaveEvent e) {
+        Player p = e.getPlayer(); PD d = pd(p); if (!d.bedOk) return; d.bedOk = false;
+        long time = p.getWorld().getTime(); if (!(time < 2000 || p.getSleepTicks() >= 100)) return;   // must really have slept
+        for (Trig t : trigs) if ("wake".equals(t.type) && test(p, t.cond)) { Trig tt = t; Bukkit.getScheduler().runTaskLater(this, () -> run(p, tt.acts, 0), 30L); }
+    }
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void onMove(PlayerMoveEvent e) {
+        Location a = e.getFrom(), b = e.getTo();
+        if (a.getBlockX() == b.getBlockX() && a.getBlockZ() == b.getBlockZ()) return;
+        regions(e.getPlayer(), b, false);
+    }
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void onTeleport(PlayerTeleportEvent e) {
+        Player p = e.getPlayer(); Location to = e.getTo(); if (to == null) return;
+        if (e.getFrom().getWorld() == to.getWorld() && e.getFrom().distanceSquared(to) < 64 * 64) return;
+        Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline()) regions(p, p.getLocation(), true); }, 5L);
+    }
+    private void regions(Player p, Location l, boolean teleported) {
+        if (!l.getWorld().getName().equals(worldName)) return;
+        PD d = pd(p); int x = l.getBlockX(), z = l.getBlockZ();
+        for (int i = 0; i < trigs.size(); i++) {
+            Trig t = trigs.get(i); if (t.box == null) continue;
+            boolean reg = "region".equals(t.type), tp = "teleport".equals(t.type); if (!reg && !tp) continue;
+            boolean in = in2(t.box, x, z);
+            if (!in) { d.inside.remove(i); continue; }
+            if (tp && !teleported) continue;
+            if (reg && d.inside.contains(i)) continue;
+            if (reg) d.inside.add(i);
+            if (test(p, t.cond)) run(p, t.acts, 0);
+        }
+    }
+
+    // ---------- join / quit ----------
+    @EventHandler public void onJoin(PlayerJoinEvent e) {
+        Player p = e.getPlayer(); boolean fresh = !p.hasPlayedBefore();
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            if (!p.isOnline()) return;
+            ConfigurationSection fj = getConfig().getConfigurationSection("first-join"); World w = Bukkit.getWorld(worldName);
+            if (fresh && fj != null && w != null) {
+                Location l = new Location(w, fj.getDouble("x"), fj.getDouble("y"), fj.getDouble("z"), (float) fj.getDouble("yaw"), 0f);
+                p.teleport(l); try { p.setRespawnLocation(l, true); } catch (Throwable ignored) { }
+            }
+            pd(p).goal = ""; refresh(p); regions(p, p.getLocation(), false);
+        }, 30L);
+    }
+    @EventHandler public void onQuit(PlayerQuitEvent e) { UUID u = e.getPlayer().getUniqueId(); PD d = pds.remove(u); if (d != null) { save(u, d); } }
+
+    // ---------- commands ----------
+    @Override public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
+        if (a.length == 0) {
+            if (!(s instanceof Player p)) { s.sendMessage("/quest set <player> <stage> | reset <player> | flags <player> | flag <player> <flag> | reload"); return true; }
+            String g = goalOf(p); if (g.startsWith("\u0001")) g = g.substring(1);
+            if (g.isEmpty()) return true;
+            p.sendMessage(Component.text("Goal: ", NamedTextColor.GOLD).append(Component.text(g, NamedTextColor.YELLOW)));
+            PD d = pd(p); if (d.flags.remove("_hidebar")) d.dirty = true; d.goal = ""; refresh(p);
+            return true;
+        }
+        String sub = a[0].toLowerCase(Locale.ROOT);
+        if (sub.equals("skip") && s instanceof Player p) {
+            String st = getConfig().getString("skip-stage");
+            boolean old = p.getFirstPlayed() > 0 && p.getFirstPlayed() < installedAt;
+            if (st == null || (!old && !p.hasPermission("story.admin")) || pd(p).flags.contains("at_crossway")) return true;
+            stage(p, st); return true;
+        }
+        if (sub.equals("hide") && s instanceof Player p) { PD d = pd(p); d.flags.add("_hidebar"); d.dirty = true; d.goal = ""; refresh(p); return true; }
+        if (!s.hasPermission("story.admin")) return true;
+        if (sub.equals("reload")) { load(); for (Player p : Bukkit.getOnlinePlayers()) { pd(p).goal = ""; refresh(p); } s.sendMessage("Story reloaded: " + chars.size() + " characters, " + live.size() + " in loaded chunks."); return true; }
+        if (a.length < 2) return true;
+        Player t = Bukkit.getPlayerExact(a[1]); if (t == null) { s.sendMessage("Player is not online."); return true; }
+        PD d = pd(t);
+        switch (sub) {
+            case "reset" -> { d.flags.clear(); d.n.clear(); d.tellings.clear(); d.talking.clear(); d.inside.clear(); d.dirty = true; for (String id : getConfig().getConfigurationSection("items").getKeys(false)) takeItem(t, id, 64); d.goal = ""; refresh(t); s.sendMessage("Story reset for " + t.getName()); }
+            case "set" -> { if (a.length > 2 && getConfig().isConfigurationSection("stages." + a[2])) { stage(t, a[2]); s.sendMessage("Set " + t.getName() + " to " + a[2]); } else s.sendMessage("Stages: " + getConfig().getConfigurationSection("stages").getKeys(false)); }
+            case "flags" -> s.sendMessage(t.getName() + ": " + d.flags + " " + d.n + " tellings " + d.tellings);
+            case "flag" -> { if (a.length > 2) { if (a[2].startsWith("!")) d.flags.remove(a[2].substring(1)); else d.flags.add(a[2]); d.dirty = true; refresh(t); s.sendMessage("ok"); } }
+            default -> { }
+        }
+        return true;
+    }
+    private void stage(Player p, String name) {
+        ConfigurationSection s = getConfig().getConfigurationSection("stages." + name); if (s == null) return;
+        PD d = pd(p); d.flags.addAll(s.getStringList("flags"));
+        ConfigurationSection c = s.getConfigurationSection("counters"); if (c != null) for (String k : c.getKeys(false)) d.n.put(k, c.getInt(k));
+        d.dirty = true; d.talking.clear();
+        run(p, s.getStringList("do"), 0);
+    }
+}

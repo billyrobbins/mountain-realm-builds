@@ -1,0 +1,303 @@
+# RealmStory: chapters 1 and 2 of the Shardthrone story.
+# Every line of character speech, goal and telling comes from story/first-hour-script.md. Change wording there first.
+#
+# Conditions ("if"): words separated by spaces, all must hold. word = flag set; !word = flag not set;
+#   has:item / !has:item (story item in the bag, has:item*2 for a count); mat:MATERIAL*2 (plain items);
+#   n:counter>=3 (also < and =).
+# Actions ("do"), run in order: flag:x, unflag:x, inc:counter, give:item, take:item, givemat:MATERIAL*2,
+#   takemat:MATERIAL*2, giveifnone:MATERIAL, cmd:<console command with {player} {uuid}>, tell:<narration, player only>,
+#   voice:<a voice, player only>, say:<character>:<line>, telling:<id>, sound:<SOUND>, wait:<ticks>.
+world: world
+pack-namespace: shardthrone
+talk-range: 8.0
+# players who first joined before this moment (epoch ms) may use /quest skip. 0 = set at first start.
+installed-at: 0
+first-join: {x: -4309.5, y: 65.0, z: -2464.5, yaw: 180.0}
+
+characters:
+  tansy-court:
+    name: "Tansy Quillfoot"
+    talk-as: tansy
+    at: [-4310.5, 65.0, -2468.5, 0.0]
+    skin: burrowfolk_3
+    scale: 0.62
+    hand: PAPER
+    show: "!met"
+  tansy:
+    name: "Tansy Quillfoot"
+    at: [-4290.5, 65.0, -2659.5, 0.0]
+    skin: burrowfolk_3
+    scale: 0.62
+    hand: PAPER
+    show: "met"
+  dunstan:
+    name: "Dunstan Burr"
+    at: [-4346.5, 65.0, -2599.5, 180.0]
+    skin: burrowfolk_5
+    scale: 0.62
+    hand: WHEAT
+  posy:
+    name: "Posy Underbough"
+    at: [-4245.5, 68.0, -2625.5, 90.0]
+    skin: burrowfolk_6
+    scale: 0.62
+    hand: HONEY_BOTTLE
+  marn:
+    name: "Marn Butterwick"
+    at: [-4333.5, 65.0, -2659.5, 0.0]
+    skin: burrowfolk_2
+    scale: 0.62
+    hand: BREAD
+  ned:
+    name: "Old Ned Pipkin"
+    at: [-4309.5, 65.5, -2626.5, 0.0]
+    skin: burrowfolk_8
+    scale: 0.62
+    pose: sit
+  tam:
+    name: "Tam Fennel"
+    at: [-4233.5, 64.0, -2520.5, 90.0]
+    skin: burrowfolk_1
+    scale: 0.62
+    hand: FISHING_ROD
+  guard:
+    name: "Gate guard"
+    at: [-182.5, 69.0, 121.5, 180.0]
+    skin: townsfolk_5
+    scale: 1.0
+    hand: IRON_SWORD
+  marta:
+    name: "Marta Brindle"
+    at: [-230.5, 69.0, 223.5, 180.0]
+    skin: townsfolk_4
+    scale: 1.0
+  bram:
+    name: "Bram Holloway"
+    at: [-183.5, 70.0, 227.5, 0.0]
+    skin: townsfolk_7
+    scale: 1.0
+    hand: PAPER
+  durra:
+    name: "Durra Stonepurse"
+    at: [8200.5, 181.0, -9299.5, 0.0]
+    skin: stonekin_2
+    scale: 0.8
+    hand: DIAMOND
+
+items:
+  scoop: {material: WOODEN_SHOVEL, name: "Grain scoop"}
+  pin: {material: STICK, name: "Rolling pin"}
+  specs: {material: GLASS_PANE, name: "Spectacles"}
+  dipper: {material: BLAZE_ROD, name: "Honey dipper"}
+  key: {material: TRIPWIRE_HOOK, name: "Door key to Number Nine"}
+  parcel: {material: LEATHER, name: "Parcel for Crossway"}
+  wrapped: {material: PAPER, name: "Something wrapped in an old map"}
+  map: {material: PAPER, name: "Scrap of map", lore: ["Thirteen marks.", "A line of verse beside each."]}
+  seal: {material: GOLD_NUGGET, name: "Wayfarer's Seal", glint: true}
+
+tellings:
+  hollowmere: "Hollowmere's telling: The king stopped here for supper on his way east. He was laughing. Three weeks later the Cinder Lord broke his crown and he died a hero. We keep his statue dusted."
+  crossway: "Crossway's telling: Twelve captains rode back through here without their king. They did not stop at the inn. Each had something wrapped up. None of them would say what."
+
+# first match wins. {n:name} = a counter
+goals:
+  - {if: "!met", text: "Talk to the postmistress."}
+  - {if: "bake !bread_done", text: "Bake three loaves for Marn."}
+  - {if: "diamond_given !spent", text: "Spend your diamond at a stall on the green."}
+  - {if: "key_shown !door_tried", text: "Try the door of Number Nine."}
+  - {if: "!drawer_open", text: "Find the neighbours' lost things ({n:returned}/5)."}
+  - {if: "!shard1", text: "Search the dead-letter drawer."}
+  - {if: "!at_crossway hamlet !slept", text: "Take the parcel and the map to Bram at Crossway. It is a long road. Sleep before the forest."}
+  - {if: "!at_crossway", text: "Take the parcel and the map to Bram at Crossway."}
+  - {if: "!trial", text: "Find someone in Crossway who knows maps."}
+  - {if: "!touched", text: "Put your hand on the Waystone."}
+  - {if: "!went", text: "Type /warp hollowmere."}
+  - {if: "!trial_done", text: "Come home again: type /warp crossway."}
+  - {if: "!to_kingsfell", text: "Talk to Bram."}
+  - {if: "!purse", text: "Take the Waygate to Kingsfell and find the market master."}
+  - {if: "!ch2_done", text: "Warp back to Crossway."}
+  - {if: "ch2_done", text: "The map points to Eldwood. Or go your own way.", last: true}
+
+talk:
+  tansy:
+    - if: "!met"
+      pages:
+        - ["New, are you? Good. I need legs.", "Five neighbours have lost things, and I've lost a parcel of my own. I can't leave the counter."]
+        - ["If it's lost in Hollowmere, it's in a barrel. Start with the barrels. Ask each of them what they're missing.", "Press T to talk to folk further off. And if you forget what you're doing, type /quest. I do it all the time."]
+      do: ["flag:met"]
+    - if: "met !chron"
+      pages: [["Type /chronicle. It's empty. It won't stay empty."]]
+      do: ["flag:chron"]
+    - if: "door_tried !homes_told"
+      pages: [["Nobody's bought it. Any door without a lit lamp is for sale. Crouch and click the door to see the price. /homes when you have one."]]
+      do: ["flag:homes_told"]
+    - if: "n:returned>=5 !drawer_open"
+      pages:
+        - ["That leaves mine. A parcel for Crossway. I've turned this room over."]
+        - ["Except the drawer nobody opens. Dead letters. Things with no address. Go on, I don't like the smell."]
+      do: ["flag:drawer_open"]
+    - if: "drawer_open !shard1"
+      pages: [["Except the drawer nobody opens. Dead letters. Things with no address. Go on, I don't like the smell."]]
+    - if: "met !drawer_open"
+      pages: [["If it's lost in Hollowmere, it's in a barrel. Start with the barrels. Ask each of them what they're missing."]]
+    - if: "sent"
+      pages: [["Old Bram at Crossway draws maps. He'll know. The parcel's for him anyway. East road, follow the river. Take Tam's boat for the lake."]]
+  dunstan:
+    - if: "has:scoop !ret_scoop"
+      pages: [["That's it. Don't tell Tansy I lost it in my own barrel."]]
+      do: ["take:scoop", "flag:ret_scoop", "inc:returned"]
+    - if: "!ret_scoop"
+      pages: [["My scoop's gone. It'll be where the water does the work."]]
+      do: ["flag:ask_scoop"]
+    - pages: [["That's it. Don't tell Tansy I lost it in my own barrel."]]
+  ned:
+    - if: "has:specs !ret_specs"
+      pages: [["Ah. There you all are. I thought the village had gone blurry."]]
+      do: ["take:specs", "flag:ret_specs", "inc:returned"]
+    - if: "!ret_specs"
+      pages: [["Stand at the well at sunrise. Walk at the sun till the hedge stops you."]]
+      do: ["flag:ask_specs"]
+    - pages: [["Ah. There you all are. I thought the village had gone blurry."]]
+  posy:
+    - if: "has:dipper !ret_dipper"
+      pages: [["Bless you. The bees were getting ideas."]]
+      do: ["take:dipper", "flag:ret_dipper", "inc:returned"]
+    - if: "!ret_dipper"
+      pages: [["Count my hives. It's under the one that comes last."]]
+      do: ["flag:ask_dipper"]
+    - pages: [["Bless you. The bees were getting ideas."]]
+  tam:
+    - if: "has:key !key_shown"
+      pages: [["Not mine. It's for Number Nine. Nobody lives there. Try it."]]
+      do: ["flag:key_shown", "inc:returned"]
+    - if: "!key_shown"
+      pages: [["There's one tree here you need a boat to sit under. Take mine."]]
+      do: ["flag:ask_key", "giveifnone:OAK_BOAT"]
+    - if: "key_shown !mat:OAK_BOAT"
+      do: ["giveifnone:OAK_BOAT", "sound:ENTITY_ITEM_PICKUP"]
+    - pages: [["Not mine. It's for Number Nine. Nobody lives there. Try it."]]
+  marn:
+    - if: "has:pin !ret_pin"
+      pages: [["I'm three loaves short and no hands. Cut wheat from the south field, bake me three, keep one."]]
+      do: ["take:pin", "flag:ret_pin", "inc:returned", "flag:bake"]
+    - if: "!ret_pin"
+      pages: [["Carts go over it, ducks go under it, and so did my pin."]]
+      do: ["flag:ask_pin"]
+    - if: "bake !bread_done n:bread>=3 mat:BREAD*2"
+      pages:
+        - ["Eat it outside the village. Nobody goes hungry inside one."]
+        - ["One diamond. That's all the money there is in this realm. Nine make a block. Go and spend it on the green."]
+      do: ["takemat:BREAD*2", "flag:bread_done", "givemat:DIAMOND*1", "flag:diamond_given"]
+    - if: "bake !bread_done"
+      pages: [["I'm three loaves short and no hands. Cut wheat from the south field, bake me three, keep one."]]
+    - if: "diamond_given"
+      pages: [["One diamond. That's all the money there is in this realm. Nine make a block. Go and spend it on the green."]]
+  guard:
+    - pages: [["Maps? The Waystone keeper. Middle of town. Can't miss the stone."]]
+  marta:
+    - pages: [["Bram's at the stone at dawn and dusk. He'll test you first. He tests everyone."]]
+  bram:
+    - if: "shard1 !trial"
+      pages:
+        - ["You're the post from Hollowmere. Your parcel came yesterday. Odd little fellow brought it. Didn't wait for a tip."]
+        - ["That's not a map of roads. That's a map of hiding places."]
+        - ["Before I read it to you, show me you can come home again. Put your hand on the stone."]
+      do: ["flag:at_crossway", "flag:trial"]
+    - if: "trial !trial_done"
+      pages: [["Before I read it to you, show me you can come home again. Put your hand on the stone."]]
+    - if: "trial_done !shard2"
+      pages:
+        - ["Good. Walk to a place once and you can warp there forever. Not before."]
+        - ["And this has been under my feet for forty years. Same metal as yours."]
+      do: ["cmd:chronicle admin shard {player} crossway", "flag:shard2", "give:seal", "sound:UI_TOAST_CHALLENGE_COMPLETE", "telling:crossway"]
+    - if: "shard2 !to_kingsfell"
+      pages:
+        - ["Thirteen marks. You've two. The rest are out there, and I doubt anyone remembers where."]
+        - ["You'll want coin. Through the Waygate, take the lit lane to Kingsfell, and tell Durra I sent you."]
+      do: ["flag:to_kingsfell"]
+    - if: "to_kingsfell !purse"
+      pages: [["You'll want coin. Through the Waygate, take the lit lane to Kingsfell, and tell Durra I sent you."]]
+    - if: "purse !ch2_done"
+      pages:
+        - ["'Where the water keeps the books.' That's Eldwood. Ask for the loremaster. The gate's lit for you now."]
+        - ["Or don't. Build a house. Catch a fish. The map will keep."]
+      do: ["cmd:hub unlock {player} eld", "flag:ch2_done"]
+    - if: "ch2_done"
+      pages: [["Or don't. Build a house. Catch a fish. The map will keep."]]
+  durra:
+    - if: "to_kingsfell !purse"
+      pages:
+        - ["Bram sent you? Then you're honest or foolish. Either way."]
+        - ["Diamonds. Not promises, not songs. Well. Sometimes songs. Stalls are open. A stall of your own comes later."]
+      do: ["givemat:DIAMOND*8", "flag:purse", "cmd:lp user {uuid} permission set essentials.warps.kingsfell-market true", "cmd:lp user {uuid} permission set essentials.warps.kingsfell true"]
+    - if: "purse"
+      pages: [["Diamonds. Not promises, not songs. Well. Sometimes songs. Stalls are open. A stall of your own comes later."]]
+
+# private finds. A container opens as normal unless one of its items is waiting for this player.
+containers:
+  - at: [-4341, 65, -2591]
+    items: [{item: scoop, if: "ask_scoop !ret_scoop !has:scoop"}]
+  - at: [-4308, 64, -2578]
+    items: [{item: pin, if: "ask_pin !ret_pin !has:pin"}]
+  - at: [-4293, 65, -2630]
+    items: [{item: specs, if: "ask_specs !ret_specs !has:specs"}]
+  - at: [-4234, 68, -2629]
+    items: [{item: dipper, if: "ask_dipper !ret_dipper !has:dipper"}]
+  - at: [-4191, 65, -2518]
+    items: [{item: key, if: "ask_key !door_tried !has:key"}]
+  - at: [-4291, 65, -2666]
+    locked-if: "!drawer_open"
+    items:
+      - {item: parcel, if: "drawer_open !got_parcel", do: ["flag:got_parcel"]}
+      - item: wrapped
+        if: "drawer_open !shard1"
+        vanish: true
+        do:
+          - "flag:shard1"
+          - "flag:sent"
+          - "tell:Behind the parcel, something heavy. A sliver of pale metal, sharp on one edge, warm as if someone had just put it down."
+          - "wait:70"
+          - "tell:The cloth around it is a scrap of map. Thirteen marks. A line of verse beside each. One mark is here."
+          - "give:map"
+          - "cmd:chronicle admin shard {player} hollowmere"
+          - "sound:UI_TOAST_CHALLENGE_COMPLETE"
+          - "wait:70"
+          - "telling:hollowmere"
+          - "wait:90"
+          - "say:tansy:Well, that's not post. I've never seen that. Is that silver?"
+          - "wait:70"
+          - "say:tansy:Old Bram at Crossway draws maps. He'll know. The parcel's for him anyway. East road, follow the river. Take Tam's boat for the lake."
+
+triggers:
+  # bread baked for Marn
+  - {type: craft, material: BREAD, counter: bread, if: "bake !bread_done"}
+  # a stall on the green: any townsperson standing in the box
+  - {type: stall, box: [-4326, -2640, -4294, -2614], price: 1, sells: "PUMPKIN_PIE*3", sells-name: "Honey cake", if: "diamond_given !spent", do: ["flag:spent"]}
+  # the door of Number Nine (home 9)
+  - {type: click, box: [-4364, 74, -2712, -4364, 75, -2712], if: "key_shown !door_tried", do: ["flag:door_tried"]}
+  # the waterside hamlet
+  - {type: region, box: [-4115, -2452, -3925, -2298], if: "sent !hamlet", do: ["flag:hamlet"]}
+  # sleeping on the road
+  - type: wake
+    if: "sent !slept !at_crossway"
+    do:
+      - "flag:slept"
+      - "take:parcel"
+      - "tell:Your bag has been gone through. The parcel for Bram is gone. The shard is on the floor, as if someone dropped it and could not pick it up again."
+  # the forest edge
+  - {type: region, box: [-2960, -2480, -2590, -2195], if: "sent !voice", do: ["flag:voice", "sound:AMBIENT_CAVE", "voice:Not for heads. Never for heads again."]}
+  # Crossway
+  - {type: region, box: [-360, 50, -10, 400], if: "sent !slept !at_crossway has:parcel", do: ["flag:slept", "take:parcel", "tell:You reach for the parcel. It is not in your bag."]}
+  - {type: region, box: [-360, 50, -10, 400], if: "sent !at_crossway", do: ["flag:at_crossway", "flag:slept"]}
+  # the Waystone
+  - {type: click, box: [-186, 69, 224, -184, 74, 226], if: "trial !touched", do: ["flag:touched", "sound:BLOCK_AMETHYST_BLOCK_CHIME", "cmd:lp user {uuid} permission set essentials.warps.crossway true", "cmd:lp user {uuid} permission set essentials.warps.hollowmere true"]}
+  - {type: teleport, box: [-4900, -2900, -4090, -2100], if: "touched !went", do: ["flag:went"]}
+  - {type: teleport, box: [-360, 50, -10, 400], if: "went !trial_done", do: ["flag:trial_done"]}
+
+# /quest skip (players who joined before the install) and /quest set <player> <stage>
+stages:
+  crossway:
+    flags: [met, chron, ask_scoop, ret_scoop, ask_specs, ret_specs, ask_dipper, ret_dipper, ask_key, key_shown, door_tried, homes_told, ask_pin, ret_pin, bake, bread_done, diamond_given, spent, drawer_open, got_parcel, shard1, sent, hamlet, slept, voice, at_crossway]
+    counters: {returned: 5, bread: 3}
+    do: ["cmd:chronicle admin shard {player} hollowmere", "give:map", "telling:hollowmere"]
+skip-stage: crossway
