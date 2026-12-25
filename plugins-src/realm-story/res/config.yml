@@ -106,6 +106,9 @@ characters:
   sergeant: {name: "Gate sergeant", at: [7002.5, 133, 8740.5, 180], skin: crestfolk_2, scale: 1.0, hand: IRON_SWORD}
   cleaner: {name: "Statue cleaner", at: [6998.5, 133, 8740.5, 180], skin: crestfolk_5, scale: 1.0, hand: BRUSH}
   ione: {name: "Ione Castellan", at: [7002.5, 193, 8400.5, 0], skin: crestfolk_3, scale: 1.0}
+  # chapter 12: two residents at the Duskspire gate. The dungeon itself (DuskspireDeep) owns the guide and the Three.
+  dusk1: {name: "Resident", at: [8360.5, 70, 8083.5, 180], skin: duskorc_1, scale: 1.0}
+  dusk2: {name: "Old resident", at: [8364.5, 70, 8083.5, 180], skin: duskorc_2, scale: 1.0}
   guard:
     name: "Gate guard"
     at: [-182.5, 69.0, 121.5, 180.0]
@@ -161,10 +164,12 @@ items:
   hood: {material: LEATHER_HELMET, name: "Ranger's Hood", enchants: {unbreaking: 2}, bag-slot: 8, keeper: "Sable"}
   spyglass: {material: SPYGLASS, name: "Ranger's Spyglass", bag-slot: 17, keeper: "Sable"}
   token: {material: TOTEM_OF_UNDYING, name: "The Marshal's Token", lore: ["Once. It works once."], bag-slot: 16, keeper: "Ione Castellan"}
+  blade: {material: DIAMOND_SWORD, name: "Guardsman's Blade", lore: ["He will not need it. You might."], enchants: {smite: 3, unbreaking: 2}, bag-slot: 18, keeper: "The Three"}
   seal: {material: GOLD_NUGGET, name: "Wayfarer's Seal", glint: true, bag-slot: 2, keeper: "Bram Holloway"}
 
 # where a player's compass needle points: the gate of the next capital in their story. First match wins.
 compass:
+  - {if: "shard12", at: [9654, 88, 8900]}
   - {if: "ch10_done", at: [8362, 70, 8080]}
   - {if: "shard10", at: [7016, 133, 8770]}
   - {if: "shard9", at: [7016, 133, 8770]}
@@ -189,6 +194,7 @@ tellings:
   ironspire: "Ironspire's telling: We kept the paperwork. No Cinder Lord is recorded in any vault of this tower before that day."
   veilfall: "Veilfall's telling: We scouted Ashmar the week before. It was a green country. Orchards. There was no dark tower. We do not tell this in the cities."
   valcrest: "Valcrest's telling: The king fell defending us all. The statue shows how. I have polished that statue for twenty years and I will not hear otherwise. Take this and go, before I ask why it was glowing."
+  duskspire: "Duskspire's telling: We were his guard. He told us: hold this gate until I come back. He walked past us with the crown in pieces and did not turn round. We are holding the gate."
 
 # first match wins. {n:name} = a counter
 goals:
@@ -245,7 +251,8 @@ goals:
   - {if: "!ione", text: "Ask around in Valcrest."}
   - {if: "!shard11", text: "Hold the gate. Fall back when the Marshal calls it."}
   - {if: "!ch11_done", text: "Talk to Ione."}
-  - {if: "ch11_done", text: "Follow your guide under Duskspire.", last: true}
+  - {if: "!shard12", text: "Follow your guide under Duskspire."}
+  - {if: "shard12", text: "Take the mountain road to the Ashen Gate.", last: true}
 
 talk:
   tansy:
@@ -560,6 +567,12 @@ talk:
   cleaner:
     - if: "ch10_done !shard11"
       pages: [["The king's raised hand glows at night. I've stopped mentioning it. They moved me to days."]]
+  dusk1:
+    - if: "ch11_done"
+      pages: [["The Three don't hurt us. They wait. We've learned to wait round them."]]
+  dusk2:
+    - if: "ch11_done"
+      pages: [["Don't take the stair. Take the tunnels, if you've a guide. If you haven't, take nothing and go home."]]
   ione:
     - if: "ch10_done !ione"
       pages:
@@ -780,6 +793,8 @@ watch:
   - {file: "IronspireEscape/records.yml", path: "players.{uuid}.cleared", min: 7, if: "fennick", flag: shard9, do: ["cmd:chronicle admin shard {player} ironspire", "tell:The crown's oath, as first sworn: BY THIS CROWN THE SWORN SHALL GO WHERE THE WEARER WILLS. Below, scratched later: Used once. Ashmar. The last day. Thirteen hosts, one will.", "wait:100", "telling:ironspire"]}
   - {file: "RangerTrail/records.yml", path: "trail.{uuid}.shard", if: "ranger", flag: shard10}
   - {file: "ValcrestDefence/records.yml", path: "players.{uuid}.won", min: 1, if: "ione", flag: shard11, do: ["wait:60", "telling:valcrest"]}
+  # chapter 12: DuskspireDeep writes done.<uuid>: true when the shard is picked up (it awards the Chronicle shard itself)
+  - {file: "DuskspireDeep/records.yml", path: "done.{uuid}", if: "ch11_done", flag: shard12, do: ["wait:60", "telling:duskspire", "give:blade", "cmd:hub unlock {player} ash"]}
 
 # flags set from outside with `quest flag <player> <flag>` (other plugins' finish commands) run these once
 on-flag:
