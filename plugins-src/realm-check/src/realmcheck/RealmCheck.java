@@ -166,6 +166,7 @@ public final class RealmCheck extends JavaPlugin implements Listener {
         else try { ConfigurationSection rs = yaml(rg).getConfigurationSection("regions"); int n = 0; List<String> mobsOk = getConfig().getStringList("zones-with-mobs");
             if (rs != null) for (String k : rs.getKeys(false)) { if (k.startsWith("__")) continue; n++; r.regions.add(k); ConfigurationSection z = rs.getConfigurationSection(k); if (z == null) continue;
                 ConfigurationSection mn = z.getConfigurationSection("min"), mx = z.getConfigurationSection("max"); if (mn != null && mx != null) r.regionBox.put(k, new double[] { mn.getDouble("x"), mn.getDouble("z"), mx.getDouble("x"), mx.getDouble("z") });
+                if (z.contains("parent")) continue;   // a child zone takes its rules from its parent
                 ConfigurationSection fl = z.getConfigurationSection("flags"); boolean deny = fl != null && ("deny".equalsIgnoreCase(fl.getString("mob-spawning")) || fl.contains("deny-spawn"));
                 if (!deny && z.getInt("priority", 0) < 10 && !matches(mobsOk, k)) r.add(WARN, "Zones", "Zone \"" + k + "\" does not stop monsters from spawning.");
                 if (fl == null || !"deny".equalsIgnoreCase(fl.getString("build"))) { if (z.getInt("priority", 0) < 10 && !matches(mobsOk, k)) r.add(WARN, "Zones", "Zone \"" + k + "\" does not stop players from breaking blocks."); } }
