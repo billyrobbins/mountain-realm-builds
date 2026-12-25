@@ -208,6 +208,14 @@ items:
   bn_lava: {material: BLACK_BANNER, name: "Lavawalker's Banner", lore: ["Earned, not bought."], loose: true, patterns: ["ORANGE triangle_bottom", "YELLOW border"]}
   bn_tuck: {material: WHITE_BANNER, name: "Tuck's Pennant", lore: ["Earned, not bought."], loose: true, patterns: ["LIGHT_BLUE diagonal_left", "RED border"]}
   bn_gloom: {material: BLACK_BANNER, name: "Gloomwalker's Banner", lore: ["Earned, not bought."], loose: true, patterns: ["WHITE skull", "GREEN border"]}
+  # hats that come with a title: worn like a helmet, give no armour, never wear out
+  hat_ferry: {material: LEATHER_HELMET, name: "Ferryman's Hat", lore: ["Looks only."], looks-only: true, color: "5b4a3a"}
+  hat_reed: {material: LEATHER_HELMET, name: "Reed Fishing Hat", lore: ["Looks only."], looks-only: true, color: "d9c36a"}
+  hat_fletcher: {material: LEATHER_HELMET, name: "Fletcher's Cap", lore: ["Looks only."], looks-only: true, color: "3f6b35"}
+  hat_dented: {material: CHAINMAIL_HELMET, name: "Dented Helm", lore: ["Looks only."], looks-only: true}
+  hat_garland: {material: LEATHER_HELMET, name: "Festival Garland", lore: ["Looks only."], looks-only: true, color: "e58fb0"}
+  hat_hum: {material: LEATHER_HELMET, name: "Hum's Feathered Hat", lore: ["Looks only."], looks-only: true, color: "3b6ea5"}
+  hat_arena: {material: GOLDEN_HELMET, name: "Gold-trimmed Helm", lore: ["Looks only."], looks-only: true}
   bn_arena: {material: RED_BANNER, name: "Arena Banner", lore: ["Earned, not bought."], loose: true, patterns: ["BLACK cross", "YELLOW border"]}
 
 # where a player's compass needle points: the gate of the next capital in their story. First match wins.
@@ -930,20 +938,35 @@ titles:
   kingsbane: {name: "Kingsbane", if: "ch13_done !pool_warned"}
   emberfoot: {name: "Emberfoot", if: "dm6"}
   lavawalker: {name: "Lavawalker", if: "dm7", banner: bn_lava}
-  unbroken: {name: "Unbroken", if: "dw5"}
+  unbroken: {name: "Unbroken", if: "dw5", banner: hat_dented}
   racer: {name: "Racer", if: "races:all", banner: bn_tuck}
-  angler: {name: "Angler", if: "fish_marked"}
+  angler: {name: "Angler", if: "fish_marked", banner: hat_reed}
   listkeeper: {name: "Listkeeper", if: "fish_grand"}
   duelist: {name: "Duelist", if: "duel1"}
   gladiator: {name: "Gladiator", if: "duel25", banner: bn_arena}
-  arenalegend: {name: "Arena Legend", if: "duel100"}
-  festival: {name: "Festival Champion", if: "vg_spleef vg_tntrun vg_siege"}
+  arenalegend: {name: "Arena Legend", if: "duel100", banner: hat_arena}
+  festival: {name: "Festival Champion", if: "vg_spleef vg_tntrun vg_siege", banner: hat_garland}
   gloomwalker: {name: "Gloomwalker", if: "gd_nest gd_cells gd_barrow", banner: bn_gloom}
+  stewardsrival: {name: "Steward's Rival", if: "races:marks"}
+  clockwork: {name: "Clockwork", if: "iron_mark"}
+  stormrider: {name: "Stormrider", if: "gaunt_mark"}
+  riverborn: {name: "Riverborn", if: "falls_mark", banner: hat_ferry}
+  bowhand: {name: "Bowhand", if: "archery>=1"}
+  deadeye: {name: "Deadeye", if: "archery>=150", banner: hat_fletcher}
+  friend: {name: "Friend of the Realm", if: "t_racer t_angler t_deadeye t_festival t_finder"}
   seeker: {name: "Seeker", if: "relics:half"}
-  finder: {name: "Finder of Lost Things", if: "relics:all"}
+  finder: {name: "Finder of Lost Things", if: "relics:all", banner: hat_hum}
   shadow: {name: "Shadow-watcher", if: "wretch6"}
 # a record title belongs to whoever holds the record, for as long as they hold it
+# starting target times, in seconds, for "Steward's Rival": beat every one. Change freely, then /quest reload.
+race-marks: {highmead-oval: 150, highmead-ride: 155, crossway-lake: 85, longwater-canal: 175, barrel-run: 125, millstream-run: 35, aurelwood-lake: 100, eldwood-river: 75}
+# footstep trails: chosen in /titles
+trails:
+  wake: {name: "Steward's Wake", particle: CLOUD, count: 4, if: "t_stewardsrival"}
 record-titles:
+  - {id: "fast_iron", name: "Quickest Hands", file: "IronspireEscape/records.yml", path: "players", field: "best", lowest: true}
+  - {id: "first_rider", name: "First Rider", file: "HighmeadGames/records.yml", path: "gauntlet.solo", field: "score", lowest: false}
+  - {id: "bow_{key}", name: "Best Bow at {title}", each: "HighmeadGames/config.yml:archery.ranges", file: "HighmeadGames/records.yml", path: "archery.lit.{key}", field: "score", lowest: false}
   - {id: "fast_barrow", name: "Swiftest in the Barrow", file: "GloomDeeps/records.yml", path: "p", field: "best.barrow", lowest: true}
   - {id: "fast_{key}", name: "Fastest on {title}", each: "RealmRaces/config.yml:courses", file: "RealmRaces/records.yml", path: "best.{key}", field: "ms", lowest: true}
 
@@ -961,6 +984,10 @@ watch:
   - {file: "RealmFishing/players/{uuid}.yml", path: "done", count: true, min: 14, flag: fish_marked}
   - {file: "RealmFishing/players/{uuid}.yml", path: "grand", flag: fish_grand}
   - {file: "Chronicle/data.yml", path: "players.{uuid}.wretch", count: true, min: 6, flag: wretch6}
+  # starting marks for the "be good at it" titles: change min/max freely, then /quest reload
+  - {file: "IronspireEscape/records.yml", path: "players.{uuid}.best", max: 1200000, flag: iron_mark}
+  - {file: "HighmeadGames/records.yml", path: "gauntlet.solo.{uuid}.score", min: 4000, flag: gaunt_mark}
+  - {file: "WatchhillFalls/records.yml", path: "players.{uuid}.best", max: 180000, flag: falls_mark}
   - {file: "GloomDeeps/records.yml", path: "p.{uuid}.nest", flag: gd_nest}
   - {file: "GloomDeeps/records.yml", path: "p.{uuid}.cells", flag: gd_cells}
   - {file: "GloomDeeps/records.yml", path: "p.{uuid}.barrow", flag: gd_barrow}

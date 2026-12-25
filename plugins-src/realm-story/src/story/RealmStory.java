@@ -200,6 +200,16 @@ public final class RealmStory extends JavaPlugin implements Listener {
                 v = cs != null && rr != null && !cs.getKeys(false).isEmpty();
                 if (v) for (String c : cs.getKeys(false)) if (rr.getLong("best." + c + "." + p.getUniqueId() + ".ms", 0) <= 0) { v = false; break; }
             }
+            else if (t.equals("races:marks")) {   // under the steward's mark on every course that has one
+                YamlConfiguration rr = ext("RealmRaces/records.yml"); ConfigurationSection ms = getConfig().getConfigurationSection("race-marks");
+                v = rr != null && ms != null && !ms.getKeys(false).isEmpty();
+                if (v) for (String c : ms.getKeys(false)) { long b = rr.getLong("best." + c + "." + p.getUniqueId() + ".ms", 0); if (b <= 0 || b > ms.getDouble(c) * 1000) { v = false; break; } }
+            }
+            else if (t.startsWith("archery>=")) {   // that score or better at every range of the archery contest
+                YamlConfiguration hc = ext("HighmeadGames/config.yml"), hr = ext("HighmeadGames/records.yml"); ConfigurationSection rs = hc == null ? null : hc.getConfigurationSection("archery.ranges");
+                int need = Integer.parseInt(t.substring(9)); v = rs != null && hr != null && !rs.getKeys(false).isEmpty();
+                if (v) for (String r : rs.getKeys(false)) if (hr.getInt("archery.lit." + r + "." + p.getUniqueId() + ".score", 0) < need) { v = false; break; }
+            }
             else if (t.equals("relics:half")) { int[] rc = chronCount(p, false); v = rc[1] > 0 && rc[0] * 2 >= rc[1]; }
             else if (t.equals("relics:all")) { int[] rc = chronCount(p, false); v = rc[1] > 0 && rc[0] >= rc[1]; }
             else v = d.flags.contains(t);
@@ -226,6 +236,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         ItemStack it = new ItemStack(m, Math.max(1, s.getInt("amount", 1))); ItemMeta im = it.getItemMeta();
         if (s.isString("color") && im instanceof org.bukkit.inventory.meta.LeatherArmorMeta lm) { try { lm.setColor(org.bukkit.Color.fromRGB(Integer.parseInt(s.getString("color"), 16))); } catch (Exception ex) { getLogger().warning("colour for " + id + ": " + ex); } }
         if (s.isList("patterns") && im instanceof org.bukkit.inventory.meta.BannerMeta bm) for (String ps : s.getStringList("patterns")) { try { String[] q = ps.trim().split("[ :]+"); bm.addPattern(new org.bukkit.block.banner.Pattern(org.bukkit.DyeColor.valueOf(q[0].toUpperCase(Locale.ROOT)), org.bukkit.Registry.BANNER_PATTERN.get(NamespacedKey.minecraft(q[1].toLowerCase(Locale.ROOT))))); } catch (Throwable ex) { getLogger().warning("banner pattern " + ps + " for " + id + ": " + ex); } }
+        if (s.getBoolean("looks-only")) { try { im.addAttributeModifier(org.bukkit.attribute.Attribute.ARMOR, new org.bukkit.attribute.AttributeModifier(new NamespacedKey(this, "looks"), 0, org.bukkit.attribute.AttributeModifier.Operation.ADD_NUMBER, org.bukkit.inventory.EquipmentSlotGroup.HEAD)); im.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES); im.setUnbreakable(true); im.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_UNBREAKABLE); } catch (Throwable ex) { getLogger().warning("looks-only for " + id + ": " + ex); } }
         if (s.isString("model")) { try { im.setItemModel(NamespacedKey.fromString(s.getString("model"))); } catch (Throwable ex) { getLogger().warning("item model for " + id + ": " + ex); } }
         ConfigurationSection en = s.getConfigurationSection("enchants");
         if (en != null) for (String k : en.getKeys(false)) { org.bukkit.enchantments.Enchantment e = Registry.ENCHANTMENT.get(NamespacedKey.minecraft(k.toLowerCase(Locale.ROOT))); if (e != null) im.addEnchant(e, en.getInt(k, 1), true); else getLogger().warning("Unknown enchantment " + k + " on item " + id); }
@@ -474,8 +485,10 @@ public final class RealmStory extends JavaPlugin implements Listener {
                 d.flags.add("t_" + id); d.dirty = true;
                 p.sendMessage(Component.text("New title: ", NamedTextColor.GOLD).append(Component.text(ts.getString(id + ".name", id), NamedTextColor.YELLOW)).append(Component.text("  /titles to wear it.", NamedTextColor.GRAY)));
                 p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.6f, 1.2f);
-                String bn = ts.getString(id + ".banner"); if (bn != null) for (String b1 : bn.split(",")) run(p, List.of("give:" + b1.trim()), 0);
             }
+            // gifts that come with a title (banners, hats): each once, also for titles earned before the gift existed
+            if (ts != null) for (String id : ts.getKeys(false)) { String bn = d.flags.contains("t_" + id) ? ts.getString(id + ".banner") : null; if (bn == null) continue;
+                for (String b1 : bn.split(",")) { String g = b1.trim(); if (d.flags.add("gift_" + g)) { d.dirty = true; run(p, List.of("give:" + g), 0); } } }
             String w = worn(p); if (w != null && !holdsTitle(p, w)) { d.flags.remove("wear_" + w); d.dirty = true; w = null; }
             String tn = w == null ? null : titleName(w);
             Component nm = Component.text(p.getName(), getConfig().getBoolean("rank-colours", true) ? RANK_COL[rankOf(p)] : NamedTextColor.WHITE);
@@ -483,9 +496,26 @@ public final class RealmStory extends JavaPlugin implements Listener {
             p.displayName(full); p.playerListName(full);
         }
     }
+    private String trailOf(Player p) { for (String fl : pd(p).flags) if (fl.startsWith("trail_")) return fl.substring(6); return null; }
+    private void trails() {
+        ConfigurationSection ts = getConfig().getConfigurationSection("trails"); if (ts == null) return;
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            String t = trailOf(p); if (t == null || p.isSneaking() || p.getGameMode() == org.bukkit.GameMode.SPECTATOR || p.hasPotionEffect(org.bukkit.potion.PotionEffectType.INVISIBILITY)) continue;
+            Location l = p.getLocation(); Location last = trailAt.put(p.getUniqueId(), l); if (last == null || last.getWorld() != l.getWorld() || last.distanceSquared(l) < 0.04) continue;
+            if (!test(p, ts.getString(t + ".if"))) continue;
+            try { p.getWorld().spawnParticle(org.bukkit.Particle.valueOf(ts.getString(t + ".particle", "CLOUD").toUpperCase(Locale.ROOT)), l.clone().add(0, 0.15, 0), ts.getInt(t + ".count", 3), 0.15, 0.02, 0.15, 0.01); } catch (Throwable ignored) { }
+        }
+    }
+    private final Map<UUID, Location> trailAt = new HashMap<>();
     private void titlesCmd(Player p, String[] a) {
         PD d = pd(p);
         if (a.length >= 1 && a[0].equalsIgnoreCase("off")) { String w = worn(p); if (w != null) { d.flags.remove("wear_" + w); d.dirty = true; } p.sendMessage(Component.text("You wear no title.", NamedTextColor.GRAY)); honours(); return; }
+        if (a.length >= 2 && a[0].equalsIgnoreCase("trail")) {
+            String cur = trailOf(p); if (cur != null) { d.flags.remove("trail_" + cur); d.dirty = true; }
+            if (a[1].equalsIgnoreCase("off")) { p.sendMessage(Component.text("Trail off.", NamedTextColor.GRAY)); return; }
+            if (!getConfig().isConfigurationSection("trails." + a[1]) || !test(p, getConfig().getString("trails." + a[1] + ".if"))) { p.sendMessage(Component.text("You have not earned that trail.", NamedTextColor.RED)); return; }
+            d.flags.add("trail_" + a[1]); d.dirty = true; p.sendMessage(Component.text("Trail on: ", NamedTextColor.GRAY).append(Component.text(getConfig().getString("trails." + a[1] + ".name", a[1]), NamedTextColor.YELLOW))); return;
+        }
         if (a.length >= 2 && a[0].equalsIgnoreCase("wear")) {
             String id = a[1]; if (!holdsTitle(p, id) || titleName(id) == null) { p.sendMessage(Component.text("You have not earned that title.", NamedTextColor.RED)); return; }
             String w = worn(p); if (w != null) d.flags.remove("wear_" + w); d.flags.add("wear_" + id); d.dirty = true;
@@ -503,6 +533,10 @@ public final class RealmStory extends JavaPlugin implements Listener {
         for (String id : ids) line = line.append(Component.text("[" + titleName(id) + "]", id.equals(w) ? NamedTextColor.YELLOW : NamedTextColor.DARK_AQUA).clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/titles wear " + id))).append(Component.text(" "));
         p.sendMessage(line);
         if (w != null) p.sendMessage(Component.text("[wear none]", NamedTextColor.GRAY).clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/titles off")));
+        ConfigurationSection trs = getConfig().getConfigurationSection("trails");
+        if (trs != null) { Component tl = Component.empty(); int n = 0; String ct = trailOf(p);
+            for (String id : trs.getKeys(false)) if (test(p, trs.getString(id + ".if"))) { n++; tl = tl.append(Component.text("[" + trs.getString(id + ".name", id) + "]", id.equals(ct) ? NamedTextColor.YELLOW : NamedTextColor.AQUA).clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/titles trail " + id))).append(Component.text(" ")); }
+            if (n > 0) { p.sendMessage(Component.text("Your trails:", NamedTextColor.GOLD)); p.sendMessage(tl.append(Component.text("[off]", NamedTextColor.GRAY).clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/titles trail off")))); } }
     }
     /** Reads other plugins' record files and turns values in them into story flags. */
     private void watch() {
@@ -510,12 +544,13 @@ public final class RealmStory extends JavaPlugin implements Listener {
             String file = str(m.get("file")), path = str(m.get("path")), flag = str(m.get("flag")); if (file == null || path == null || flag == null) continue;
             double min = m.get("min") == null ? Double.NaN : num(m.get("min"));
             boolean count = Boolean.TRUE.equals(m.get("count"));
+            double max = m.get("max") == null ? Double.NaN : num(m.get("max"));
             for (Player p : Bukkit.getOnlinePlayers()) {
                 PD d = pd(p); if (d.flags.contains(flag) || !test(p, str(m.get("if")))) continue;
                 YamlConfiguration y = ext(file.replace("{uuid}", p.getUniqueId().toString())); if (y == null) continue;
                 Object o = y.get(path.replace("{uuid}", p.getUniqueId().toString())); if (o == null) continue;
                 if (count) { int c = 0; if (o instanceof ConfigurationSection cs) for (String k : cs.getKeys(false)) { Object v = cs.get(k); if (v instanceof ConfigurationSection || Boolean.TRUE.equals(v) || (v instanceof Number vn && vn.doubleValue() > 0)) c++; } o = c; }
-                boolean ok = Double.isNaN(min) ? (o instanceof Boolean b ? b : !"false".equals(String.valueOf(o))) : (o instanceof Number nn && nn.doubleValue() >= min);
+                boolean ok = !Double.isNaN(max) ? (o instanceof Number nx && nx.doubleValue() > 0 && nx.doubleValue() <= max) : Double.isNaN(min) ? (o instanceof Boolean b ? b : !"false".equals(String.valueOf(o))) : (o instanceof Number nn && nn.doubleValue() >= min);
                 if (!ok) continue;
                 d.flags.add(flag); d.dirty = true; run(p, strs(m.get("do")), 0); refresh(p);
             }
@@ -552,6 +587,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         lookNames();
         if (tickN % 2 == 0) { try { goalHints(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("hints: " + ex); } }
         if (tickN % 6 == 0) { try { watch(); } catch (Exception ex) { getLogger().warning("watch: " + ex); } }
+        try { trails(); } catch (Exception ex) { /* a bad particle name must not stop the story */ }
         if (tickN % 10 == 3) { try { honours(); } catch (Exception ex) { getLogger().warning("honours: " + ex); } }
         long now = System.currentTimeMillis();
         for (Live l : live.values()) {

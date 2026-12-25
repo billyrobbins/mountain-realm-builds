@@ -1,6 +1,6 @@
 name: RealmStory
 main: story.RealmStory
-version: 1.10.1
+version: 1.11.0
 api-version: '1.21'
 softdepend: [Chronicle]
 description: The Shardthrone story. Talking characters, goals, lost things, tellings.
@@ -13,7 +13,7 @@ commands:
     usage: /company invite <player> | accept | leave | list
   titles:
     description: Your rank and the titles you have earned
-    usage: /titles | /titles wear <title> | /titles off
+    usage: /titles | /titles wear <title> | /titles off | /titles trail <trail>
   bag:
     description: Opens your story bag
     usage: /bag
