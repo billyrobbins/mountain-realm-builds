@@ -213,8 +213,24 @@ goals:
   - {if: "!met", text: "Talk to the postmistress."}
   - {if: "bake !bread_done", text: "Bake three loaves for Marn."}
   - {if: "diamond_given !spent", text: "Spend your diamond at a stall on the green."}
-  - {if: "key_shown !door_tried", text: "Try the door of Number Nine."}
-  - {if: "!drawer_open", text: "Find the neighbours' lost things ({n:returned}/5)."}
+  - {if: "key_shown !door_tried", text: "Try your key in the door of Number Nine."}
+  # the hunt is a chain: something in hand goes home first, then a clue already given, then the next neighbour to find
+  - {if: "has:specs !ret_specs", text: "Take the spectacles back to Ned."}
+  - {if: "has:pin !ret_pin", text: "Take the rolling pin back to Marn."}
+  - {if: "has:scoop !ret_scoop", text: "Take the scoop back to Dunstan."}
+  - {if: "has:dipper !ret_dipper", text: "Take the honey dipper back to Posy."}
+  - {if: "has:key !key_shown", text: "Take the key to Tam."}
+  - {if: "ask_specs !ret_specs", text: "Ned's spectacles are in a barrel. Follow his clue."}
+  - {if: "ask_pin !ret_pin", text: "Marn's rolling pin is in a barrel. Follow her clue."}
+  - {if: "ask_scoop !ret_scoop", text: "Dunstan's scoop is in a barrel. Follow his clue."}
+  - {if: "ask_dipper !ret_dipper", text: "Posy's honey dipper is in a barrel. Follow her clue."}
+  - {if: "ask_key !key_shown", text: "Tam's key is in a chest. Follow his clue."}
+  - {if: "!ret_specs", text: "Find Old Ned on the bench by the well."}
+  - {if: "!ret_pin", text: "Find Marn at the bakery, just off the green."}
+  - {if: "!ret_scoop", text: "Find Dunstan at the mill. Follow the stream to the big wheel."}
+  - {if: "!ret_dipper", text: "Find Posy in the orchard, by the hives."}
+  - {if: "!key_shown", text: "Find Tam on the jetty at the mere."}
+  - {if: "!drawer_open", text: "Go back to Tansy at the post room."}
   - {if: "!shard1", text: "Search the dead-letter drawer."}
   - {if: "!at_crossway slept !corrie", text: "Ask at the hamlet stable about the road east."}
   - {if: "!at_crossway hamlet !slept", text: "Take the parcel and the map to Bram at Crossway. It is a long road. Sleep before the forest."}
@@ -279,7 +295,7 @@ talk:
       do: ["give:compass", "flag:compass_given"]
     - if: "!met"
       pages:
-        - ["New, are you? Good. I need legs.", "Five neighbours have lost things, and I've lost a parcel of my own.", "Here. Post bag. Right-click it to open it. It only holds what matters, so don't try stuffing your lunch in it.", "If it's lost in Hollowmere, it's in a barrel. Start with the barrels. Ask each of them what they're missing.", "And if you forget what you're doing, type /quest. I do it all the time."]
+        - ["New, are you? Good. I need legs.", "Five neighbours have lost things, and I've lost a parcel of my own.", "Here. Post bag. Right-click it to open it. It only holds what matters, so don't try stuffing your lunch in it.", "Start with Old Ned. He's on the bench by the well, out on the green. He can't see a thing without his spectacles.", "If it's lost in Hollowmere, it's in a barrel. Find his, and he'll tell you who's next.", "And if you forget what you're doing, type /quest. I do it all the time."]
       do: ["flag:met", "giveifnone:bag"]
     - if: "met !chron"
       pages: [["Type /chronicle. It's empty. It won't stay empty."]]
@@ -304,7 +320,7 @@ talk:
     - if: "!met"
       any: ["Mind the wheel. It doesn't mind you."]
     - if: "has:scoop !ret_scoop"
-      pages: [["That's it. Don't tell Tansy I lost it in my own barrel."]]
+      pages: [["That's it. Don't tell Tansy I lost it in my own barrel.", "Posy's bees have been in my grain all morning. Something's upset her.", "The orchard, past the green. Look for the hives."]]
       do: ["take:scoop", "flag:ret_scoop", "inc:returned"]
     - if: "!ret_scoop"
       pages: [["My scoop's gone. It'll be where the water does the work."]]
@@ -314,7 +330,7 @@ talk:
     - if: "!met"
       any: ["Is that you, Posy? No? Well, sit anyway."]
     - if: "has:specs !ret_specs"
-      pages: [["Ah. There you all are. I thought the village had gone blurry."]]
+      pages: [["Ah. There you all are. I thought the village had gone blurry.", "Now I can see Marn's chimney, and there's no smoke. That's not like her.", "The bakery, just off the green. Go and see what's wrong."]]
       do: ["take:specs", "flag:ret_specs", "inc:returned"]
     - if: "!ret_specs"
       pages: [["Stand at the well at sunrise. Walk at the sun till the hedge stops you."]]
@@ -324,7 +340,7 @@ talk:
     - if: "!met"
       any: ["Slow hands near the hives."]
     - if: "has:dipper !ret_dipper"
-      pages: [["Bless you. The bees were getting ideas."]]
+      pages: [["Bless you. The bees were getting ideas.", "Young Tam's been moping on the jetty since breakfast.", "Down at the mere, where the boats are tied."]]
       do: ["take:dipper", "flag:ret_dipper", "inc:returned"]
     - if: "!ret_dipper"
       pages: [["Count my hives. It's under the one that comes last."]]
@@ -334,7 +350,7 @@ talk:
     - if: "!met"
       any: ["Fish aren't biting. They never are when you watch."]
     - if: "has:key !key_shown"
-      pages: [["Not mine. It's for Number Nine. Nobody lives there. Try it."]]
+      pages: [["Not mine. It's for Number Nine. Nobody lives there. Try it.", "Then go and tell Tansy we're all found."]]
       do: ["flag:key_shown", "inc:returned"]
     - if: "!key_shown"
       pages: [["There's one tree here you need a boat to sit under. Take mine."]]
@@ -355,7 +371,7 @@ talk:
     - if: "bake !bread_done n:bread>=3 mat:BREAD*2"
       pages:
         - ["Eat it outside the village. Nobody goes hungry inside one."]
-        - ["One diamond. That's all the money there is in this realm. Nine make a block. Go and spend it on the green."]
+        - ["One diamond. That's all the money there is in this realm. Nine make a block. Go and spend it on the green.", "Dunstan owes me flour and he's sulking about something.", "The mill. Follow the stream to the big wheel."]
       do: ["takemat:BREAD*2", "flag:bread_done", "givemat:DIAMOND*1", "flag:diamond_given"]
     - if: "bake !bread_done"
       pages: [["I'm three loaves short and no hands. Cut wheat from the south field, bake me three, keep one."]]
