@@ -417,7 +417,8 @@ public class Chronicle extends JavaPlugin implements Listener, CommandExecutor, 
         Player p = e.getPlayer();
         Bukkit.getScheduler().runTaskLater(this, () -> {
             if (!p.isOnline()) return;
-            if (!data.getBoolean("players." + p.getUniqueId() + ".stands-given") && ownsHome(p.getUniqueId())) giveStands(p, false);
+            // the stands are taken out of the Post Bag now (RealmStory bag-buttons); only hand them out here if that plugin is missing
+            if (Bukkit.getPluginManager().getPlugin("RealmStory") == null && !data.getBoolean("players." + p.getUniqueId() + ".stands-given") && ownsHome(p.getUniqueId())) giveStands(p, false);
         }, 80L);
     }
 

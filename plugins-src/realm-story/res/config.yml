@@ -154,7 +154,7 @@ items:
   # The bag: opened with /bag or by right-clicking this item. Its name is used for the item and the window title.
   # Items with a bag-slot are keepsakes: one per player, a fixed place in the bag, kept on death. Every story item is
   # locked to its player (no dropping, chests, frames) unless it says loose: true.
-  bag: {material: LEATHER, name: "Post Bag", lore: ["It only holds what matters.", "Right-click to open."]}
+  bag: {material: LEATHER, model: "shardthrone:post_bag", name: "Post Bag", lore: ["It only holds what matters.", "Right-click to open."]}
   map: {material: PAPER, name: "Scrap of map", lore: ["Thirteen marks.", "A line of verse beside each."], bag-slot: 0, keeper: "Tansy Quillfoot"}
   compass: {material: COMPASS, name: "Compass", plain: true, bag-slot: 1, keeper: "Tansy Quillfoot"}
   lantern: {material: LANTERN, name: "Loremaster's Lantern", lore: ["Made for reading. Used to the dark.", "Hold it to see in the dark."], hold-effect: night_vision, bag-slot: 4, keeper: "Isavel Thorne"}
@@ -279,7 +279,7 @@ talk:
       do: ["give:compass", "flag:compass_given"]
     - if: "!met"
       pages:
-        - ["New, are you? Good. I need legs.", "Five neighbours have lost things, and I've lost a parcel of my own.", "Here. Post bag. It only holds what matters, so don't try stuffing your lunch in it.", "If it's lost in Hollowmere, it's in a barrel. Start with the barrels. Ask each of them what they're missing.", "And if you forget what you're doing, type /quest. I do it all the time."]
+        - ["New, are you? Good. I need legs.", "Five neighbours have lost things, and I've lost a parcel of my own.", "Here. Post bag. Right-click it to open it. It only holds what matters, so don't try stuffing your lunch in it.", "If it's lost in Hollowmere, it's in a barrel. Start with the barrels. Ask each of them what they're missing.", "And if you forget what you're doing, type /quest. I do it all the time."]
       do: ["flag:met", "giveifnone:bag"]
     - if: "met !chron"
       pages: [["Type /chronicle. It's empty. It won't stay empty."]]
@@ -839,6 +839,10 @@ choices:
 
 # friends playing together: /company invite, accept, leave, list. Games read plugins/RealmStory/companies.yml
 # no floating names over any plugin-made figure or creature; a story character's name shows above the hotbar when looked at within this many blocks (0 = never)
+# extra things in the bag that another plugin hands out when clicked
+bag-buttons:
+  - {slot: 24, material: LECTERN, name: "Relic Stand", lore: ["For your home. Click to take it out.", "If you lose it, take it out again here."], cmd: "chronicle admin givestands {player}"}
+  - {slot: 25, material: DARK_OAK_SIGN, name: "Fish Plaque", lore: ["For your home. Click to take it out.", "If you lose it, take it out again here."], cmd: "chronicle admin givestands {player}"}
 # ticks between the lines of one page of talk (20 = one second)
 line-ticks: 60
 hide-names: true

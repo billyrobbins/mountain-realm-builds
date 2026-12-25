@@ -214,6 +214,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         ConfigurationSection s = getConfig().getConfigurationSection("items." + id); if (s == null) return null;
         Material m = mat(s.getString("material", "PAPER")); if (m == null) m = Material.PAPER;
         ItemStack it = new ItemStack(m, Math.max(1, s.getInt("amount", 1))); ItemMeta im = it.getItemMeta();
+        if (s.isString("model")) { try { im.setItemModel(NamespacedKey.fromString(s.getString("model"))); } catch (Throwable ex) { getLogger().warning("item model for " + id + ": " + ex); } }
         ConfigurationSection en = s.getConfigurationSection("enchants");
         if (en != null) for (String k : en.getKeys(false)) { org.bukkit.enchantments.Enchantment e = Registry.ENCHANTMENT.get(NamespacedKey.minecraft(k.toLowerCase(Locale.ROOT))); if (e != null) im.addEnchant(e, en.getInt(k, 1), true); else getLogger().warning("Unknown enchantment " + k + " on item " + id); }
         if (s.isString("potion") && im instanceof org.bukkit.inventory.meta.PotionMeta pm) { try { pm.setBasePotionType(org.bukkit.potion.PotionType.valueOf(s.getString("potion").toUpperCase(Locale.ROOT))); } catch (Exception ex) { getLogger().warning("Unknown potion on item " + id); } }
@@ -586,6 +587,14 @@ public final class RealmStory extends JavaPlugin implements Listener {
             tab.setItemMeta(tm); inv.setItem(21 + i, tab);
         }
         if (page > 0) { renderChronicle(p, inv, page == 2); return; }
+        // buttons: things the bag hands out through another plugin (config bag-buttons: slot, material, name, lore, cmd)
+        for (Map<?, ?> b : getConfig().getMapList("bag-buttons")) {
+            int bs = b.get("slot") == null ? -1 : num(b.get("slot")); Material bm = mat(str(b.get("material"))); if (bs < 0 || bs >= inv.getSize() || bm == null) continue;
+            ItemStack it = new ItemStack(bm); ItemMeta im = it.getItemMeta();
+            im.displayName(Component.text(String.valueOf(b.get("name")), NamedTextColor.GOLD).decoration(TextDecoration.ITALIC, false));
+            List<Component> lore = new ArrayList<>(); for (String ln : strs(b.get("lore"))) lore.add(Component.text(ln, NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false));
+            im.lore(lore); it.setItemMeta(im); inv.setItem(bs, it);
+        }
         ConfigurationSection items = getConfig().getConfigurationSection("items"); if (items == null) return;
         for (String id : items.getKeys(false)) {
             int slot = bagSlot(id); if (slot < 0 || slot >= inv.getSize()) continue;
@@ -609,6 +618,10 @@ public final class RealmStory extends JavaPlugin implements Listener {
         if (e.getClickedInventory() == h.inv && e.getSlot() >= 21 && e.getSlot() < 21 + TABS.length) { h.page = e.getSlot() - 21; p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.8f, 1f); renderBag(p, h.inv); return; }
         if (h.page != 0) return;
         if (e.getClickedInventory() == h.inv) {
+            for (Map<?, ?> b : getConfig().getMapList("bag-buttons")) if (b.get("slot") != null && num(b.get("slot")) == e.getSlot() && b.get("cmd") != null) {
+                String c = String.valueOf(b.get("cmd")).replace("{player}", p.getName()).replace("{uuid}", p.getUniqueId().toString());
+                p.closeInventory(); Bukkit.getScheduler().runTask(this, () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c)); return;
+            }
             String id = idAtBagSlot(e.getSlot()); if (id == null) return;
             ItemStack st = d.bag.get(id);
             if (st != null) { if (p.getInventory().firstEmpty() < 0) return; d.bag.remove(id); p.getInventory().addItem(st); }
@@ -661,7 +674,18 @@ public final class RealmStory extends JavaPlugin implements Listener {
         if (e.getHand() != EquipmentSlot.HAND || (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK)) return;
         if (!"bag".equals(itemId(e.getItem()))) return;
         if (e.getAction() == Action.RIGHT_CLICK_BLOCK && e.getClickedBlock() != null && e.getClickedBlock().getType().isInteractable() && !e.getPlayer().isSneaking()) return;
-        e.setCancelled(true); openBag(e.getPlayer());
+        e.setCancelled(true); refreshModels(e.getPlayer()); openBag(e.getPlayer());
+    }
+    /** Story items handed out before their picture existed get it now (config items.<id>.model). */
+    private void refreshModels(Player p) {
+        try {
+            ItemStack[] c = p.getInventory().getContents();
+            for (int i = 0; i < c.length; i++) {
+                String id = itemId(c[i]); if (id == null) continue; String model = getConfig().getString("items." + id + ".model"); if (model == null) continue;
+                NamespacedKey k = NamespacedKey.fromString(model); ItemMeta im = c[i].getItemMeta(); if (k == null || im == null || (im.hasItemModel() && k.equals(im.getItemModel()))) continue;
+                im.setItemModel(k); c[i].setItemMeta(im); p.getInventory().setItem(i, c[i]);
+            }
+        } catch (Throwable ex) { getLogger().warning("models: " + ex); }
     }
     private void holdEffects() {
         for (Player p : Bukkit.getOnlinePlayers()) for (ItemStack s : new ItemStack[] { p.getInventory().getItemInMainHand(), p.getInventory().getItemInOffHand() }) {
@@ -757,6 +781,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         Player p = e.getPlayer(); boolean fresh = !p.hasPlayedBefore();
         Bukkit.getScheduler().runTaskLater(this, () -> {
             if (!p.isOnline()) return;
+            refreshModels(p);
             ConfigurationSection fj = getConfig().getConfigurationSection("first-join"); World w = Bukkit.getWorld(worldName);
             if (fresh && fj != null && w != null) {
                 Location l = new Location(w, fj.getDouble("x"), fj.getDouble("y"), fj.getDouble("z"), (float) fj.getDouble("yaw"), 0f);
