@@ -931,6 +931,25 @@ public final class RealmStory extends JavaPlugin implements Listener {
     @EventHandler public void onPrepareCraft(PrepareItemCraftEvent e) { for (ItemStack s : e.getInventory().getMatrix()) if (itemId(s) != null) { e.getInventory().setResult(null); return; } }
 
     // ---------- other triggers ----------
+    /** harvest: ripe crops inside a box are handed to the player and replanted, before the zone protection sees the click */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true) public void onHarvest(org.bukkit.event.block.BlockBreakEvent e) {
+        Block b = e.getBlock(); Player p = e.getPlayer(); if (!b.getWorld().getName().equals(worldName)) return;
+        for (Map<?, ?> m : getConfig().getMapList("harvest")) {
+            if (!(m.get("box") instanceof List<?> bx) || bx.size() < 4 || b.getType() != mat(str(m.get("material")))) continue;
+            double x1 = Math.min(num(bx.get(0)), num(bx.get(2))), x2 = Math.max(num(bx.get(0)), num(bx.get(2))), z1 = Math.min(num(bx.get(1)), num(bx.get(3))), z2 = Math.max(num(bx.get(1)), num(bx.get(3)));
+            if (b.getX() < x1 || b.getX() > x2 || b.getZ() < z1 || b.getZ() > z2 || !test(p, str(m.get("if")))) continue;
+            if (!(b.getBlockData() instanceof org.bukkit.block.data.Ageable ag)) continue;
+            e.setCancelled(true);
+            if (ag.getAge() < ag.getMaximumAge()) return;
+            ag.setAge(0); b.setBlockData(ag, false);
+            Material give = m.get("give") != null ? mat(str(m.get("give"))) : b.getType();
+            for (ItemStack left : p.getInventory().addItem(new ItemStack(give, 1)).values()) b.getWorld().dropItemNaturally(b.getLocation().add(0.5, 0.5, 0.5), left);
+            p.playSound(b.getLocation(), Sound.BLOCK_CROP_BREAK, 1f, 1f);
+            long back = m.get("regrow-seconds") != null ? (long) num(m.get("regrow-seconds")) * 20L : 1200L; Material was = b.getType();
+            Bukkit.getScheduler().runTaskLater(this, () -> { if (b.getType() == was && b.getBlockData() instanceof org.bukkit.block.data.Ageable g2) { g2.setAge(g2.getMaximumAge()); b.setBlockData(g2, false); } }, back);
+            return;
+        }
+    }
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void onCraft(CraftItemEvent e) {
         if (!(e.getWhoClicked() instanceof Player p)) return;
         Material m = e.getRecipe().getResult().getType();
