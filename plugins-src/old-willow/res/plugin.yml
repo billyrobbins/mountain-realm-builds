@@ -1,0 +1,12 @@
+name: OldWillow
+main: oldwillow.OldWillow
+version: 1.0.0
+api-version: '1.21'
+description: The giant willow in the Old Forest catches wanderers and swallows them into its hollow root maze.
+commands:
+  willow:
+    description: Old Willow admin tools
+    usage: /willow <reload|reset <player>|status>
+permissions:
+  oldwillow.admin:
+    default: op

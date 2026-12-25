@@ -1,0 +1,25 @@
+# A spot is a haven when it lies inside one of these WorldGuard regions
+# AND inside no region with priority >= danger-priority (arenas, game grounds, parkour).
+capitals:
+  - hollowmere
+  - eldwood-vale
+  - dunmarrow-hold
+  - aurelwood
+  - ironspire
+  - highmead
+  - deepwall
+  - deepwall-road
+  - valcrest
+  - kingsfell
+  - silverhaven
+  - gloomweald
+  - ashmar
+  - crossway
+danger-priority: 10
+# regions that make a spot dangerous even at low priority (add the Dunmarrow trial areas, dungeons, raid here)
+danger-regions: []
+no-hunger-loss: true
+no-fall-damage: true
+monsters-ignore-players: true
+# magma blocks (hot floor) do not burn players in a haven; lava and fire still do
+no-hot-floor-damage: true

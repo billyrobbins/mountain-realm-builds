@@ -1,0 +1,12 @@
+name: WatchhillFalls
+version: 1.0.0
+main: watchhillfalls.WatchhillFalls
+api-version: '1.21'
+description: Watchhill chapter 6 - boat run, the drop, the shard ledge and the seat
+commands:
+  falls:
+    description: Under the Falls
+    usage: /falls | /falls top
+permissions:
+  watchhillfalls.admin:
+    default: op

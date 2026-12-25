@@ -1,0 +1,68 @@
+# Watchhill, chapter 6. All coordinates are world coordinates (model + 5837, -76, 6576).
+world: world
+# true = the moored boat only works for players the story has sent: console `falls allow <player>`
+require-allow: false
+
+river:
+  moored: [5825.0, 62.6, 6337.5, 0.0]
+  moored-label: "Jory's boat"
+  boat: [5827.5, 63.0, 6340.5, 0.0]
+  dock: [5822.5, 64.0, 6338.5, -90.0]
+  water-y: 62
+  # x centre and z line of each pair of lantern posts, north to south. The clock starts at the first.
+  gates:
+    - [5829.5, 6350.0]
+    - [5835.5, 6380.0]
+    - [5837.5, 6404.0]
+    - [5837.5, 6448.0]
+    - [5837.5, 6476.0]
+  gate-half-width: 8.5
+  gate-penalty-seconds: 5
+  limit-seconds: 360
+  # the stone gate in the crag: the run goes over the lip here
+  mouth: {x: 5837.5, z: 6654.5, half-width: 6}
+  centre-x: 5837.5
+  bend-z: 6386
+
+wretch:
+  enabled: true
+  behind: 30
+
+drop:
+  throw: [5837.5, 64.2, 6669.0, 0.0, 60.0]
+  throw-velocity: [0.0, -0.2, 0.15]
+  # x, z, radius of the shaft
+  shaft: [5837.5, 6673.5, 6.9]
+  top-y: 62
+  pool-y: -14
+  section2-below-y: 37.5
+  section3-below-y: 8.5
+  # where a touch puts you back: section 1, 2, 3 (x, y, z, yaw, pitch)
+  ledges:
+    - [5845.0, 62.0, 6673.5, 90.0, 25.0]
+    - [5830.0, 37.0, 6673.5, -90.0, 25.0]
+    - [5837.5, 8.0, 6681.0, 180.0, 25.0]
+  # standing here is not a touch (x1, y, z1, x2, y, z2)
+  ledge-boxes:
+    - [5843, 62, 6672, 5846, 62, 6675]
+    - [5829, 37, 6672, 5832, 37, 6675]
+    - [5836, 8, 6679, 5839, 8, 6682]
+  # run once, the first time a player reaches the pool
+  finish-commands: []
+
+shard:
+  chest: [5828, -13, 6673]
+  commands:
+    - "chronicle admin shard %player% watchhill"
+
+seat:
+  box: [5696, 119, 6595, 5698, 122, 6597]
+  sit: [5697.5, 120.55, 6596.5, -90.0, 0.0]
+  line-seconds: 7
+  lines:
+    - "A burning plain."
+    - "Thirteen armies, standing perfectly still."
+    - "A man alone on a rock lifts the crown from his own head with both hands."
+    - "He brings it down on the stone."
+  # run once, after a player's first vision
+  commands: []

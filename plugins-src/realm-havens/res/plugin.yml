@@ -1,0 +1,13 @@
+name: RealmHavens
+main: realmhavens.RealmHavens
+version: 1.1.0
+api-version: '1.21'
+depend: [WorldGuard]
+description: Capital towns are safe havens - no hunger loss, no fall damage, no magma-floor damage, hostile mobs do not hunt players there. Danger areas are WorldGuard child regions with priority 10 or more.
+commands:
+  havens:
+    description: Havens status and reload
+    usage: /havens [reload|here]
+permissions:
+  realmhavens.admin:
+    default: op

@@ -1,0 +1,15 @@
+name: HighmeadGames
+version: 1.2.0
+main: highmeadgames.HighmeadGames
+api-version: '1.21'
+softdepend: [WorldGuard]
+commands:
+  gauntlet:
+    description: Riders' Gauntlet
+    usage: /gauntlet join [team] | start | leave | top | me
+  archery:
+    description: Highmead archery contest
+    usage: /archery join [duel] | start | leave | top | me
+permissions:
+  highmeadgames.admin:
+    default: op

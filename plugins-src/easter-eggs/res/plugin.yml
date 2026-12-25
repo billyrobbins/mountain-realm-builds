@@ -1,0 +1,12 @@
+name: EasterEggs
+main: eastereggs.EasterEggs
+version: 1.0.3
+api-version: '1.21'
+description: Seven hidden Lord of the Rings places in the Shire country, and their relics.
+commands:
+  eggs:
+    description: Easter egg admin tools
+    usage: /eggs <reload|reset <player>|status>
+permissions:
+  eastereggs.admin:
+    default: op
