@@ -108,6 +108,7 @@ characters:
   ione: {name: "Ione Castellan", at: [7002.5, 193, 8400.5, 0], skin: crestfolk_3, scale: 1.0}
   # chapter 13: the muster camp before the Ashen Gate. Everyone you helped, shown once the twelfth shard is held. Only Bram speaks.
   bram-camp: {name: "Bram Holloway", at: [9662.5, 88, 8900.5, 90], skin: townsfolk_7, scale: 1.0, hand: PAPER, show: "shard12"}
+  wren-camp: {name: "Wren Ashgrove", at: [9620.5, 88, 8919.5, 180], skin: goldenfolk_2, scale: 1.0, hand: ARROW, show: "shard12"}
   gritta-camp: {name: "Old Gritta", at: [9657.5, 88, 8892.5, 90], skin: stonekin_8, scale: 0.85, hand: LANTERN, show: "shard12"}
   rhoswen-camp: {name: "Rhoswen Hart", at: [9642.5, 88, 8878.5, 0], skin: riderfolk_2, scale: 1.0, hand: IRON_SWORD, show: "shard12"}
   brannoc-camp: {name: "Brannoc Reed", at: [9606.5, 90, 8910.5, -90], skin: wallguard_2, scale: 1.0, hand: WHITE_BANNER, show: "shard12"}
