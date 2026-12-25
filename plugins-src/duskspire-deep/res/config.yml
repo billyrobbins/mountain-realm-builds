@@ -1,0 +1,54 @@
+# DuskspireDeep: the chapter 12 run under Duskspire. All places are in spots.yml (model coordinates); world = model + offset.
+world: world
+offset: [8560, 4, 8100]
+# Story gate: a RealmStory flag a player must have before the guide will lead them. Empty = anyone.
+require-flag: "ch11_done"
+# Where RealmStory keeps a player's flags, and the flag that means "warned him at the pool".
+story-players: "RealmStory/players/{uuid}.yml"
+warned-flag: pool_warned
+shard-command: "chronicle admin shard {player} duskspire"
+# A company comes from the story plugin (RealmStory/companies.yml). Members standing within party-radius of the one who speaks to the guide go down together. No company = alone.
+companies-file: "RealmStory/companies.yml"
+party-radius: 30
+max-party: 4
+time-limit-minutes: 90
+weaver:
+  scale: 2.0
+  patrol-speed: 2.4      # blocks a second
+  hunt-speed: 4.8
+  hear-sprint: 6         # chambers
+  hear-walk: 3
+  hear-sneak: 1
+  catch-distance: 2.3
+  rest-seconds: 6
+  flares: 3
+  flare-seconds: 25
+boss:
+  health: 160
+  per-extra-player: 0.5
+  scale: 1.35
+  damage: 7
+  snuff-seconds: [9, 7, 5]
+  fires-needed: 2
+dark:
+  show-steps: 4
+lines:
+  guide: "\u00a78\u00a7oThe Wretch: \u00a7f"
+  unlock: "Follow. Quiet feet. It knows these halls. It knew them when they had lamps."
+  not-yet: "He watches you and says nothing."
+  busy: "Someone is already below. Wait for them to come up."
+  pushed: "The dark under the stair pushes back."
+  fires-hint: "The wall. Left to right."
+  fires-wrong: "The fires gutter out. Wrong order."
+  fires-done: "Six fires burn. The bars lift."
+  span-done: "The span holds."
+  dark-fall: "The floor is not there. You wake at the door."
+  fork: "Sorry. Sorry. It mustn't be put together."
+  cut: "Once. For the warning."
+  caught: "She has you. You wake at the last fork, cold and wrapped."
+  flare-given: "Three pale flares. She does not like the light."
+  dark-hint: "He cannot be hurt in the dark. Light the fires."
+  shard: "The shard lies on the floor between the two who never moved."
+  three: "\u00a77The Three: \u00a7f"
+  leave1: "Has he come?"
+  leave2: "He would not come back with us. He went up the mountain road."
