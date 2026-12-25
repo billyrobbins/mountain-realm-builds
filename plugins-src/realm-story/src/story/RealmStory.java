@@ -48,12 +48,12 @@ public final class RealmStory extends JavaPlugin implements Listener {
     static final class CItem { String item, cond; boolean vanish; List<String> acts = new ArrayList<>(); }
     static final class Cont { int x, y, z; String lockedIf; List<CItem> items = new ArrayList<>(); }
     static final class Trig { String type, cond, material, counter, sells, sellsName, id, name; int[] box; int price; List<String> acts = new ArrayList<>(), warps = new ArrayList<>(); }
-    static final class Goal { String cond, text; boolean last; }
+    static final class Goal { String cond, text; boolean last; Object at; }
     static final class Live { Chr c; Mannequin m; Entity seat; }
     static final class PD {
         final Set<String> flags = new LinkedHashSet<>(); final Map<String, Integer> n = new HashMap<>(); final List<String> tellings = new ArrayList<>();
         final Map<String, int[]> talking = new HashMap<>(); final Map<String, Long> lastClick = new HashMap<>();
-        final Set<Integer> inside = new HashSet<>(); BossBar bar; String goal = ""; long hideBarAt = 0, tpAt = 0; boolean dirty, bedOk;
+        final Set<Integer> inside = new HashSet<>(); BossBar bar; String goal = ""; long hideBarAt = 0, tpAt = 0, goalSince = 0; double[] goalAt; boolean dirty, bedOk;
         final Map<String, ItemStack> bag = new LinkedHashMap<>();
     }
     static final class BagHolder implements InventoryHolder { Inventory inv; int page; @Override public Inventory getInventory() { return inv; } }
@@ -140,7 +140,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
             t.id = str(m.get("id")); t.name = str(m.get("name")); t.warps = strs(m.get("warps"));
             if (t.type != null) trigs.add(t);
         }
-        for (Map<?, ?> m : cf.getMapList("goals")) { Goal g = new Goal(); g.cond = str(m.get("if")); g.text = str(m.get("text")); g.last = Boolean.TRUE.equals(m.get("last")); goals.add(g); }
+        for (Map<?, ?> m : cf.getMapList("goals")) { Goal g = new Goal(); g.cond = str(m.get("if")); g.text = str(m.get("text")); g.last = Boolean.TRUE.equals(m.get("last")); g.at = m.get("at"); goals.add(g); }
         World w = Bukkit.getWorld(worldName);
         if (w != null) for (Chr c : chars.values()) if (w.isChunkLoaded(((int) Math.floor(c.x)) >> 4, ((int) Math.floor(c.z)) >> 4)) spawn(c);
     }
@@ -324,6 +324,28 @@ public final class RealmStory extends JavaPlugin implements Listener {
         }
         return "";
     }
+    /** Where the player's current goal is (config goal `at:` = [x, y, z] or a character id), or null when it has no one place. */
+    private double[] goalPlace(Player p) {
+        for (Goal g : goals) if (test(p, g.cond)) {
+            if (g.at instanceof List<?> l && l.size() >= 3) return new double[] { Double.parseDouble(String.valueOf(l.get(0))), Double.parseDouble(String.valueOf(l.get(1))), Double.parseDouble(String.valueOf(l.get(2))) };
+            if (g.at != null) { Chr c = chars.get(String.valueOf(g.at)); if (c != null) return new double[] { c.x, c.y, c.z }; }
+            return null;
+        }
+        return null;
+    }
+    private static final String[] ARROWS = { "\u2191", "\u2197", "\u2192", "\u2198", "\u2193", "\u2199", "\u2190", "\u2196" };
+    /** After a goal has stood for a while (config hint-after-seconds), the bar adds which way and how far. */
+    private void goalHints() {
+        long after = getConfig().getLong("hint-after-seconds", 240) * 1000L; if (after < 0) return; long now = System.currentTimeMillis();
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            PD d = pd(p); if (d.bar == null || d.goalAt == null || d.goal.isEmpty() || now - d.goalSince < after || !p.getWorld().getName().equals(worldName)) continue;
+            Location l = p.getLocation(); double dx = d.goalAt[0] - l.getX(), dz = d.goalAt[2] - l.getZ(); int dist = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
+            String tail;
+            if (dist <= 6) tail = "close by";
+            else { double want = Math.toDegrees(Math.atan2(-dx, dz)); float rel = wrap((float) (want - l.getYaw())); tail = ARROWS[Math.floorMod(Math.round(rel / 45f), 8)] + " " + dist + " blocks"; }
+            d.bar.name(Component.text(d.goal, NamedTextColor.YELLOW).append(Component.text("   " + tail, NamedTextColor.WHITE)));
+        }
+    }
     private void refresh(Player p) {
         if (!p.isOnline()) return;
         PD d = pd(p); String g = goalOf(p); boolean last = g.startsWith("\u0001"); if (last) g = g.substring(1);
@@ -332,6 +354,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         }
         if (g.equals(d.goal) && d.bar != null) return;
         boolean changed = !g.equals(d.goal) && !d.goal.isEmpty(); d.goal = g;
+        d.goalSince = System.currentTimeMillis(); d.goalAt = goalPlace(p);
         if (g.isEmpty() || d.flags.contains("_hidebar")) { if (d.bar != null) { p.hideBossBar(d.bar); d.bar = null; } return; }
         Component name = Component.text(g, NamedTextColor.YELLOW);
         if (d.bar == null) { d.bar = BossBar.bossBar(name, 1f, BossBar.Color.YELLOW, BossBar.Overlay.PROGRESS); } else d.bar.name(name);
@@ -426,6 +449,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         holdEffects();
         if (tickN % 4 == 0) { try { hideNames(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("names: " + ex); } }
         lookNames();
+        if (tickN % 2 == 0) { try { goalHints(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("hints: " + ex); } }
         if (tickN % 6 == 0) { try { watch(); } catch (Exception ex) { getLogger().warning("watch: " + ex); } }
         long now = System.currentTimeMillis();
         for (Live l : live.values()) {

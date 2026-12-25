@@ -209,83 +209,83 @@ tellings:
 
 # first match wins. {n:name} = a counter
 goals:
-  - {if: "!hal !met", text: "Talk to the warden in the court."}
-  - {if: "!met", text: "Find Tansy at the post room, beside the green."}
-  - {if: "bake !bread_done", text: "Bake three loaves for Marn."}
+  - {if: "!hal !met", text: "Talk to the warden in the court.", at: hal}
+  - {if: "!met", text: "Find Tansy at the post room, beside the green.", at: tansy}
+  - {if: "bake !bread_done", text: "Bake three loaves for Marn.", at: marn}
   - {if: "diamond_given !spent", text: "Spend your diamond at a stall on the green."}
-  - {if: "key_shown !door_tried", text: "Try your key in the door of Number Nine."}
+  - {if: "key_shown !door_tried", text: "Try your key in the door of Number Nine.", at: [-4364, 74, -2712]}
   # the hunt is a witness chain: the owner says where they last had it, a neighbour says where it ended up
-  - {if: "has:specs !ret_specs", text: "Take the spectacles back to Ned."}
-  - {if: "w_specs !ret_specs", text: "Ned's spectacles: the barrel in the hedge by the well."}
-  - {if: "o_specs !ret_specs", text: "Ask Marn at the bakery about Ned's spectacles."}
-  - {if: "!ret_specs", text: "Find Old Ned on the bench by the well."}
-  - {if: "has:pin !ret_pin", text: "Take the rolling pin back to Marn."}
-  - {if: "w_pin !ret_pin", text: "Marn's rolling pin: the barrel under the bridge."}
-  - {if: "o_pin !ret_pin", text: "Ask Dunstan at the mill about Marn's rolling pin."}
-  - {if: "!ret_pin", text: "Go back to Marn at the bakery."}
-  - {if: "has:scoop !ret_scoop", text: "Take the scoop back to Dunstan."}
-  - {if: "w_scoop !ret_scoop", text: "Dunstan's scoop: the barrel by the mill wheel."}
-  - {if: "!ret_scoop", text: "Ask Posy in the orchard about Dunstan's scoop."}
-  - {if: "has:dipper !ret_dipper", text: "Take the dipper back to Posy."}
-  - {if: "w_dipper !ret_dipper", text: "Posy's honey dipper: the barrel under the last hive."}
-  - {if: "o_dipper !ret_dipper", text: "Ask Tam on the jetty about Posy's honey dipper."}
-  - {if: "!ret_dipper", text: "Find Posy in the orchard, by the hives."}
-  - {if: "has:key !key_shown", text: "Take the key back to Tam."}
-  - {if: "w_key !key_shown", text: "Tam's key: take his boat to the willow on the island."}
-  - {if: "!key_shown", text: "Find Tam on the jetty at the mere."}
-  - {if: "!drawer_open", text: "Go back to Tansy at the post room."}
-  - {if: "!shard1", text: "Search the dead-letter drawer."}
-  - {if: "!at_crossway slept !corrie", text: "Ask at the hamlet stable about the road east."}
+  - {if: "has:specs !ret_specs", text: "Take the spectacles back to Ned.", at: ned}
+  - {if: "w_specs !ret_specs", text: "Ned's spectacles: the barrel in the hedge by the well.", at: [-4293, 65, -2630]}
+  - {if: "o_specs !ret_specs", text: "Ask Marn at the bakery about Ned's spectacles.", at: marn}
+  - {if: "!ret_specs", text: "Find Old Ned on the bench by the well.", at: ned}
+  - {if: "has:pin !ret_pin", text: "Take the rolling pin back to Marn.", at: marn}
+  - {if: "w_pin !ret_pin", text: "Marn's rolling pin: the barrel under the bridge.", at: [-4308, 64, -2578]}
+  - {if: "o_pin !ret_pin", text: "Ask Dunstan at the mill about Marn's rolling pin.", at: dunstan}
+  - {if: "!ret_pin", text: "Go back to Marn at the bakery.", at: marn}
+  - {if: "has:scoop !ret_scoop", text: "Take the scoop back to Dunstan.", at: dunstan}
+  - {if: "w_scoop !ret_scoop", text: "Dunstan's scoop: the barrel by the mill wheel.", at: [-4341, 65, -2591]}
+  - {if: "!ret_scoop", text: "Ask Posy in the orchard about Dunstan's scoop.", at: posy}
+  - {if: "has:dipper !ret_dipper", text: "Take the dipper back to Posy.", at: posy}
+  - {if: "w_dipper !ret_dipper", text: "Posy's honey dipper: the barrel under the last hive.", at: [-4234, 68, -2629]}
+  - {if: "o_dipper !ret_dipper", text: "Ask Tam on the jetty about Posy's honey dipper.", at: tam}
+  - {if: "!ret_dipper", text: "Find Posy in the orchard, by the hives.", at: posy}
+  - {if: "has:key !key_shown", text: "Take the key back to Tam.", at: tam}
+  - {if: "w_key !key_shown", text: "Tam's key: take his boat to the willow on the island.", at: [-4191, 65, -2518]}
+  - {if: "!key_shown", text: "Find Tam on the jetty at the mere.", at: tam}
+  - {if: "!drawer_open", text: "Go back to Tansy at the post room.", at: tansy}
+  - {if: "!shard1", text: "Search the dead-letter drawer.", at: [-4291, 65, -2666]}
+  - {if: "!at_crossway slept !corrie", text: "Ask at the hamlet stable about the road east.", at: corrie}
   - {if: "!at_crossway hamlet !slept", text: "Take the parcel and the map to Bram at Crossway. It is a long road. Sleep before the forest."}
   - {if: "!at_crossway", text: "Take the parcel and the map to Bram at Crossway."}
   - {if: "!trial", text: "Find someone in Crossway who knows maps."}
-  - {if: "!touched", text: "Put your hand on the Waystone."}
+  - {if: "!touched", text: "Put your hand on the Waystone.", at: [-185, 71, 225]}
   - {if: "!went", text: "Type /warp hollowmere."}
   - {if: "!trial_done", text: "Come home again: type /warp crossway."}
-  - {if: "!to_kingsfell", text: "Talk to Bram."}
+  - {if: "!to_kingsfell", text: "Talk to Bram.", at: bram}
   - {if: "!purse", text: "Take the Waygate to Kingsfell and find the market master."}
   - {if: "!ch2_done", text: "Warp back to Crossway."}
   - {if: "!at_eld", text: "The map points to Eldwood. Or go your own way."}
   - {if: "!isavel", text: "Ask around in Eldwood."}
   - {if: "!book5", text: "Follow the books. Each one names the next."}
   - {if: "!shard3", text: "Find the book that is on no shelf."}
-  - {if: "!ch3_done", text: "Talk to Isavel."}
-  - {if: "!at_dun", text: "Find the lamplighter under the mountain."}
+  - {if: "!ch3_done", text: "Talk to Isavel.", at: isavel}
+  - {if: "!at_dun", text: "Find the lamplighter under the mountain.", at: gritta}
   - {if: "!gritta", text: "Ask around in Dunmarrow."}
   - {if: "!dm5", text: "Take the broken road down. Light the lamps."}
   - {if: "!shard4", text: "Something is waiting on the bridge. Cross it."}
-  - {if: "!ch4_done", text: "Talk to Gritta."}
+  - {if: "!ch4_done", text: "Talk to Gritta.", at: gritta}
   - {if: "!at_aur", text: "The arrow points to Aurelwood. Or go your own way."}
   - {if: "!wren", text: "Ask around in Aurelwood."}
   - {if: "!shard5", text: "Light every lamp in the great tree with an arrow."}
-  - {if: "!ch5_done", text: "Talk to Wren."}
+  - {if: "!ch5_done", text: "Talk to Wren.", at: wren}
   - {if: "!at_wh", text: "Follow the river to the two stone kings."}
   - {if: "!jory", text: "Ask around in Watchhill."}
   - {if: "!shard6", text: "Take Jory's boat between the Twin Kings and go over the falls."}
-  - {if: "!ch6_done", text: "Talk to Jory."}
+  - {if: "!ch6_done", text: "Talk to Jory.", at: jory}
   - {if: "!at_hi", text: "Highmead has lit its beacons. Ride there."}
   - {if: "!rhoswen", text: "Ask around in Highmead."}
   - {if: "!shard7", text: "Ride the Gauntlet and bring back the rider who carries the luck."}
-  - {if: "!ch7_done", text: "Talk to Rhoswen."}
-  - {if: "!at_dw", text: "Ask Brannoc at Deepwall who hires the sell-swords."}
+  - {if: "!ch7_done", text: "Talk to Rhoswen.", at: rhoswen}
+  - {if: "!at_dw", text: "Ask Brannoc at Deepwall who hires the sell-swords.", at: brannoc}
   - {if: "!brannoc", text: "Ask around in Deepwall."}
   - {if: "!shard8", text: "Win the Deepwall tournament."}
-  - {if: "!ch8_done", text: "Talk to Brannoc."}
-  - {if: "!at_ir", text: "Find Locke at Ironspire."}
+  - {if: "!ch8_done", text: "Talk to Brannoc.", at: brannoc}
+  - {if: "!at_ir", text: "Find Locke at Ironspire.", at: fennick}
   - {if: "!fennick", text: "Ask around in Ironspire."}
   - {if: "!shard9", text: "Open the seven doors of Ironspire."}
-  - {if: "!ch9_done", text: "Talk to Fennick."}
+  - {if: "!ch9_done", text: "Talk to Fennick.", at: fennick}
   - {if: "!ranger", text: "Look for green marks on the old road east of Valcrest."}
   - {if: "!shard10", text: "Follow the green marks. Do not be seen."}
-  - {if: "!ch10_done", text: "Talk to Sable."}
-  - {if: "!at_val", text: "Warn the Marshal at Valcrest."}
+  - {if: "!ch10_done", text: "Talk to Sable.", at: sable}
+  - {if: "!at_val", text: "Warn the Marshal at Valcrest.", at: ione}
   - {if: "!ione", text: "Ask around in Valcrest."}
   - {if: "!shard11", text: "Hold the gate. Fall back when the Marshal calls it."}
-  - {if: "!ch11_done", text: "Talk to Ione."}
+  - {if: "!ch11_done", text: "Talk to Ione.", at: ione}
   - {if: "!shard12", text: "Follow your guide under Duskspire."}
   - {if: "!bram13", text: "Take the mountain road to the Ashen Gate."}
   - {if: "!shard13", text: "Break the Ashen Gate. Climb the mountain."}
-  - {if: "!ch13_done", text: "Take the shards to Ione."}
+  - {if: "!ch13_done", text: "Take the shards to Ione.", at: ione}
   - {if: "ch13_done", text: "The Silverhaven gate is open.", last: true}
 
 talk:
@@ -891,6 +891,8 @@ choices:
 bag-buttons:
   - {slot: 24, material: LECTERN, name: "Relic Stand", lore: ["For your home. Click to take it out.", "If you lose it, take it out again here."], cmd: "chronicle admin givestands {player}"}
   - {slot: 25, material: DARK_OAK_SIGN, name: "Fish Plaque", lore: ["For your home. Click to take it out.", "If you lose it, take it out again here."], cmd: "chronicle admin givestands {player}"}
+# a goal that has stood this many seconds without progress adds which way and how far to its place (goal `at:`); -1 = never
+hint-after-seconds: 240
 # ticks between the lines of one page of talk (20 = one second)
 line-ticks: 60
 hide-names: true
