@@ -769,7 +769,7 @@ talk:
       pages:
         - ["Bram sent you? Then you're honest or foolish. Either way."]
         - ["Diamonds. Not promises, not songs. Well. Sometimes songs. Stalls are open. A stall of your own comes later."]
-      do: ["givemat:DIAMOND*8", "flag:purse", "cmd:lp user {uuid} permission set essentials.warps.kingsfell-market true", "cmd:lp user {uuid} permission set essentials.warps.kingsfell true"]
+      do: ["givemat:DIAMOND*8", "flag:purse", "cmd:lp user {uuid} permission set essentials.warps.kingsfell-market true", "cmd:lp user {uuid} permission set essentials.warps.kingsfell true", "cmd:lp user {uuid} permission set essentials.warps.kingsfell-hideseek true"]
     - if: "purse"
       any: ["Spend it slowly. Or don't. I get it either way."]
     - any: ["Buying or looking? Looking is free. For now."]
@@ -885,13 +885,13 @@ triggers:
   - {type: discover, id: aurelwood, name: "Aurelwood", box: [-3550, 10950, -2890, 11550], warps: [aurelwood]}
   - {type: discover, id: watchhill, name: "Watchhill", box: [5627, 6301, 6017, 6831], warps: [watchhill]}
   - {type: discover, id: highmead, name: "Highmead", box: [12750, -150, 13750, 650], warps: [highmead, highmead-race, highmead-gauntlet, highmead-archery]}
-  - {type: discover, id: deepwall, name: "Deepwall", box: [-10260, -3460, -9790, -2970], warps: [deepwall, deepwall-arena, deepwall-harbour]}
+  - {type: discover, id: deepwall, name: "Deepwall", box: [-10260, -3460, -9790, -2970], warps: [deepwall, deepwall-arena, deepwall-harbour, deepwall-koth]}
   - {type: discover, id: ironspire, name: "Ironspire", box: [-400, 5650, 400, 6450], warps: [ironspire]}
   - {type: discover, id: valcrest, name: "Valcrest", box: [6550, 8000, 7450, 8900], warps: [valcrest, valcrest-crown, valcrest-siege, valcrest-spleef, valcrest-tntrun]}
   - {type: discover, id: duskspire, name: "Duskspire", box: [8315, 7865, 8845, 8295], warps: [duskspire]}
   - {type: discover, id: ashmar, name: "Ashmar", box: [9800, 7600, 10800, 8600], warps: [ashmar]}
   - {type: discover, id: gloomweald, name: "Gloomweald", box: [4200, -6800, 4800, -6200], warps: [gloomweald]}
-  - {type: discover, id: kingsfell, name: "Kingsfell", box: [7700, -9750, 8700, -8742], warps: [kingsfell, kingsfell-market]}
+  - {type: discover, id: kingsfell, name: "Kingsfell", box: [7700, -9750, 8700, -8742], warps: [kingsfell, kingsfell-market, kingsfell-hideseek]}
   - {type: discover, id: bellmarch, name: "Bellmarch", box: [8155, -8724, 8494, -8417], warps: [bellmarch]}
   - {type: discover, id: longwater, name: "Longwater", box: [7876, -7925, 8235, -7675], warps: [longwater]}
   - {type: discover, id: road-inn, name: "The Road Inn", box: [7176, 8704, 7216, 8744], warps: [road-inn]}
