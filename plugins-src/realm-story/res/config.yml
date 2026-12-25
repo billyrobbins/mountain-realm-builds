@@ -256,30 +256,30 @@ tellings:
 # first match wins. {n:name} = a counter
 goals:
   - {if: "!hal !met", text: "Talk to the warden in the court.", at: hal}
-  - {if: "!met", text: "Find Tansy at the post room, beside the green.", at: tansy}
+  - {if: "!met", text: "Find Tansy at the post room. North up the lane, at the far corner of the green.", at: tansy}
   - {if: "bake !bread_done", text: "Bake three loaves for Marn.", at: marn}
   - {if: "diamond_given !spent", text: "Spend your diamond at a stall on the green."}
-  - {if: "key_shown !door_tried", text: "Try your key in the door of Number Nine.", at: [-4364, 74, -2712]}
+  - {if: "key_shown !door_tried", text: "Try your key in the door of Number Nine, up the hill north-west of the green.", at: [-4364, 74, -2712]}
   # the hunt is a witness chain: the owner says where they last had it, a neighbour says where it ended up
   - {if: "has:specs !ret_specs", text: "Take the spectacles back to Ned.", at: ned}
-  - {if: "w_specs !ret_specs", text: "Ned's spectacles: the barrel in the hedge by the well.", at: [-4293, 65, -2630]}
-  - {if: "o_specs !ret_specs", text: "Ask Marn at the bakery about Ned's spectacles.", at: marn}
-  - {if: "!ret_specs", text: "Find Old Ned on the bench by the well.", at: ned}
+  - {if: "w_specs !ret_specs", text: "Ned's spectacles: the barrel in the hedge, just east of the well.", at: [-4293, 65, -2630]}
+  - {if: "o_specs !ret_specs", text: "Ask Marn about Ned's spectacles. The bakery, north-west of the green.", at: marn}
+  - {if: "!ret_specs", text: "Find Old Ned on the bench by the well, in the middle of the green.", at: ned}
   - {if: "has:pin !ret_pin", text: "Take the rolling pin back to Marn.", at: marn}
-  - {if: "w_pin !ret_pin", text: "Marn's rolling pin: the barrel under the bridge.", at: [-4308, 64, -2578]}
-  - {if: "o_pin !ret_pin", text: "Ask Dunstan at the mill about Marn's rolling pin.", at: dunstan}
-  - {if: "!ret_pin", text: "Go back to Marn at the bakery.", at: marn}
+  - {if: "w_pin !ret_pin", text: "Marn's rolling pin: the barrel under the bridge, south of the green.", at: [-4308, 64, -2578]}
+  - {if: "o_pin !ret_pin", text: "Ask Dunstan about Marn's rolling pin. The mill, south-west of the green.", at: dunstan}
+  - {if: "!ret_pin", text: "Go back to Marn at the bakery, north-west of the green.", at: marn}
   - {if: "has:scoop !ret_scoop", text: "Take the scoop back to Dunstan.", at: dunstan}
-  - {if: "w_scoop !ret_scoop", text: "Dunstan's scoop: the barrel by the mill wheel.", at: [-4341, 65, -2591]}
-  - {if: "!ret_scoop", text: "Ask Posy in the orchard about Dunstan's scoop.", at: posy}
+  - {if: "w_scoop !ret_scoop", text: "Dunstan's scoop: the barrel by the mill wheel, south-west of the green.", at: [-4341, 65, -2591]}
+  - {if: "!ret_scoop", text: "Ask Posy about Dunstan's scoop. The orchard, east of the green.", at: posy}
   - {if: "has:dipper !ret_dipper", text: "Take the dipper back to Posy.", at: posy}
-  - {if: "w_dipper !ret_dipper", text: "Posy's honey dipper: the barrel under the last hive.", at: [-4234, 68, -2629]}
-  - {if: "o_dipper !ret_dipper", text: "Ask Tam on the jetty about Posy's honey dipper.", at: tam}
-  - {if: "!ret_dipper", text: "Go back to Posy in the orchard.", at: posy}
+  - {if: "w_dipper !ret_dipper", text: "Posy's honey dipper: the barrel under the last hive, at the east end of the orchard.", at: [-4234, 68, -2629]}
+  - {if: "o_dipper !ret_dipper", text: "Ask Tam about Posy's honey dipper. The jetty on the mere, south-east of the green.", at: tam}
+  - {if: "!ret_dipper", text: "Go back to Posy in the orchard, east of the green.", at: posy}
   - {if: "has:key !key_shown", text: "Take the key back to Tam.", at: tam}
-  - {if: "w_key !key_shown", text: "Tam's key: take his boat to the willow on the island.", at: [-4191, 65, -2518]}
-  - {if: "!key_shown", text: "Go back to Tam on the jetty at the mere.", at: tam}
-  - {if: "!drawer_open", text: "Go back to Tansy at the post room.", at: tansy}
+  - {if: "w_key !key_shown", text: "Tam's key: take his boat to the willow on the island, east of the jetty.", at: [-4191, 65, -2518]}
+  - {if: "!key_shown", text: "Go back to Tam on the jetty at the mere, south-east of the green.", at: tam}
+  - {if: "!drawer_open", text: "Go back to Tansy at the post room, at the north-east corner of the green.", at: tansy}
   - {if: "!shard1", text: "Search the dead-letter drawer.", at: [-4291, 65, -2666]}
   - {if: "!at_crossway slept !corrie", text: "Ask at the hamlet stable about the road east.", at: corrie}
   - {if: "!at_crossway hamlet !slept", text: "Take the parcel and the map to Bram at Crossway. It is a long road. Sleep before the forest."}
@@ -337,7 +337,7 @@ goals:
 talk:
   hal:
     - if: "!hal !met"
-      pages: [["Morning! Came in off the road, did you? Nobody comes to Hollowmere on purpose.", "Nothing's happened here since the High King's crown was broken, and that was far away and long ago. We like it that way.", "If it's work and a bed you want, see Tansy Quillfoot at the post room, beside the green. Tell her Hal sent you."]]
+      pages: [["Morning! Came in off the road, did you? Nobody comes to Hollowmere on purpose.", "Nothing's happened here since the High King's crown was broken, and that was far away and long ago. We like it that way.", "If it's work and a bed you want, see Tansy Quillfoot at the post room. The lane from this gate runs north, straight to the green. She's at the far corner. Tell her Hal sent you."]]
       do: ["flag:hal"]
     - any: ["Still here? The post room's beside the green. She won't bite. Much."]
   tansy:
@@ -389,7 +389,7 @@ talk:
       pages: [["Ah. There you all are. I thought the village had gone blurry.", "And Marn looked upset this morning. Go back and ask her."]]
       do: ["take:specs", "flag:ret_specs", "inc:returned"]
     - if: "!ret_specs"
-      pages: [["My spectacles. I had them on at Marn's counter this morning, buying a bun. After that, the village went soft.", "Ask Marn. The bakery, just off the green."]]
+      pages: [["My spectacles. I had them on at Marn's counter this morning, buying a bun. After that, the village went soft.", "Ask Marn. The bakery, off the north-west corner of the green."]]
       do: ["flag:o_specs"]
     - any: ["I can see the hill again. It's still there. Good."]
   posy:
@@ -402,7 +402,7 @@ talk:
       pages: [["I took it back days ago! He was asleep, so I left it in the barrel by his wheel."]]
       do: ["flag:w_scoop"]
     - if: "ret_scoop !ret_dipper"
-      pages: [["My honey dipper's gone. Tam was round the hives yesterday with sticky fingers. He's on the jetty at the mere."]]
+      pages: [["My honey dipper's gone. Tam was round the hives yesterday with sticky fingers. He's on the jetty at the mere, south-east of the green."]]
       do: ["flag:o_dipper"]
     - if: "!ret_dipper"
       any: ["Slow hands near the hives."]
@@ -438,10 +438,10 @@ talk:
     - if: "!ret_specs"
       any: ["Hot trays. Don't lean."]
     - if: "!ret_pin"
-      pages: [["My rolling pin. I set it on the bridge rail while I fed the ducks, and then it wasn't there.", "Dunstan sees everything on that stream. The mill, by the big wheel."]]
+      pages: [["My rolling pin. I set it on the bridge rail while I fed the ducks, and then it wasn't there.", "Dunstan sees everything on that stream. The mill, south-west of the green, by the big wheel."]]
       do: ["flag:o_pin"]
     - if: "bake !bread_done n:bread>=3 mat:BREAD*2 !ret_scoop"
-      pages: [["Eat it outside the village. Nobody goes hungry inside one.", "One diamond. That's all the money there is in this realm. Nine make a block. Go and spend it on the green.", "And Dunstan's been grumbling all morning. His grain scoop's gone, and Posy had it last. She's in the orchard, by the hives."]]
+      pages: [["Eat it outside the village. Nobody goes hungry inside one.", "One diamond. That's all the money there is in this realm. Nine make a block. Go and spend it on the green.", "And Dunstan's been grumbling all morning. His grain scoop's gone, and Posy had it last. She's in the orchard east of the green, by the hives."]]
       do: ["takemat:BREAD*2", "flag:bread_done", "givemat:DIAMOND*1", "flag:diamond_given"]
     - if: "bake !bread_done n:bread>=3 mat:BREAD*2"
       pages: [["Eat it outside the village. Nobody goes hungry inside one.", "One diamond. That's all the money there is in this realm. Nine make a block. Go and spend it on the green."]]
