@@ -95,6 +95,8 @@ public final class RealmStory extends JavaPlugin implements Listener {
         for (String id : new ArrayList<>(live.keySet())) despawn(id);
         for (Horse h : ponies.values()) try { h.remove(); } catch (Exception ignored) { }
         ponies.clear();
+        for (Horse h : steeds.values()) try { h.remove(); } catch (Exception ignored) { }
+        steeds.clear();
         for (Map.Entry<UUID, PD> e : pds.entrySet()) { save(e.getKey(), e.getValue()); Player p = Bukkit.getPlayer(e.getKey()); if (p != null && e.getValue().bar != null) p.hideBossBar(e.getValue().bar); }
     }
 
@@ -214,6 +216,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         ConfigurationSection s = getConfig().getConfigurationSection("items." + id); if (s == null) return null;
         Material m = mat(s.getString("material", "PAPER")); if (m == null) m = Material.PAPER;
         ItemStack it = new ItemStack(m, Math.max(1, s.getInt("amount", 1))); ItemMeta im = it.getItemMeta();
+        if (s.isString("color") && im instanceof org.bukkit.inventory.meta.LeatherArmorMeta lm) { try { lm.setColor(org.bukkit.Color.fromRGB(Integer.parseInt(s.getString("color"), 16))); } catch (Exception ex) { getLogger().warning("colour for " + id + ": " + ex); } }
         if (s.isString("model")) { try { im.setItemModel(NamespacedKey.fromString(s.getString("model"))); } catch (Throwable ex) { getLogger().warning("item model for " + id + ": " + ex); } }
         ConfigurationSection en = s.getConfigurationSection("enchants");
         if (en != null) for (String k : en.getKeys(false)) { org.bukkit.enchantments.Enchantment e = Registry.ENCHANTMENT.get(NamespacedKey.minecraft(k.toLowerCase(Locale.ROOT))); if (e != null) im.addEnchant(e, en.getInt(k, 1), true); else getLogger().warning("Unknown enchantment " + k + " on item " + id); }
@@ -238,6 +241,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
                     case "inc" -> { d.n.merge(v, 1, Integer::sum); d.dirty = true; }
                     case "give" -> { if (bagSlot(v) >= 0) { d.flags.add("own_" + v); d.dirty = true; if (countItem(p, v) > 0) break; } ItemStack s = makeItem(v); if (s != null) giveStack(p, s); }
                     case "take" -> takeItem(p, v, 64);
+                    case "steal" -> { takeItem(p, v, 64); d.bag.remove(v); d.dirty = true; }
                     case "givemat" -> { String[] x = v.split("\\*"); Material m = mat(x[0]); if (m != null) giveStack(p, new ItemStack(m, x.length > 1 ? Integer.parseInt(x[1]) : 1)); }
                     case "takemat" -> { String[] x = v.split("\\*"); Material m = mat(x[0]); if (m != null) takeMat(p, m, x.length > 1 ? Integer.parseInt(x[1]) : 1); }
                     case "giveifnone" -> { if (getConfig().isConfigurationSection("items." + v)) { if (countItem(p, v) == 0) { ItemStack s = makeItem(v); if (s != null) giveStack(p, s); } } else { Material m = mat(v); if (m != null && countMat(p, m) == 0) giveStack(p, new ItemStack(m)); } }
@@ -677,8 +681,11 @@ public final class RealmStory extends JavaPlugin implements Listener {
     }
     @EventHandler(ignoreCancelled = true) public void onLockDrop(PlayerDropItemEvent e) { if (locked(e.getItemDrop().getItemStack())) e.setCancelled(true); }
     @EventHandler(ignoreCancelled = true) public void onLockFrame(PlayerInteractEntityEvent e) {
+        ItemStack inHand = e.getPlayer().getInventory().getItem(e.getHand());
+        // a keepsake saddle must never end up on somebody's pig: with it in hand, only your own horse can be clicked
+        if (inHand != null && inHand.getType() == Material.SADDLE && locked(inHand) && !e.getPlayer().getUniqueId().equals(ponyOwner(e.getRightClicked()))) { e.setCancelled(true); return; }
         if (!(e.getRightClicked() instanceof ItemFrame) && !(e.getRightClicked() instanceof ArmorStand)) return;
-        if (locked(e.getPlayer().getInventory().getItem(e.getHand()))) e.setCancelled(true);
+        if (locked(inHand)) e.setCancelled(true);
     }
     @EventHandler(ignoreCancelled = true) public void onLockStand(PlayerArmorStandManipulateEvent e) { if (locked(e.getPlayerItem())) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.HIGH) public void onLockDeath(org.bukkit.event.entity.PlayerDeathEvent e) {
@@ -694,8 +701,37 @@ public final class RealmStory extends JavaPlugin implements Listener {
         int max = s.getType().getMaxDurability(); if (max <= 1) return;
         int room = max - 1 - dm.getDamage(); if (e.getDamage() >= room) { if (room <= 0) e.setCancelled(true); else e.setDamage(room); }
     }
+    // ---------- a horse of your own (the saddle keepsake calls her and sends her away) ----------
+    private final Map<UUID, Horse> steeds = new HashMap<>();
+    private void steed(Player p) {
+        Horse old = steeds.get(p.getUniqueId());
+        if (old != null && old.isValid()) {
+            if (old.getWorld().equals(p.getWorld()) && old.getLocation().distanceSquared(p.getLocation()) <= 64) { steeds.remove(p.getUniqueId()); old.eject(); old.remove(); p.playSound(p.getLocation(), Sound.ENTITY_HORSE_BREATHE, 1f, 1f); }
+            else { old.eject(); old.teleport(p.getLocation()); p.playSound(p.getLocation(), Sound.ENTITY_HORSE_AMBIENT, 1f, 1f); }
+            return;
+        }
+        ConfigurationSection c = getConfig().getConfigurationSection("steed");
+        double speed = c == null ? 0.28 : c.getDouble("speed", 0.28), jump = c == null ? 0.8 : c.getDouble("jump", 0.8);
+        try {
+            Horse h = p.getWorld().spawn(p.getLocation(), Horse.class, x -> {
+                x.setPersistent(false); x.getPersistentDataContainer().set(PONY, PersistentDataType.STRING, p.getUniqueId().toString());
+                x.setAdult(); x.setBreed(false); x.setTamed(true); x.setOwner(p); x.setInvulnerable(true); x.setRemoveWhenFarAway(false);
+                x.setColor(Horse.Color.CHESTNUT); x.setStyle(Horse.Style.WHITE);
+                AttributeInstance sp = x.getAttribute(Attribute.MOVEMENT_SPEED); if (sp != null) sp.setBaseValue(speed);
+                AttributeInstance jp = x.getAttribute(Attribute.JUMP_STRENGTH); if (jp != null) jp.setBaseValue(jump);
+                x.getInventory().setSaddle(new ItemStack(Material.SADDLE));
+            });
+            steeds.put(p.getUniqueId(), h); p.playSound(p.getLocation(), Sound.ENTITY_HORSE_AMBIENT, 1f, 1f);
+        } catch (Throwable t) { getLogger().warning("Could not bring the horse for " + p.getName() + ": " + t); }
+    }
     @EventHandler(priority = EventPriority.LOW) public void onBagUse(PlayerInteractEvent e) {
         if (e.getHand() != EquipmentSlot.HAND || (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK)) return;
+        String used = itemId(e.getItem());
+        if (used != null && !(e.getAction() == Action.RIGHT_CLICK_BLOCK && e.getClickedBlock() != null && e.getClickedBlock().getType().isInteractable() && !e.getPlayer().isSneaking())) {
+            String use = getConfig().getString("items." + used + ".use");
+            if ("steed".equals(use)) { e.setCancelled(true); steed(e.getPlayer()); return; }
+            if ("enderchest".equals(use)) { e.setCancelled(true); e.getPlayer().openInventory(e.getPlayer().getEnderChest()); e.getPlayer().playSound(e.getPlayer().getLocation(), Sound.BLOCK_ENDER_CHEST_OPEN, 0.8f, 1f); return; }
+        }
         if (!"bag".equals(itemId(e.getItem()))) return;
         if (e.getAction() == Action.RIGHT_CLICK_BLOCK && e.getClickedBlock() != null && e.getClickedBlock().getType().isInteractable() && !e.getPlayer().isSneaking()) return;
         e.setCancelled(true); refreshModels(e.getPlayer()); openBag(e.getPlayer());
@@ -818,7 +854,8 @@ public final class RealmStory extends JavaPlugin implements Listener {
             if ((pd(p).flags.contains("met") || p.getFirstPlayed() < getConfig().getLong("installed-at")) && countItem(p, "bag") == 0) { ItemStack bagItem = makeItem("bag"); if (bagItem != null) giveStack(p, bagItem); }
         }, 30L);
     }
-    @EventHandler public void onQuit(PlayerQuitEvent e) { UUID u = e.getPlayer().getUniqueId(); leaveCompany(u, true); Horse ph = ponies.remove(u); if (ph != null) try { ph.eject(); ph.remove(); } catch (Exception ignored) { } PD d = pds.remove(u); if (d != null) { save(u, d); } }
+    @EventHandler public void onQuit(PlayerQuitEvent e) { UUID u = e.getPlayer().getUniqueId(); leaveCompany(u, true); Horse sh = steeds.remove(u); if (sh != null) try { sh.eject(); sh.remove(); } catch (Exception ignored) { }
+        Horse ph = ponies.remove(u); if (ph != null) try { ph.eject(); ph.remove(); } catch (Exception ignored) { } PD d = pds.remove(u); if (d != null) { save(u, d); } }
 
     // ---------- commands ----------
     @Override public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {

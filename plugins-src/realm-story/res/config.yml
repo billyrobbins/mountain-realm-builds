@@ -170,10 +170,13 @@ items:
   listener: {material: BOW, name: "Listener", lore: ["Wren's bow. It pulls a little left."], enchants: {power: 2, unbreaking: 1}, bag-slot: 5, keeper: "Wren Ashgrove"}
   ferryboots: {material: LEATHER_BOOTS, name: "Ferryman's Boots", enchants: {feather_falling: 3, depth_strider: 1}, bag-slot: 6, keeper: "Jory Pell"}
   champshield: {material: SHIELD, name: "Champion's Shield", lore: ["It's dented. Leave the dents."], enchants: {unbreaking: 2}, bag-slot: 7, keeper: "Brannoc Reed"}
-  hood: {material: LEATHER_HELMET, name: "Ranger's Hood", enchants: {unbreaking: 2}, bag-slot: 8, keeper: "Sable"}
+  hood: {material: LEATHER_HELMET, name: "Ranger's Hood", color: "2f5a32", enchants: {unbreaking: 2}, bag-slot: 8, keeper: "Sable"}
   spyglass: {material: SPYGLASS, name: "Ranger's Spyglass", bag-slot: 17, keeper: "Sable"}
   token: {material: TOTEM_OF_UNDYING, name: "The Marshal's Token", lore: ["Once. It works once."], bag-slot: 16, keeper: "Ione Castellan"}
   blade: {material: DIAMOND_SWORD, name: "Guardsman's Blade", lore: ["He will not need it. You might."], enchants: {smite: 3, unbreaking: 2}, bag-slot: 18, keeper: "The Three"}
+  saddle: {material: SADDLE, name: "Rider's Saddle", lore: ["She's yours. Name her yourself.", "Right-click to call your horse, or to send her home."], use: steed, bag-slot: 19, keeper: "Rhoswen Hart"}
+  strongbox: {material: ENDER_CHEST, name: "Locke's Strongbox", lore: ["It opens for you and nobody else.", "Right-click to open."], use: enderchest, bag-slot: 20, keeper: "Fennick Locke"}
+  trophy: {material: NETHER_STAR, name: "Dawnsilver Trophy", lore: ["For the one who broke the crown."], bag-slot: 26, keeper: "Ione Castellan"}
   seal: {material: GOLD_NUGGET, name: "Wayfarer's Seal", glint: true, bag-slot: 2, keeper: "Bram Holloway"}
 
 # where a player's compass needle points: the gate of the next capital in their story. First match wins.
@@ -559,8 +562,8 @@ talk:
       pages: [["You can ride? Then you're with me. We ride now. Ask me why on the way."]]
     - if: "shard7 !ch7_done"
       pages:
-        - ["Those raiders wore arena colours. Sell-swords from the Deepwall pits. Ask Brannoc who hires them."]
-      do: ["flag:ch7_done", "cmd:hub unlock {player} deep", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+        - ["Those raiders wore arena colours. Sell-swords from the Deepwall pits. Ask Brannoc who hires them.", "She's yours. Name her yourself. I named the last one and regretted it."]
+      do: ["flag:ch7_done", "give:saddle", "cmd:hub unlock {player} deep", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
     - if: "ch7_done"
       any: ["Late is a word other people use about us."]
   regular:
@@ -599,8 +602,8 @@ talk:
       pages: [["Seven doors, and my family kept the instructions for six. Good luck."]]
     - if: "shard9 !ch9_done"
       pages:
-        - ["There's a green mark scratched on the top sill. Rangers leave those. I've seen the same on the old road east of Valcrest."]
-      do: ["flag:ch9_done", "cmd:hub unlock {player} val", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+        - ["There's a green mark scratched on the top sill. Rangers leave those. I've seen the same on the old road east of Valcrest.", "It opens for you and nobody else. I have checked. Repeatedly."]
+      do: ["flag:ch9_done", "give:strongbox", "cmd:hub unlock {player} val", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
     - if: "ch9_done"
       any: ["I liked it better when it was a story."]
   ranger:
@@ -652,7 +655,7 @@ talk:
         - ["Once. It works once. Do not make me regret it."]
       do: ["flag:ch11_done", "give:token", "wait:60", "voice:It knows the way. Under. Not the stair. It will show, if it is let.", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
     - if: "shard13 !ch13_done"
-      do: ["tell:Ione takes the shards without a word and sets them into the empty throne, with your name.", "wait:60", "say:ione:Nobody sits there. Now nobody can.", "flag:ch13_done", "cmd:hub unlock {player} silver", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+      do: ["tell:Ione takes the shards without a word and sets them into the empty throne, with your name.", "wait:60", "say:ione:Nobody sits there. Now nobody can.", "flag:ch13_done", "give:trophy", "cmd:hub unlock {player} silver", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
     - if: "ch11_done"
       any: ["Nobody sits there."]
   guard:
@@ -847,11 +850,13 @@ watch:
     if: "gritta"
     flag: dm5
     do: ["tell:On Gritta's rack by the bridge, a lamplighter's kit. It is yours now.", "give:kit_helm", "give:kit_chest", "give:kit_legs", "give:kit_boots", "give:kit_shield", "give:kit_sword", "give:kit_bow", "givemat:ARROW*48", "give:kit_heal", "give:kit_heal", "give:kit_heal", "give:kit_heal", "givemat:GOLDEN_APPLE*2", "givemat:MILK_BUCKET", "sound:ITEM_ARMOR_EQUIP_IRON"]
+  # the Wretch (moment 2): partway down he takes the scrap of map and runs; it is in his nest with the shard
+  - {file: "DunmarrowTrials/records.yml", path: "players.{uuid}.done", min: 2, if: "gritta has:map", flag: robbed, do: ["wait:60", "sound:ENTITY_ITEM_PICKUP", "steal:map", "tell:Something small and quick is at your bag. Then it is gone into the dark, and so is your scrap of map."]}
   - file: "DunmarrowTrials/records.yml"
     path: "players.{uuid}.shard"
     if: "dm5"
     flag: shard4
-    do: ["wait:100", "tell:A nest. Chips of white stone everywhere: noses, fingers, the points of little crowns. Every piece has been broken off a statue of the same man.", "wait:100", "telling:dunmarrow"]
+    do: ["wait:100", "tell:A nest. Chips of white stone everywhere: noses, fingers, the points of little crowns. Every piece has been broken off a statue of the same man.", "wait:100", "telling:dunmarrow", "wait:80", "give:map", "tell:Under the chips of stone, folded small: your scrap of map."]
 
   # chapters 5 to 11: each game awards its Chronicle shard; the story hears it here (after the keeper has been spoken to)
   - {file: "Chronicle/data.yml", path: "players.{uuid}.shards.aurelwood", if: "wren", flag: shard5, do: ["wait:60", "telling:aurelwood"]}
@@ -893,6 +898,8 @@ bag-buttons:
   - {slot: 25, material: DARK_OAK_SIGN, name: "Fish Plaque", lore: ["For your home. Click to take it out.", "If you lose it, take it out again here."], cmd: "chronicle admin givestands {player}"}
 # a goal that has stood this many seconds without progress adds which way and how far to its place (goal `at:`); -1 = never
 hint-after-seconds: 240
+# the horse a player calls with the saddle keepsake
+steed: {speed: 0.28, jump: 0.8}
 # ticks between the lines of one page of talk (20 = one second)
 line-ticks: 60
 hide-names: true
