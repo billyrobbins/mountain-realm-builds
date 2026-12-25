@@ -147,11 +147,11 @@ public class AshmarRaid extends JavaPlugin implements Listener {
     Set<String> storyFlags(UUID id) { File f = new File(getDataFolder().getParentFile(), "RealmStory/players/" + id + ".yml"); return f.exists() ? new HashSet<>(YamlConfiguration.loadConfiguration(f).getStringList("flags")) : new HashSet<>(); }
 
     // ---------------------------------------------------------------- start and stop
-    /** The player's RealmStory company (plugins/RealmStory/companies.yml, members.<uuid>), or null when they have none. */
+    /** The player's RealmStory company (plugins/RealmStory/companies.yml, members.<uuid> = list of member uuids) as one string, or null when they have none. */
     String companyId(java.util.UUID id) {
         if (!getConfig().getBoolean("use-companies", true)) return null;
         try { java.io.File f = new java.io.File(getDataFolder().getParentFile(), "RealmStory/companies.yml"); if (!f.isFile()) return null;
-            Object v = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(f).get("members." + id); return v == null ? null : String.valueOf(v);
+            java.util.List<String> v = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(f).getStringList("members." + id); return v.isEmpty() ? null : String.join(",", v);
         } catch (Exception e) { return null; }
     }
 
@@ -165,7 +165,7 @@ public class AshmarRaid extends JavaPlugin implements Listener {
         party.clear(); checkpoint.clear(); atDoor.clear(); voiceSaid.clear();
         int cap = Math.max(1, getConfig().getInt("max-players", 4)); party.add(leader.getUniqueId());
         String mine = companyId(leader.getUniqueId());   // RealmStory company, if the leader has one: only its members come along
-        for (Player p : w.getPlayers()) if (p != leader && party.size() < cap && hd(p.getLocation(), camp) <= r && (mine == null || mine.equals(companyId(p.getUniqueId())))) party.add(p.getUniqueId());
+        for (Player p : w.getPlayers()) if (p != leader && party.size() < cap && hd(p.getLocation(), camp) <= r && (mine == null || mine.contains(p.getUniqueId().toString()))) party.add(p.getUniqueId());
         scale = 1 + d("per-extra-player", 0.6) * (party.size() - 1);
         Arrays.fill(campOn, false); Arrays.fill(campDone, false); hallOn = false; throneSaid = false; doorTimer = -1; hallGuards.clear();
         startMs = System.currentTimeMillis(); age = 0;
