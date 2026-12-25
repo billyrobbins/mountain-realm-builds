@@ -146,6 +146,7 @@ public final class ValcrestDefence extends JavaPlugin implements Listener {
         Beat beat = Beat.MUSTER; int t; int pause; boolean restart;
         double gate; int leaks; Mob captain; boolean captainCalled; BlockDisplay ram; BossBar bar;
         int wp; Location lastAt; int stuck;
+        long began; int size;
         boolean ramOut;
         List<Player> online() { List<Player> l = new ArrayList<>(); for (UUID u : players) { Player p = Bukkit.getPlayer(u); if (p != null && p.isOnline()) l.add(p); } return l; }
         List<Player> fighting() { List<Player> l = new ArrayList<>(); for (Player p : online()) if (p.getWorld() == battle && !p.isDead()) l.add(p); return l; }
@@ -268,6 +269,7 @@ public final class ValcrestDefence extends JavaPlugin implements Listener {
                 if (r.t >= 0) {
                     if (r.online().isEmpty()) { run = null; return; }
                     for (Player p : r.online()) enter(p);
+                    r.began = System.currentTimeMillis(); r.size = r.players.size();
                     begin(Beat.GATE, false);
                 }
             }
@@ -585,7 +587,11 @@ public final class ValcrestDefence extends JavaPlugin implements Listener {
         World main = Bukkit.getWorld(getConfig().getString("main-world", "world"));
         for (Player p : ps) if (main != null && p.getWorld() == battle) { p.setFallDistance(0); p.teleport(locOf(main, "return")); }
         if (won) {
+            // times are kept on two boards: alone, and as a company
+            int secs = (int) ((System.currentTimeMillis() - r.began) / 1000); String board = r.size <= 1 ? "solo" : "company";
             for (Player p : ps) {
+                String k = "players." + p.getUniqueId() + ".best-" + board;
+                if (r.began > 0 && (!data().contains(k) || data().getInt(k) > secs)) data().set(k, secs);
                 data().set("players." + p.getUniqueId() + ".won", data().getInt("players." + p.getUniqueId() + ".won", 0) + 1);
                 data().set("players." + p.getUniqueId() + ".name", p.getName());
                 for (String c : getConfig().getStringList("win-commands")) Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("{player}", p.getName()).replace("{uuid}", p.getUniqueId().toString()));
