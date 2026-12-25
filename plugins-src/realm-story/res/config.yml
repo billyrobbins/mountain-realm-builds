@@ -467,7 +467,7 @@ talk:
       pages:
         - ["Oilcloth? That's my great-great-grandad's knot. He threw something over the falls and never said what."]
         - ["There's a ledge behind the water. Only one way to reach it. You go over. Left king says you'll be fine. He's never right."]
-      do: ["flag:jory"]
+      do: ["flag:jory", "cmd:falls allow {player}"]
     - if: "jory !shard6"
       pages: [["There's a ledge behind the water. Only one way to reach it. You go over. Left king says you'll be fine. He's never right."]]
     - if: "shard6 !ch6_done"
@@ -772,7 +772,7 @@ watch:
 
   # chapters 5 to 11: each game awards its Chronicle shard; the story hears it here (after the keeper has been spoken to)
   - {file: "Chronicle/data.yml", path: "players.{uuid}.shards.aurelwood", if: "wren", flag: shard5, do: ["wait:60", "telling:aurelwood"]}
-  - {file: "Chronicle/data.yml", path: "players.{uuid}.shards.watchhill", if: "jory", flag: shard6, do: ["wait:60", "telling:watchhill"]}
+  - {file: "WatchhillFalls/records.yml", path: "players.{uuid}.seen", min: 1, if: "jory", flag: shard6, do: ["wait:60", "telling:watchhill"]}
   - {file: "Chronicle/data.yml", path: "players.{uuid}.shards.highmead", if: "rhoswen", flag: shard7, do: ["wait:60", "telling:highmead"]}
   - {file: "DeepwallTournament/records.yml", path: "wins.{uuid}", min: 1, if: "brannoc", flag: shard8, do: ["tell:The champion's belt is yours. The stone in it is the shard."]}
   - {file: "IronspireEscape/records.yml", path: "players.{uuid}.cleared", min: 7, if: "fennick", flag: shard9, do: ["cmd:chronicle admin shard {player} ironspire", "tell:The crown's oath, as first sworn: BY THIS CROWN THE SWORN SHALL GO WHERE THE WEARER WILLS. Below, scratched later: Used once. Ashmar. The last day. Thirteen hosts, one will.", "wait:100", "telling:ironspire"]}
