@@ -88,7 +88,7 @@ characters:
   # ---- chapters 5 to 11 ----
   child: {name: "Child", at: [-3092.5, 70, 11279.5, 180], skin: goldenfolk_3, scale: 0.6}
   ropemaker: {name: "Ropemaker", at: [-3096.5, 70, 11279.5, 180], skin: goldenfolk_5, scale: 1.0, hand: STRING}
-  wren: {name: "Wren Ashgrove", at: [-3092.5, 82, 11228.5, 0], skin: goldenfolk_2, scale: 1.0, hand: BOW}
+  wren: {name: "Wren Ashgrove", at: [-3097.5, 82, 11228.5, 90], skin: goldenfolk_2, scale: 1.0, hand: BOW}
   fisherman: {name: "Fisherman", at: [5820.5, 64, 6338.5, 0], skin: lakefolk_2, scale: 1.0, hand: FISHING_ROD}
   boatmender: {name: "Boat-mender", at: [5822.5, 64, 6340.5, 180], skin: lakefolk_5, scale: 1.0, hand: OAK_PLANKS}
   jory: {name: "Jory Pell", at: [5812.5, 95, 6372.5, 180], skin: lakefolk_7, scale: 1.0, hand: LEAD}
@@ -468,9 +468,10 @@ talk:
       pages:
         - ["That's one of ours. Old. Whoever loosed it meant it to be found."]
         - ["Every year we shoot at the lamps in the great tree and nobody asks why. Light them all, bottom to top. Don't look at the mark. Listen for it."]
-      do: ["flag:wren"]
+      do: ["flag:wren", "cmd:lamps start {player}"]
     - if: "wren !shard5"
       pages: [["Every year we shoot at the lamps in the great tree and nobody asks why. Light them all, bottom to top. Don't look at the mark. Listen for it."]]
+      do: ["cmd:lamps start {player}"]
     - if: "shard5 !ch5_done"
       pages:
         - ["That wrapping is ferryman's oilcloth. Follow the river to the two stone kings and ask for Jory."]
