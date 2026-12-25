@@ -277,7 +277,7 @@ goals:
   - {if: "o_dipper !ret_dipper", text: "Ask Tam about Posy's honey dipper. The jetty on the mere, south-east of the green.", at: tam}
   - {if: "!ret_dipper", text: "Go back to Posy in the orchard, east of the green.", at: posy}
   - {if: "has:key !key_shown", text: "Take the key back to Tam.", at: tam}
-  - {if: "w_key !key_shown", text: "Tam's key: take his boat to the willow on the island, east of the jetty.", at: [-4191, 65, -2518]}
+  - {if: "w_key !key_shown", text: "Tam's key: take the boat by the jetty to the willow on the island, to the east.", at: [-4191, 65, -2518]}
   - {if: "!key_shown", text: "Go back to Tam on the jetty at the mere, south-east of the green.", at: tam}
   - {if: "!drawer_open", text: "Go back to Tansy at the post room, at the north-east corner of the green.", at: tansy}
   - {if: "!shard1", text: "Search the dead-letter drawer.", at: [-4291, 65, -2666]}
@@ -417,13 +417,12 @@ talk:
       pages: [["I only borrowed it. I put it back, honest, in the barrel under the last hive."]]
       do: ["flag:w_dipper"]
     - if: "ret_dipper !key_shown"
-      pages: [["I've lost something worse. Tansy gave me a key to carry, and a magpie had it off the jetty rail.", "They nest in the willow on the island. You need a boat to get under it. Take mine."]]
-      do: ["flag:w_key", "giveifnone:OAK_BOAT"]
+      pages: [["I've lost something worse. Tansy gave me a key to carry, and a magpie had it off the jetty rail.", "They nest in the willow on the island. You need a boat to get under it. Take mine. She's in the water, right here beside the jetty."]]
+      do: ["flag:w_key"]
     - if: "!key_shown"
       any: ["Fish aren't biting. They never are when you watch."]
-      do: ["giveifnone:OAK_BOAT"]
     - if: "key_shown !mat:OAK_BOAT"
-      any: ["Keep the boat as long as you like. Bring it back with a story."]
+      any: ["Going east? Here, a boat for your pack. You'll want it for the lake. Bring it back with a story."]
       do: ["giveifnone:OAK_BOAT"]
     - any: ["Keep the boat as long as you like. Bring it back with a story."]
   marn:
@@ -1064,6 +1063,9 @@ bag-buttons:
   - {slot: 25, material: DARK_OAK_SIGN, name: "Fish Plaque", lore: ["For your home. Click to take it out.", "If you lose it, take it out again here."], cmd: "chronicle admin givestands {player}"}
 # a goal that has stood this many seconds without progress adds which way and how far to its place (goal `at:`); -1 = never
 # ripe crops a player may cut inside a box although the zone is protected: one item to the player, the crop is replanted and stands ripe again after regrow-seconds
+# boats kept waiting in the water; a new one appears when one is taken
+moor:
+  - {at: [-4236.5, 62.6, -2510.5, 90], type: OAK_BOAT}
 harvest:
   - {box: [-4900, -2900, -4100, -2100], material: WHEAT, give: WHEAT, if: "bake !bread_done !mat:WHEAT*12 !n:bread>=3", else-if: "bake !bread_done", else: "That is plenty for three loaves. Leave the rest for the village.", regrow-seconds: 60}
 hint-after-seconds: 120

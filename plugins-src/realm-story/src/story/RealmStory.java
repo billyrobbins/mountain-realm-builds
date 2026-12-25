@@ -373,6 +373,29 @@ public final class RealmStory extends JavaPlugin implements Listener {
             d.bar.name(Component.text(d.goal, NamedTextColor.YELLOW).append(Component.text("   " + tail, NamedTextColor.WHITE)));
         }
     }
+    /** moor: a boat kept waiting at a mooring. A new one appears when it has been taken; taken ones left empty away from the mooring are cleared after two minutes. */
+    private final Map<UUID, Long> strayBoats = new HashMap<>();
+    private void moorings() {
+        World w = Bukkit.getWorld(worldName); if (w == null) return; long now = System.currentTimeMillis();
+        for (Map<?, ?> m : getConfig().getMapList("moor")) {
+            if (!(m.get("at") instanceof List<?> at) || at.size() < 3) continue;
+            double x = num(at.get(0)), y = num(at.get(1)), z = num(at.get(2)); float yaw = at.size() > 3 ? (float) num(at.get(3)) : 0f;
+            if (!w.isChunkLoaded((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4)) continue;
+            Location l = new Location(w, x, y, z, yaw, 0f); boolean have = false;
+            for (Entity e : w.getNearbyEntities(l, 4, 3, 4)) if (e instanceof Boat) { have = true; break; }
+            if (have) continue;
+            EntityType et; try { et = EntityType.valueOf(m.get("type") != null ? str(m.get("type")).toUpperCase(Locale.ROOT) : "OAK_BOAT"); } catch (Exception ex) { continue; }
+            Entity bt = w.spawnEntity(l, et); bt.setPersistent(false); bt.addScoreboardTag("story_moor"); bt.setRotation(yaw, 0f);
+        }
+        for (Entity e : w.getEntitiesByClass(Boat.class)) {
+            if (!e.getScoreboardTags().contains("story_moor")) continue;
+            boolean home = false;
+            for (Map<?, ?> m : getConfig().getMapList("moor")) if (m.get("at") instanceof List<?> at && at.size() >= 3 && Math.abs(e.getLocation().getX() - num(at.get(0))) <= 4 && Math.abs(e.getLocation().getZ() - num(at.get(2))) <= 4) home = true;
+            if (home || !e.getPassengers().isEmpty()) { strayBoats.remove(e.getUniqueId()); continue; }
+            Long since = strayBoats.putIfAbsent(e.getUniqueId(), now);
+            if (since != null && now - since > 120000L) { e.remove(); strayBoats.remove(e.getUniqueId()); }
+        }
+    }
     /** the goal's dot on the locator bar: an unseen marker at the goal that only this player is shown */
     private void placeWp(Player p, PD d) {
         if (d.wp != null && d.wp.isValid() && d.wpAt == d.goalAt) return;
@@ -609,6 +632,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         holdEffects();
         if (tickN % 4 == 0) { try { hideNames(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("names: " + ex); } }
         lookNames();
+        if (tickN % 10 == 0) { try { moorings(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("moor: " + ex); } }
         if (tickN % 2 == 0) { try { goalHints(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("hints: " + ex); } }
         if (tickN % 6 == 0) { try { watch(); } catch (Exception ex) { getLogger().warning("watch: " + ex); } }
         try { trails(); } catch (Exception ex) { /* a bad particle name must not stop the story */ }
