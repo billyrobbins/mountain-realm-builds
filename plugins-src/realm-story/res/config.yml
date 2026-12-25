@@ -1063,6 +1063,41 @@ bag-buttons:
   - {slot: 25, material: DARK_OAK_SIGN, name: "Fish Plaque", lore: ["For your home. Click to take it out.", "If you lose it, take it out again here."], cmd: "chronicle admin givestands {player}"}
 # a goal that has stood this many seconds without progress adds which way and how far to its place (goal `at:`); -1 = never
 # ripe crops a player may cut inside a box although the zone is protected: one item to the player, the crop is replanted and stands ripe again after regrow-seconds
+# one extra line per character, said once after whatever they had to say; `if` holds it back (keepers: until their chapter is done)
+asides:
+  corrie: {line: "They say there's a city in the south with a throne nobody's allowed to sit on. Biscuit wouldn't mind a sit.", if: "corrie"}
+  marta: {line: "Travellers off the Eldwood road always whisper. It's a library with a town round it. They say the falls there keep secrets better than people do.", if: "at_crossway"}
+  bram: {line: "Thirteen marks on your scrap. I've drawn every road in this realm and I only know twelve of those places. That bothers me.", if: "ch2_done"}
+  durra: {line: "The folk under Dunmarrow say they forged the old king's crown. Ask them how it broke and they go quiet. Quiet is bad for business.", if: "purse"}
+  gardener: {line: "Under the mountain to the south they light lamps in the deep for somebody who never came back. Every night. I can't tell if that's hope or stubbornness."}
+  scribe: {line: "We keep a map of every hold in the realm. There is a hole in it, east of the white city. Not torn. Burned, and very neatly."}
+  isavel: {line: "Every hold tells the last day differently. I used to think that was carelessness. Collect a few, and see what you think.", if: "ch3_done"}
+  miner: {line: "The wood-folk of Aurelwood shoot at lamps in a tree every year. A thousand years, and nobody's hit the top one. And they call us stubborn."}
+  cook: {line: "My brother went west to fight in the Deepwall pits. He writes that the champion never loses and never smiles. Sounds like home."}
+  gritta: {line: "Whatever lives down here isn't the worst of it. It was running from something too. I've seen it look east.", if: "ch4_done"}
+  child: {line: "If you follow the river far enough there are two kings made of rock, taller than our tree. My sister says they blink. They don't. I think."}
+  ropemaker: {line: "I sell rope to the tower at Ironspire. Miles of it. Seven doors up there nobody can open, and still they order rope. For what?"}
+  wren: {line: "There are archers in the east who never miss and never show themselves. I have heard them shoot. I would like to meet one before I die.", if: "ch5_done"}
+  fisherman: {line: "Past the falls the river runs on to a white city on a hill. Four walls, one inside the next. I sold a pike there once. They paid me to leave."}
+  boatmender: {line: "The horse-folk of Highmead come down to water their herds. They don't talk to us. They haven't talked to anyone much since the last day."}
+  jory: {line: "Left king looks west, right king looks east. Whoever carved them wanted one of them watching Ashmar. Right king says he's tired of it.", if: "ch6_done"}
+  stableboy: {line: "There's a wall in the west so thick they built an arena inside it. I'm going when I'm big. Mum says I'm not."}
+  oldrider: {line: "I've ridden past the black tower at Ironspire. There are lights at the top every night, and nobody's climbed up there in a hundred years."}
+  rhoswen: {line: "One day somebody will ride east to Ashmar and finish this. When they do, they'll want riders. Tell them we will not be late.", if: "ch7_done"}
+  regular: {line: "Best night I ever saw wasn't here. Valcrest, at the gate, when I was a boy. Nothing came. They stood ready till dawn anyway. That's a city."}
+  armourer: {line: "I get orders from the east for armour with no measurements. Just 'man-sized'. Paid in advance. I don't ask."}
+  brannoc: {line: "There's a pale city under Duskspire where three captains have stood watch since the last day. Nobody ever relieved them. Think about that when you're tired.", if: "ch8_done"}
+  apprentice: {line: "Master Locke made a lock once for the rangers. They paid, took it, and nobody's ever seen the door it went on. Or the rangers."}
+  porter: {line: "From the top on a clear day you can see smoke in the east. Cinderpeak. It's been smoking since the last day and it has never once gone out."}
+  fennick: {line: "My family made the throne room doors at Valcrest. They were built to open for one person. I have always wondered who they are waiting for.", if: "ch9_done"}
+  ranger: {line: "There's a pale tower down the Dusk road. Our patrols go round it. Even the birds go round it."}
+  sable: {line: "Past Duskspire the land is ash. We watch its border. In a thousand years nothing has come out. I do not find that comforting.", if: "ch10_done"}
+  sergeant: {line: "The Dusk road's been closed since my grandfather's day. We still post a guard on it. Guess who's drawn it this week."}
+  cleaner: {line: "Thirteen statues of him, one in every hold. I've seen four. Somebody has been chipping bits off them. Who would do that to a hero?"}
+  ione: {line: "Beyond Duskspire there is a gate nobody has opened from this side. If you mean to, tell me first. I will not have you go alone.", if: "ch11_done"}
+  dusk1: {line: "On clear nights you can see the mountain burning. We don't look. The Three look. They never stop looking."}
+  dusk2: {line: "They say there's a harbour in the far west with white ships, waiting for something to be over. I'd like to see anything white."}
+  bram-camp: {line: "I've drawn the thirteenth mark at last. Do you know what's past it on every old map? Nothing. They just stopped drawing.", if: "shard12"}
 # boats kept waiting in the water; a new one appears when one is taken
 moor:
   - {at: [-4236.5, 62.6, -2510.5, 90], type: OAK_BOAT}

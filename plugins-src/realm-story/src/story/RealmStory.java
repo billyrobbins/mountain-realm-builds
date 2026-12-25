@@ -699,15 +699,28 @@ public final class RealmStory extends JavaPlugin implements Listener {
             if (st == null) return;
         }
         Rule r = rules.get(st[0]);
-        if (!r.any.isEmpty()) { int ai; if (r.turn) { String tk = "turn_" + c.talkAs + "_" + st[0]; ai = d.n.getOrDefault(tk, 0) % r.any.size(); d.n.put(tk, ai + 1); d.dirty = true; } else ai = rnd.nextInt(r.any.size()); speak(p, c, r.any.get(ai)); d.talking.remove(c.talkAs); if (!r.acts.isEmpty()) run(p, r.acts, 0); return; }
+        if (!r.any.isEmpty()) { int ai; if (r.turn) { String tk = "turn_" + c.talkAs + "_" + st[0]; ai = d.n.getOrDefault(tk, 0) % r.any.size(); d.n.put(tk, ai + 1); d.dirty = true; } else ai = rnd.nextInt(r.any.size()); speak(p, c, r.any.get(ai)); d.talking.remove(c.talkAs); if (!r.acts.isEmpty()) run(p, r.acts, 0); aside(p, c, LT); return; }
         if (st[1] < r.pages.size()) {
             List<String> page = r.pages.get(st[1]); long delay = 0;
             for (String line : page) { if (delay == 0) speak(p, c, line); else { String ln = line; Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline()) speak(p, c, ln); }, delay); } delay += LT; }
             if (page.size() > 1) d.lastClick.put(c.talkAs, now + (page.size() - 1) * LT * 50L); // no new click until the last line of this page has been said
         }
         st[1]++;
-        if (st[1] >= r.pages.size()) { d.talking.remove(c.talkAs); if (!r.acts.isEmpty()) { List<String> acts = r.acts; long wait = Math.max(0, (r.pages.isEmpty() ? 0 : r.pages.get(r.pages.size() - 1).size() - 1) * LT); if (wait == 0) run(p, acts, 0); else Bukkit.getScheduler().runTaskLater(this, () -> run(p, acts, 0), wait); } }
+        if (st[1] >= r.pages.size()) { d.talking.remove(c.talkAs); if (!r.acts.isEmpty()) { List<String> acts = r.acts; long wait = Math.max(0, (r.pages.isEmpty() ? 0 : r.pages.get(r.pages.size() - 1).size() - 1) * LT); if (wait == 0) run(p, acts, 0); else Bukkit.getScheduler().runTaskLater(this, () -> run(p, acts, 0), wait); }
+            aside(p, c, Math.max(1, r.pages.isEmpty() ? 1 : r.pages.get(r.pages.size() - 1).size()) * LT); }
         else d.talking.put(c.talkAs, st);
+    }
+    /** asides: one extra line per character, said once, after whatever they had to say (config asides.<id>: {line, if}) */
+    private void aside(Player p, Chr c, long delay) {
+        ConfigurationSection as = getConfig().getConfigurationSection("asides." + c.talkAs); if (as == null) return;
+        String line = as.getString("line"); if (line == null || line.isEmpty()) return;
+        PD d0 = pd(p); if (d0.flags.contains("aside_" + c.talkAs)) return;
+        d0.lastClick.put(c.talkAs, System.currentTimeMillis() + delay * 50L);
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            if (!p.isOnline()) return; PD d = pd(p);
+            if (d.flags.contains("aside_" + c.talkAs) || d.talking.containsKey(c.talkAs) || !test(p, as.getString("if"))) return;
+            d.flags.add("aside_" + c.talkAs); d.dirty = true; speak(p, c, line);
+        }, delay + 2);
     }
 
     private void stall(Player p, Entity keeper) {
