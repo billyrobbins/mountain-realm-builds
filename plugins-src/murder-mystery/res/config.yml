@@ -1,0 +1,16 @@
+world: world
+# play area = the Greenhall main floor (world coords): x1,y1,z1,x2,y2,z2 (y = feet height)
+bounds: [4576, 67, -6575, 4653, 73, -6464]
+start: [4600.5, 67, -6519.5]
+min-players: 3        # /murder start begins with 2
+max-players: 16
+lobby-seconds: 30
+round-seconds: 300
+grace-seconds: 12     # before the Shadow gets the blade
+kill-cooldown-seconds: 4
+arrow-seconds: 6      # the Warden's arrow comes back after this
+tokens-for-bow: 5
+max-tokens-on-floor: 14
+token-every-seconds: 4
+sign: [4572, 67, -6517]
+win-commands: []      # console commands for each winner, %player%

@@ -1,0 +1,10 @@
+name: MurderMystery
+version: 1.0.0
+main: murdermystery.MurderMystery
+api-version: '1.21'
+description: Murder in the Greenhall (Gloomweald side game)
+commands:
+  murder:
+    description: Murder Mystery at the Greenhall
+    usage: /murder join|start|leave|top|me
+    aliases: [mystery]
