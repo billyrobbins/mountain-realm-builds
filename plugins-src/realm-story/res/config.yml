@@ -1066,7 +1066,7 @@ bag-buttons:
   - {slot: 24, material: LECTERN, name: "Relic Stand", lore: ["For your home. Click to take it out.", "If you lose it, take it out again here."], cmd: "chronicle admin givestands {player}"}
   - {slot: 25, material: DARK_OAK_SIGN, name: "Fish Plaque", lore: ["For your home. Click to take it out.", "If you lose it, take it out again here."], cmd: "chronicle admin givestands {player}"}
 # a goal that has stood this many seconds without progress adds which way and how far to its place (goal `at:`); -1 = never
-hint-after-seconds: 240
+hint-after-seconds: 120
 # the hint as a dot on the locator bar (the bar above the hotbar), seen by that player only; hint-text adds the arrow and distance to the goal line as well
 hint-locator: true
 hint-locator-colour: yellow
