@@ -1,12 +1,15 @@
 name: RealmStory
 main: story.RealmStory
-version: 1.2.0
+version: 1.3.0
 api-version: '1.21'
 description: The Shardthrone story. Talking characters, goals, lost things, tellings.
 commands:
   quest:
     description: Shows your current goal
     usage: /quest
+  bag:
+    description: Opens your story bag
+    usage: /bag
 permissions:
   story.admin:
     default: op

@@ -54,7 +54,9 @@ public final class RealmStory extends JavaPlugin implements Listener {
         final Set<String> flags = new LinkedHashSet<>(); final Map<String, Integer> n = new HashMap<>(); final List<String> tellings = new ArrayList<>();
         final Map<String, int[]> talking = new HashMap<>(); final Map<String, Long> lastClick = new HashMap<>();
         final Set<Integer> inside = new HashSet<>(); BossBar bar; String goal = ""; long hideBarAt = 0, tpAt = 0; boolean dirty, bedOk;
+        final Map<String, ItemStack> bag = new LinkedHashMap<>();
     }
+    static final class BagHolder implements InventoryHolder { Inventory inv; @Override public Inventory getInventory() { return inv; } }
     static final class Holder implements InventoryHolder {
         final Cont c; final Map<Integer, CItem> slots = new HashMap<>(); Inventory inv;
         Holder(Cont c) { this.c = c; }
@@ -154,6 +156,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
             if (f.exists()) {
                 YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
                 d.flags.addAll(y.getStringList("flags")); d.tellings.addAll(y.getStringList("tellings"));
+                ConfigurationSection bg = y.getConfigurationSection("bag"); if (bg != null) for (String s : bg.getKeys(false)) { ItemStack it = bg.getItemStack(s); if (it != null) d.bag.put(s, it); }
                 ConfigurationSection c = y.getConfigurationSection("counters"); if (c != null) for (String s : c.getKeys(false)) d.n.put(s, c.getInt(s));
             }
             return d;
@@ -165,6 +168,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         Player p = Bukkit.getPlayer(u); if (p != null) y.set("name", p.getName());
         y.set("flags", new ArrayList<>(d.flags)); y.set("tellings", d.tellings);
         for (Map.Entry<String, Integer> e : d.n.entrySet()) y.set("counters." + e.getKey(), e.getValue());
+        for (Map.Entry<String, ItemStack> e : d.bag.entrySet()) y.set("bag." + e.getKey(), e.getValue());
         try { File f = pfile(u); f.getParentFile().mkdirs(); y.save(f); d.dirty = false; } catch (Exception ex) { getLogger().warning("Could not save " + u + ": " + ex); }
     }
     private void saveDirty() { for (Map.Entry<UUID, PD> e : pds.entrySet()) save(e.getKey(), e.getValue()); }
@@ -191,7 +195,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
     }
     private static Material mat(String s) { try { return Material.valueOf(s.trim().toUpperCase(Locale.ROOT)); } catch (Exception e) { return null; } }
     private String itemId(ItemStack s) { if (s == null || !s.hasItemMeta()) return null; return s.getItemMeta().getPersistentDataContainer().get(ITEM, PersistentDataType.STRING); }
-    private int countItem(Player p, String id) { int n = 0; for (ItemStack s : p.getInventory().getContents()) if (id.equals(itemId(s))) n += s.getAmount(); return n; }
+    private int countItem(Player p, String id) { int n = 0; ItemStack inBag = pd(p).bag.get(id); if (inBag != null) n += inBag.getAmount(); for (ItemStack s : p.getInventory().getContents()) if (id.equals(itemId(s))) n += s.getAmount(); return n; }
     private int countMat(Player p, Material m) { if (m == null) return 0; int n = 0; for (ItemStack s : p.getInventory().getContents()) if (s != null && s.getType() == m && itemId(s) == null) n += s.getAmount(); return n; }
     private void takeItem(Player p, String id, int amt) {
         ItemStack[] c = p.getInventory().getContents();
@@ -227,7 +231,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
                     case "flag" -> { d.flags.add(v); d.dirty = true; }
                     case "unflag" -> { d.flags.remove(v); d.dirty = true; }
                     case "inc" -> { d.n.merge(v, 1, Integer::sum); d.dirty = true; }
-                    case "give" -> { ItemStack s = makeItem(v); if (s != null) giveStack(p, s); }
+                    case "give" -> { if (bagSlot(v) >= 0) { d.flags.add("own_" + v); d.dirty = true; if (countItem(p, v) > 0) break; } ItemStack s = makeItem(v); if (s != null) giveStack(p, s); }
                     case "take" -> takeItem(p, v, 64);
                     case "givemat" -> { String[] x = v.split("\\*"); Material m = mat(x[0]); if (m != null) giveStack(p, new ItemStack(m, x.length > 1 ? Integer.parseInt(x[1]) : 1)); }
                     case "takemat" -> { String[] x = v.split("\\*"); Material m = mat(x[0]); if (m != null) takeMat(p, m, x.length > 1 ? Integer.parseInt(x[1]) : 1); }
@@ -389,6 +393,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
     }
     private void tick() {
         tickN++;
+        holdEffects();
         if (tickN % 6 == 0) { try { watch(); } catch (Exception ex) { getLogger().warning("watch: " + ex); } }
         long now = System.currentTimeMillis();
         for (Live l : live.values()) {
@@ -506,7 +511,101 @@ public final class RealmStory extends JavaPlugin implements Listener {
             return;
         }
     }
+    // ---------- the bag and locked story items ----------
+    private int bagSlot(String id) { return id == null ? -1 : getConfig().getInt("items." + id + ".bag-slot", -1); }
+    private boolean locked(ItemStack s) { String id = itemId(s); return id != null && !getConfig().getBoolean("items." + id + ".loose", false); }
+    private ItemStack pane(Material m, String name, String lore) {
+        ItemStack it = new ItemStack(m); ItemMeta im = it.getItemMeta();
+        im.displayName(Component.text(name, NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false));
+        im.lore(List.of(Component.text(lore, NamedTextColor.DARK_GRAY).decoration(TextDecoration.ITALIC, true))); it.setItemMeta(im); return it;
+    }
+    private void renderBag(Player p, Inventory inv) {
+        PD d = pd(p); inv.clear();
+        ConfigurationSection items = getConfig().getConfigurationSection("items"); if (items == null) return;
+        for (String id : items.getKeys(false)) {
+            int slot = bagSlot(id); if (slot < 0 || slot >= inv.getSize()) continue;
+            ItemStack st = d.bag.get(id);
+            if (st != null) inv.setItem(slot, st.clone());
+            else if (d.flags.contains("own_" + id) || countItem(p, id) > 0) inv.setItem(slot, pane(Material.LIGHT_GRAY_STAINED_GLASS_PANE, items.getString(id + ".name", id), "Out of the bag. Click to call it back."));
+            else inv.setItem(slot, pane(Material.GRAY_STAINED_GLASS_PANE, items.getString(id + ".keeper", "?"), "Not yet earned."));
+        }
+    }
+    private void openBag(Player p) {
+        BagHolder h = new BagHolder(); h.inv = Bukkit.createInventory(h, 27, Component.text(getConfig().getString("items.bag.name", "Post Bag")));
+        renderBag(p, h.inv); p.openInventory(h.inv); p.playSound(p.getLocation(), Sound.ITEM_BUNDLE_DROP_CONTENTS, 0.8f, 1f);
+    }
+    private String idAtBagSlot(int slot) {
+        ConfigurationSection items = getConfig().getConfigurationSection("items"); if (items == null) return null;
+        for (String id : items.getKeys(false)) if (bagSlot(id) == slot) return id; return null;
+    }
+    private void bagClick(InventoryClickEvent e, Player p, BagHolder h) {
+        e.setCancelled(true); PD d = pd(p);
+        if (e.getClickedInventory() == null) return;
+        if (e.getClickedInventory() == h.inv) {
+            String id = idAtBagSlot(e.getSlot()); if (id == null) return;
+            ItemStack st = d.bag.get(id);
+            if (st != null) { if (p.getInventory().firstEmpty() < 0) return; d.bag.remove(id); p.getInventory().addItem(st); }
+            else {
+                boolean found = false;
+                for (Inventory src : new Inventory[] { p.getInventory(), p.getEnderChest() }) { ItemStack[] c = src.getContents(); for (int i = 0; i < c.length && !found; i++) if (id.equals(itemId(c[i]))) { d.bag.put(id, c[i].clone()); src.setItem(i, null); found = true; } if (found) break; }
+                if (!found) return;
+            }
+        } else {
+            ItemStack cur = e.getCurrentItem(); String id = itemId(cur); if (id == null || bagSlot(id) < 0 || d.bag.containsKey(id)) return;
+            d.bag.put(id, cur.clone()); e.getClickedInventory().setItem(e.getSlot(), null);
+        }
+        d.flags.addAll(d.bag.keySet().stream().map(k -> "own_" + k).toList()); d.dirty = true; save(p.getUniqueId(), d);
+        p.playSound(p.getLocation(), Sound.ITEM_BUNDLE_INSERT, 0.8f, 1f); renderBag(p, h.inv);
+    }
+    private static final Set<InventoryType> OWN = EnumSet.of(InventoryType.CRAFTING, InventoryType.PLAYER, InventoryType.CREATIVE, InventoryType.ENDER_CHEST, InventoryType.ANVIL);
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true) public void onLockClick(InventoryClickEvent e) {
+        if (!(e.getWhoClicked() instanceof Player p)) return;
+        InventoryHolder top = e.getView().getTopInventory().getHolder(); if (top instanceof Holder || top instanceof BagHolder) return;
+        if (OWN.contains(e.getView().getTopInventory().getType())) return;
+        boolean bad = locked(e.getCurrentItem()) || locked(e.getCursor());
+        if (e.getClick() == ClickType.NUMBER_KEY && e.getHotbarButton() >= 0) bad |= locked(p.getInventory().getItem(e.getHotbarButton()));
+        if (e.getClick() == ClickType.SWAP_OFFHAND) bad |= locked(p.getInventory().getItemInOffHand());
+        if (bad) e.setCancelled(true);
+    }
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true) public void onLockDrag(InventoryDragEvent e) {
+        InventoryHolder top = e.getView().getTopInventory().getHolder(); if (top instanceof Holder || top instanceof BagHolder) return;
+        if (!OWN.contains(e.getView().getTopInventory().getType()) && locked(e.getOldCursor())) e.setCancelled(true);
+    }
+    @EventHandler(ignoreCancelled = true) public void onLockDrop(PlayerDropItemEvent e) { if (locked(e.getItemDrop().getItemStack())) e.setCancelled(true); }
+    @EventHandler(ignoreCancelled = true) public void onLockFrame(PlayerInteractEntityEvent e) {
+        if (!(e.getRightClicked() instanceof ItemFrame) && !(e.getRightClicked() instanceof ArmorStand)) return;
+        if (locked(e.getPlayer().getInventory().getItem(e.getHand()))) e.setCancelled(true);
+    }
+    @EventHandler(ignoreCancelled = true) public void onLockStand(PlayerArmorStandManipulateEvent e) { if (locked(e.getPlayerItem())) e.setCancelled(true); }
+    @EventHandler(priority = EventPriority.HIGH) public void onLockDeath(org.bukkit.event.entity.PlayerDeathEvent e) {
+        if (e.getKeepInventory()) return; Player p = e.getEntity(); PD d = pd(p);
+        for (Iterator<ItemStack> it = e.getDrops().iterator(); it.hasNext();) {
+            ItemStack s = it.next(); if (!locked(s)) continue; it.remove(); String id = itemId(s);
+            if (bagSlot(id) >= 0 && !d.bag.containsKey(id)) { d.bag.put(id, s.clone()); d.dirty = true; } else e.getItemsToKeep().add(s);
+        }
+        if (d.dirty) save(p.getUniqueId(), d);
+    }
+    @EventHandler(ignoreCancelled = true) public void onLockWear(PlayerItemDamageEvent e) {
+        ItemStack s = e.getItem(); if (!locked(s) || !(s.getItemMeta() instanceof org.bukkit.inventory.meta.Damageable dm)) return;
+        int max = s.getType().getMaxDurability(); if (max <= 1) return;
+        int room = max - 1 - dm.getDamage(); if (e.getDamage() >= room) { if (room <= 0) e.setCancelled(true); else e.setDamage(room); }
+    }
+    @EventHandler(priority = EventPriority.LOW) public void onBagUse(PlayerInteractEvent e) {
+        if (e.getHand() != EquipmentSlot.HAND || (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK)) return;
+        if (!"bag".equals(itemId(e.getItem()))) return;
+        if (e.getAction() == Action.RIGHT_CLICK_BLOCK && e.getClickedBlock() != null && e.getClickedBlock().getType().isInteractable() && !e.getPlayer().isSneaking()) return;
+        e.setCancelled(true); openBag(e.getPlayer());
+    }
+    private void holdEffects() {
+        for (Player p : Bukkit.getOnlinePlayers()) for (ItemStack s : new ItemStack[] { p.getInventory().getItemInMainHand(), p.getInventory().getItemInOffHand() }) {
+            String id = itemId(s); if (id == null) continue; String fx = getConfig().getString("items." + id + ".hold-effect"); if (fx == null) continue;
+            org.bukkit.potion.PotionEffectType t = Registry.EFFECT.get(NamespacedKey.minecraft(fx.toLowerCase(Locale.ROOT)));
+            if (t != null) p.addPotionEffect(new org.bukkit.potion.PotionEffect(t, 320, 0, true, false, false));
+        }
+    }
+
     @EventHandler public void onInvClick(InventoryClickEvent e) {
+        if (e.getView().getTopInventory().getHolder() instanceof BagHolder bh) { if (e.getWhoClicked() instanceof Player bp) bagClick(e, bp, bh); return; }
         if (!(e.getView().getTopInventory().getHolder() instanceof Holder h)) return;
         e.setCancelled(true);
         if (!(e.getWhoClicked() instanceof Player p) || e.getClickedInventory() != h.inv) return;
@@ -518,7 +617,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         if (h.slots.isEmpty()) Bukkit.getScheduler().runTask(this, () -> p.closeInventory());
         run(p, ci.acts, 0);
     }
-    @EventHandler public void onInvDrag(InventoryDragEvent e) { if (e.getView().getTopInventory().getHolder() instanceof Holder) e.setCancelled(true); }
+    @EventHandler public void onInvDrag(InventoryDragEvent e) { InventoryHolder ih = e.getView().getTopInventory().getHolder(); if (ih instanceof Holder || ih instanceof BagHolder) e.setCancelled(true); }
     @EventHandler(ignoreCancelled = true) public void onPlace(BlockPlaceEvent e) { if (itemId(e.getItemInHand()) != null) e.setCancelled(true); }
     @EventHandler public void onPrepareCraft(PrepareItemCraftEvent e) { for (ItemStack s : e.getInventory().getMatrix()) if (itemId(s) != null) { e.getInventory().setResult(null); return; } }
 
@@ -598,12 +697,14 @@ public final class RealmStory extends JavaPlugin implements Listener {
             }
             pd(p).goal = ""; refresh(p); regions(p, p.getLocation(), false);
             if (pd(p).flags.contains("pony_out") && !ponies.containsKey(p.getUniqueId())) pony(p);
+            if ((pd(p).flags.contains("met") || p.getFirstPlayed() < getConfig().getLong("installed-at")) && countItem(p, "bag") == 0) { ItemStack bagItem = makeItem("bag"); if (bagItem != null) giveStack(p, bagItem); }
         }, 30L);
     }
     @EventHandler public void onQuit(PlayerQuitEvent e) { UUID u = e.getPlayer().getUniqueId(); Horse ph = ponies.remove(u); if (ph != null) try { ph.eject(); ph.remove(); } catch (Exception ignored) { } PD d = pds.remove(u); if (d != null) { save(u, d); } }
 
     // ---------- commands ----------
     @Override public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
+        if (cmd.getName().equalsIgnoreCase("bag")) { if (s instanceof Player bp) openBag(bp); return true; }
         if (a.length == 0) {
             if (!(s instanceof Player p)) { s.sendMessage("/quest set <player> <stage> | reset <player> | flags <player> | flag <player> <flag> | reload"); return true; }
             String g = goalOf(p); if (g.startsWith("\u0001")) g = g.substring(1);
