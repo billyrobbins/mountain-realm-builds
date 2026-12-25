@@ -880,7 +880,9 @@ triggers:
   - {type: discover, id: ferry, name: "The Lake Ferry", box: [-3515, -2430, -3415, -2375], warps: [hollowmere-ferry]}
   - {type: discover, id: hedgeholt, name: "Hedgeholt", box: [-3430, -2470, -3035, -2230], warps: [hedgeholt]}
   - {type: discover, id: gnarlwood, name: "The Gnarlwood", box: [-2960, -2480, -2590, -2195], warps: [gnarlwood]}
-  - {type: discover, id: eldwood, name: "Eldwood Vale", box: [-1600, -2750, -900, -1900], warps: [eldwood, eldwood-fallwell, eldwood-library, eldwood-sanctum]}
+  - {type: discover, id: eldwood, name: "Eldwood Vale", box: [-1600, -2750, -900, -1900], warps: [eldwood, eldwood-fallwell, eldwood-library, eldwood-sanctum, eldwood-regatta]}
+  - {type: discover, id: millstream, name: "Millstream Run", box: [-3560, -2400, -3500, -2350], warps: [river-run]}
+  - {type: discover, id: aurelwood-lake, name: "Aurelwood Lake", box: [-3285, 11220, -3235, 11260], warps: [aurelwood-regatta]}
   - {type: discover, id: dunmarrow, name: "Dunmarrow Hold", box: [-9350, 3150, -8650, 3850], warps: [dunmarrow]}
   - {type: discover, id: aurelwood, name: "Aurelwood", box: [-3550, 10950, -2890, 11550], warps: [aurelwood]}
   - {type: discover, id: watchhill, name: "Watchhill", box: [5627, 6301, 6017, 6831], warps: [watchhill]}
