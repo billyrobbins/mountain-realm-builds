@@ -129,6 +129,18 @@ characters:
     at: [-230.5, 69.0, 223.5, 180.0]
     skin: townsfolk_4
     scale: 1.0
+  tuck:
+    name: "Tuck Farrow"
+    at: [-327.5, 65.0, 223.5, 90.0]
+    skin: townsfolk_2
+    scale: 1.0
+  nan:
+    name: "Nan Reedy"
+    at: [-4043.6, 69.0, -2366.5, 90.0]
+    pose: sit
+    skin: burrowfolk_5
+    scale: 0.62
+    hand: FISHING_ROD
   bram:
     name: "Bram Holloway"
     at: [-183.5, 70.0, 227.5, 0.0]
@@ -495,6 +507,9 @@ talk:
         - ["A lamp in a book? That's my gran's road. It's broken now. They broke it on purpose."]
         - ["Light each lamp as you pass it. That's how you find your way back. Past the fifth, there's a bridge. Don't dawdle on the bridge."]
       do: ["flag:gritta"]
+    - if: "robbed !shard4 !gritta_took"
+      pages: [["Took it out of a Post Bag? Then it's no thief. Thieves can't. I don't know what that makes it."]]
+      do: ["flag:gritta_took"]
     - if: "gritta !dm5"
       pages: [["Light each lamp as you pass it. That's how you find your way back. Past the fifth, there's a bridge. Don't dawdle on the bridge."]]
     - if: "dm5 !shard4"
@@ -667,9 +682,37 @@ talk:
   marta:
     - if: "at_crossway !trial"
       pages: [["Bram's at the stone at dawn and dusk. He'll test you first. He tests everyone."]]
-    - if: "trial"
-      any: ["Bram doesn't smile. If he nodded at you, that was it."]
-    - any: ["Beds upstairs, stew downstairs, gossip free."]
+    - if: "trial !marta_nod"
+      pages: [["Bram doesn't smile. If he nodded at you, that was it."]]
+      do: ["flag:marta_nod"]
+    - turn:
+        - "Beds upstairs, stew downstairs, gossip free."
+        - "Heard this one over the bar: Tuck Farrow's down on the lake jetty again, daring people to beat a time he won't tell them."
+        - "Heard this one over the bar: old Nan Reedy at the pond past Hollowmere keeps a list of fish nobody's caught. She's waiting for someone to cross one off."
+        - "Heard this one over the bar: there's a market under the mountain at Kingsfell where a diamond goes further than it does here. Durra won't thank me for saying so."
+        - "Heard this one over the bar: the round doors in Hollowmere are selling again. A door of your own, and you wake up there instead of in a ditch."
+        - "Heard this one over the bar: out at Highmead they ride at a line of straw monsters with bows, for a place on a board. The Riders' Gauntlet, they call it. Sounds like a good way to fall off a horse."
+        - "Heard this one over the bar: nobody's sat on the throne at Valcrest in a thousand years. They still dust it."
+  tuck:
+    - if: "!tuck"
+      pages:
+        - ["You've got the look of someone who can't walk past a start line. Good.", "Two laps of the lake, through the buoys. Step on the green pad to race the clock, the orange one to race a friend.", "The boat's mine. You get it at the start and I get it back at the finish. Try not to bring it back in pieces."]
+      do: ["flag:tuck"]
+    - turn:
+        - "The board by the jetty keeps every name and every time. Mine's not on it. I'm the steward. It wouldn't be fair."
+        - "There's a horse course at Highmead, out on the plains. Hurdles, a water ditch and a long straight. Ask for the oval."
+        - "Hollowmere has a river run, and the woods have their own lake. Wherever you find two coloured pads by the water, that's one of mine."
+        - "Miss a buoy and it costs you three seconds. Three seconds is a long time. Ask anyone who came second."
+  nan:
+    - if: "!nan"
+      pages:
+        - ["Sit down or move on. You're scaring my supper.", "Every water in this realm has one fish nobody's caught yet. I keep a list. It's a long list and I'm an old woman.", "Cast in this pond and see what comes up. Anything odd, you bring it to show me before you eat it."]
+      do: ["flag:nan"]
+    - turn:
+        - "Hang the good ones on a plaque. A fish nobody sees is just lunch."
+        - "The lake by the ferry, east of here, fishes best in the rain. Don't ask me why. Ask the fish."
+        - "There's a river far to the south, under two great stone kings. Big water. Big fish. I never got that far."
+        - "They say there's a pool under a mountain where something else does the fishing. I'd leave that one be."
   bram:
     - if: "sent compass_given !has:compass"
       pages: [["Lost it? It turned up in the drawer again. Don't ask."]]
@@ -851,12 +894,12 @@ watch:
     flag: dm5
     do: ["tell:On Gritta's rack by the bridge, a lamplighter's kit. It is yours now.", "give:kit_helm", "give:kit_chest", "give:kit_legs", "give:kit_boots", "give:kit_shield", "give:kit_sword", "give:kit_bow", "givemat:ARROW*48", "give:kit_heal", "give:kit_heal", "give:kit_heal", "give:kit_heal", "givemat:GOLDEN_APPLE*2", "givemat:MILK_BUCKET", "sound:ITEM_ARMOR_EQUIP_IRON"]
   # the Wretch (moment 2): partway down he takes the scrap of map and runs; it is in his nest with the shard
-  - {file: "DunmarrowTrials/records.yml", path: "players.{uuid}.done", min: 2, if: "gritta has:map", flag: robbed, do: ["wait:60", "sound:ENTITY_ITEM_PICKUP", "steal:map", "tell:Something small and quick is at your bag. Then it is gone into the dark, and so is your scrap of map."]}
+  - {file: "DunmarrowTrials/records.yml", path: "players.{uuid}.done", min: 2, if: "gritta has:map", flag: robbed, do: ["wait:60", "sound:ENTITY_ITEM_PICKUP", "steal:map", "tell:Something small and quick is at your bag. Nothing can take from a Post Bag. This does. Then it is gone into the dark, and so is your scrap of map."]}
   - file: "DunmarrowTrials/records.yml"
     path: "players.{uuid}.shard"
     if: "dm5"
     flag: shard4
-    do: ["wait:100", "tell:A nest. Chips of white stone everywhere: noses, fingers, the points of little crowns. Every piece has been broken off a statue of the same man.", "wait:100", "telling:dunmarrow", "wait:80", "give:map", "tell:Under the chips of stone, folded small: your scrap of map."]
+    do: ["wait:100", "tell:A nest. Chips of white stone everywhere: noses, fingers, the points of little crowns. Every piece has been broken off a statue of the same man.", "wait:100", "telling:dunmarrow", "wait:80", "give:map", "tell:Under the chips of stone, folded small: your scrap of map. It has been smoothed flat, over and over, by careful hands."]
 
   # chapters 5 to 11: each game awards its Chronicle shard; the story hears it here (after the keeper has been spoken to)
   - {file: "Chronicle/data.yml", path: "players.{uuid}.shards.aurelwood", if: "wren", flag: shard5, do: ["wait:60", "telling:aurelwood"]}

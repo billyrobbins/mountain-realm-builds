@@ -1,6 +1,6 @@
 name: RealmStory
 main: story.RealmStory
-version: 1.9.0
+version: 1.9.1
 api-version: '1.21'
 softdepend: [Chronicle]
 description: The Shardthrone story. Talking characters, goals, lost things, tellings.

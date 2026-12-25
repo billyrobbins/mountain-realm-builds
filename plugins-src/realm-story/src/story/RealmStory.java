@@ -44,7 +44,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
 
     // ---------- model ----------
     static final class Chr { String id, name, talkAs, skin, pose, hand, show; double x, y, z, scale; float yaw; boolean slim; }
-    static final class Rule { String cond; List<List<String>> pages = new ArrayList<>(); List<String> acts = new ArrayList<>(), any = new ArrayList<>(); }
+    static final class Rule { String cond; List<List<String>> pages = new ArrayList<>(); List<String> acts = new ArrayList<>(), any = new ArrayList<>(); boolean turn; }
     static final class CItem { String item, cond; boolean vanish; List<String> acts = new ArrayList<>(); }
     static final class Cont { int x, y, z; String lockedIf; List<CItem> items = new ArrayList<>(); }
     static final class Trig { String type, cond, material, counter, sells, sellsName, id, name; int[] box; int price; List<String> acts = new ArrayList<>(), warps = new ArrayList<>(); }
@@ -121,7 +121,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         if (ts != null) for (String id : ts.getKeys(false)) {
             List<Rule> rules = new ArrayList<>();
             for (Map<?, ?> m : ts.getMapList(id)) {
-                Rule r = new Rule(); r.cond = str(m.get("if")); r.acts = strs(m.get("do")); r.any = strs(m.get("any"));
+                Rule r = new Rule(); r.cond = str(m.get("if")); r.acts = strs(m.get("do")); r.any = strs(m.get("any")); if (m.get("turn") != null) { r.any = strs(m.get("turn")); r.turn = true; }
                 Object pg = m.get("pages"); if (pg instanceof List<?> l) for (Object o : l) r.pages.add(strs(o));
                 rules.add(r);
             }
@@ -517,7 +517,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
             if (st == null) return;
         }
         Rule r = rules.get(st[0]);
-        if (!r.any.isEmpty()) { speak(p, c, r.any.get(rnd.nextInt(r.any.size()))); d.talking.remove(c.talkAs); if (!r.acts.isEmpty()) run(p, r.acts, 0); return; }
+        if (!r.any.isEmpty()) { int ai; if (r.turn) { String tk = "turn_" + c.talkAs + "_" + st[0]; ai = d.n.getOrDefault(tk, 0) % r.any.size(); d.n.put(tk, ai + 1); d.dirty = true; } else ai = rnd.nextInt(r.any.size()); speak(p, c, r.any.get(ai)); d.talking.remove(c.talkAs); if (!r.acts.isEmpty()) run(p, r.acts, 0); return; }
         if (st[1] < r.pages.size()) {
             List<String> page = r.pages.get(st[1]); long delay = 0;
             for (String line : page) { if (delay == 0) speak(p, c, line); else { String ln = line; Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline()) speak(p, c, ln); }, delay); } delay += LT; }
