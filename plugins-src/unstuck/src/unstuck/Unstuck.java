@@ -26,6 +26,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.server.ServerCommandEvent;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -53,12 +55,36 @@ public class Unstuck extends JavaPlugin implements Listener {
     public void onEnable() {
         saveDefaultConfig();
         getServer().getPluginManager().registerEvents(this, this);
+        // WorldEdit also registers /unstuck (its own, permission-locked one): take the plain name back
+        Bukkit.getScheduler().runTask(this, () -> {
+            Bukkit.getCommandMap().getKnownCommands().put("unstuck", getCommand("unstuck"));
+            for (Player p : Bukkit.getOnlinePlayers()) p.updateCommands();
+        });
         getLogger().info("Unstuck ready, regions=" + (regions(Bukkit.getWorlds().get(0).getSpawnLocation()) >= 0));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onHit(EntityDamageByEntityEvent e) {
         if (e.getEntity() instanceof Player p) hurt.put(p.getUniqueId(), System.currentTimeMillis());
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onPlayerCommand(PlayerCommandPreprocessEvent e) {
+        String m = ours(e.getMessage().substring(1));
+        if (m != null) e.setMessage("/" + m);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onConsoleCommand(ServerCommandEvent e) {
+        String m = ours(e.getCommand());
+        if (m != null) e.setCommand(m);
+    }
+
+    /** "unstuck ..." or "stuck ..." pointed at this plugin; null for anything else (//unstuck stays WorldEdit's). */
+    private static String ours(String line) {
+        String[] part = line.split(" ", 2);
+        if (!part[0].equalsIgnoreCase("unstuck") && !part[0].equalsIgnoreCase("stuck")) return null;
+        return "unstuck:unstuck" + (part.length > 1 ? " " + part[1] : "");
     }
 
     /** highest WorldGuard region priority at a spot; 0 when none, -1 when WorldGuard cannot be read. */
