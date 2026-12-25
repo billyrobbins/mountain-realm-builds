@@ -1,0 +1,13 @@
+name: DuskspireDeep
+main: deep.DuskspireDeep
+version: 1.0.1
+api-version: '1.21'
+softdepend: [Chronicle, RealmStory, WorldGuard]
+description: The run under Duskspire. Three halls, the Weaver's tunnels, the hall of the Three.
+commands:
+  deep:
+    description: The run under Duskspire
+    usage: /deep
+permissions:
+  deep.admin:
+    default: op

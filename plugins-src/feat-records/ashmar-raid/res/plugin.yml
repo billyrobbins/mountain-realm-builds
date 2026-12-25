@@ -1,0 +1,13 @@
+name: AshmarRaid
+main: ashmar.AshmarRaid
+version: 1.0.1
+api-version: '1.21'
+description: The last chapter. The raid on Ashmar, the climb up Cinderpeak, the Hollow Crown and the High King.
+commands:
+  raid:
+    description: The raid on Ashmar
+    usage: /raid [status|join|leave]
+    aliases: [ashmar]
+permissions:
+  ashmarraid.admin:
+    default: op

@@ -1,0 +1,118 @@
+# ValcrestDefence: chapter 11, "Man the Gate". Every number and line here can be changed; /defence reload applies it.
+battle-world: valcrest_battle
+main-world: world
+generator: RealmGen
+# where players stand again in the real city when a battle ends (the Crown court, south of the statue)
+return: {x: 7000.5, y: 193, z: 8504.5, yaw: 180}
+# where the copy is pasted (same anchor as the real city)
+paste-anchor: {x: 7000, y: 132, z: 8740}
+muster-seconds: 20
+max-players: 4
+# a RealmStory flag a player needs before joining ("" = no check)
+join-flag: "ione"
+wave: {attack-base: 1.0, base: 6, per-extra-player: 3, max: 14, bowman-every: 5, alive-cap-factor: 2.0}
+death-penalty: {gate: 5.0, stair: 1, captain-speed-seconds: 3}
+allowed-commands: [defence, quest, bag, chronicle, msg, tell, r, w]
+
+gate:
+  seconds: 180
+  start: {x: 7000.5, y: 133, z: 8730.5, yaw: 0}
+  spawns: ["6996,133,8768", "7004,133,8768", "7000,133,8772", "6994,133,8760", "7006,133,8760"]
+  wave-every: 25
+  strength: 100.0
+  ram-at: 25
+  ram-point: "7000,133,8721"
+  ram-spawn: "7000,133,8766"
+  ram-interval: 4
+  ram-hit-per-bearer: 1.5
+  bearer-respawn: 10
+  bearer-health: 24.0
+  block: dark_oak_planks
+  # the closed gate: x from..to, z, and the rows of the arch
+  fill: {x1: 6997, x2: 7003, y1: 133, y2: 141, z: 8718}
+  inside-spawn: "7000,133,8700"
+  archers: ["6994,159,8717", "6998,159,8717", "7002,159,8717", "7006,159,8717"]
+  guards: ["6992,133,8722", "7008,133,8722"]
+fallback1:
+  seconds: 75
+  zone: {x1: 7027, x2: 7043, y1: 150, y2: 162, z1: 8622, z2: 8635}
+stair:
+  seconds: 180
+  rally: {x: 7035.5, y: 153, z: 8623.5, yaw: 0}
+  spawns: ["7031,133,8664", "7035,133,8666", "7039,133,8664", "7033,133,8670", "7037,133,8670"]
+  wave-every: 20
+  leak-z: 8617
+  max-leaks: 8
+  archers: ["7024,153,8629", "7046,153,8627", "7022,153,8624", "7048,153,8624"]
+  guards: ["7031,153,8624", "7039,153,8624"]
+fallback2:
+  seconds: 120
+  centre: {x: 7000, z: 8450}
+  radius: 74
+  min-y: 191
+  pursuer-spawn: "7035,153,8628"
+court:
+  rally: {x: 7000.5, y: 193, z: 8506.5, yaw: 180}
+  captain-spawn: "7035,173,8540"
+  captain-path: ["7035,173,8537", "7035,193,8514"]
+  captain-attack-base: 0.0
+  escort-spawns: ["7033,173,8544", "7037,173,8544", "7035,173,8548"]
+  statue: "7000,193,8499"
+  reach: 3.5
+  captain-health: 70.0
+  captain-health-per-extra-player: 35.0
+  captain-speed: 0.085
+  captain-scale: 2.0
+  escort-every: 35
+  guards: ["6993,193,8500", "7007,193,8500"]
+  archers: ["6984,193,8494", "7016,193,8494"]
+
+names:
+  armour: Hollow Armour
+  bowman: Hollow Bowman
+  bearer: Ram Bearer
+  captain: The Hollow Captain
+  archer: Valcrest Archer
+  guard: Gate Guard
+  speaker: Ione Castellan
+lines:
+  start: "Nobody sits on that throne and nothing takes this city. Man the gate."
+  ram: "Ram on the avenue! Bring down the bearers!"
+  horn1: "The gate is gone. Fall back! First stair, now!"
+  stair: "Here. We hold them here."
+  horn2: "Too many. Up! To the Crown, all of you!"
+  court: "It wants the statue. It does not get the statue."
+  won: "Hold. They have stopped. Every one of them, stopped."
+  fail: "Again. On your feet."
+goals:
+  gate: "Hold the gate. Fall back when the Marshal calls it."
+  fallback1: "Fall back to the first stair."
+  stair: "Hold the stair."
+  fallback2: "Fall back to the Crown."
+  court: "Stop the Hollow Captain before it reaches the statue."
+bars:
+  gate: "The gate"
+  stair: "The stair: {n} of {max} through"
+  captain: "The Hollow Captain"
+text:
+  died: "You are carried back to the line."
+  carried: "A guard hauls you up the stair."
+  busy: "The garrison is already fighting. Wait for the horn."
+  muster: "The garrison musters. The gate in {s} seconds."
+  invite: "{player} is going to the gate."
+  invite-button: "[Stand with them]"
+  joined: "You stand with the garrison."
+  left: "You leave the battle."
+  no-commands: "Not during the battle. /defence leave walks away."
+lent:
+  sword: Garrison sword
+  bow: Garrison bow
+  shield: Garrison shield
+  helm: Garrison helm
+  coat: Garrison coat
+  greaves: Garrison greaves
+  boots: Garrison boots
+  arrows: 64
+  bread: 8
+win-commands:
+  - "chronicle admin shard {player} valcrest"

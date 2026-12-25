@@ -1,0 +1,13 @@
+name: ValcrestDefence
+version: 1.0.1
+main: defence.ValcrestDefence
+api-version: '1.21'
+description: Chapter 11, Man the Gate. A fighting retreat through a battle copy of Valcrest.
+softdepend: [RealmGen]
+commands:
+  defence:
+    description: The defence of Valcrest
+    usage: /defence leave
+permissions:
+  valcrestdefence.admin:
+    default: op

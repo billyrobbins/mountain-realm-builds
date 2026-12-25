@@ -1,0 +1,13 @@
+name: DeepwallTournament
+main: tournament.Tournament
+version: 1.0.1
+api-version: '1.21'
+description: Deepwall solo tournament (five rounds of mobs, champion final) and a permanent reacting crowd in the Crucible stands.
+commands:
+  tournament:
+    description: Deepwall Tournament
+    usage: /tournament start|quit|top|me
+    aliases: [tour]
+permissions:
+  deepwall.admin:
+    default: op

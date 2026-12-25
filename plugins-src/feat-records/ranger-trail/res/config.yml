@@ -1,0 +1,135 @@
+# RangerTrail. World coordinates. Made by make_config.py from veilfall/stats.json.
+world: world
+
+# ---- walk-to-unlock places. Add another capital here and it unlocks the same way. ----
+places:
+  veilfall:
+    name: "Veilfall Refuge"
+    subtitle: "You found the rangers' hidden refuge"
+    warp: veilfall
+    # walking IN from outside (not flying, gliding, creative or teleporting) finds the place
+    # boxes are x1,y1,z1,x2,y2,z2
+    boxes:
+      - [8551, 70, 8544, 8590, 94, 8594]
+      - [8590, 96, 8536, 8672, 112, 8600]
+
+# ---- marks that lead a traveller from the Duskspire road down to the old road of Veilfall ----
+markers:
+  - {x: 8354, z: 8092, title: "A green thread on a cairn", text: "Rangers went this way.\nFollow the green lanterns south."}
+  - {x: 8364, z: 8155, title: "A scratched arrow", text: "It points south,\naway from the dead city."}
+  - {x: 8368, z: 8220, title: "A green lantern", text: "Keep south.\nThe woods remember old roads."}
+  - {x: 8394, z: 8290, title: "A white feather", text: "South and a little east\nlies the old ranger road."}
+  - {x: 8413, z: 8364, title: "The old road", text: "Walk south along it.\nSeek the signs where the road\nmeets a king, a bridge, a stone."}
+
+trail:
+  place: veilfall
+  # the captain's shard stand, up the stair behind the falls
+  captain: [8639.5, 101, 8568.5]
+  gate: [8547, 78, 8569]
+  on-shard:
+    - "chronicle admin shard {player} veilfall"
+  hint-penalty-seconds: 60
+  stairs:
+    south: {foot: [8549, 79, 8722], top: [8573, 136, 8652]}
+    north: {foot: [8529, 78, 8406], top: [8548, 135, 8476]}
+  trailheads:
+    A: {name: "the Fallen King at the cross-roads", at: [8417, 75, 8664]}
+    B: {name: "the old bridge", at: [8410, 74, 8590]}
+    C: {name: "the north waystone", at: [8414, 73, 8417]}
+    D: {name: "the ford on the high ground", at: [8672, 139, 8602]}
+  # sign spots already built in the world. at = where you stand, two blocks south of the sign itself
+  signs:
+    "4a": {ring: 4, sign: "cairn of three stones", at: [8484, 78, 8681]}
+    "4b": {ring: 4, sign: "rune scratched on a rock", at: [8452, 76, 8650]}
+    "4c": {ring: 4, sign: "broken branch", at: [8425, 74, 8610]}
+    "4d": {ring: 4, sign: "snagged green cloak", at: [8431, 74, 8555]}
+    "4e": {ring: 4, sign: "arrow stuck in a trunk", at: [8447, 74, 8510]}
+    "4f": {ring: 4, sign: "bootprints in the earth", at: [8497, 77, 8471]}
+    "3a": {ring: 3, sign: "white feather under a stone", at: [8512, 78, 8666]}
+    "3b": {ring: 3, sign: "knotted grass on a stump", at: [8470, 75, 8627]}
+    "3c": {ring: 3, sign: "cairn of three stones", at: [8462, 77, 8585]}
+    "3d": {ring: 3, sign: "rune scratched on a rock", at: [8456, 76, 8549]}
+    "3e": {ring: 3, sign: "broken branch", at: [8475, 77, 8529]}
+    "3f": {ring: 3, sign: "snagged green cloak", at: [8498, 77, 8497]}
+    "2a": {ring: 2, sign: "arrow stuck in a trunk", at: [8524, 78, 8637]}
+    "2b": {ring: 2, sign: "bootprints in the earth", at: [8494, 77, 8613]}
+    "2c": {ring: 2, sign: "white feather under a stone", at: [8485, 78, 8579]}
+    "2d": {ring: 2, sign: "knotted grass on a stump", at: [8493, 77, 8549]}
+    "2e": {ring: 2, sign: "cairn of three stones", at: [8516, 78, 8510]}
+    "1a": {ring: 1, sign: "rune scratched on a rock", at: [8528, 80, 8605]}
+    "1b": {ring: 1, sign: "broken branch", at: [8517, 77, 8588]}
+    "1c": {ring: 1, sign: "snagged green cloak", at: [8508, 76, 8565]}
+    "1d": {ring: 1, sign: "arrow stuck in a trunk", at: [8524, 76, 8551]}
+    "H1": {ring: 5, sign: "bootprints in the earth", at: [8650, 139, 8620]}
+    "H2": {ring: 5, sign: "white feather under a stone", at: [8600, 140, 8654]}
+    "H3": {ring: 5, sign: "knotted grass on a stump", at: [8646, 145, 8520]}
+    "H4": {ring: 5, sign: "cairn of three stones", at: [8590, 142, 8478]}
+  patrols:
+    "outer patrol":
+      - [8514, 78, 8673]
+      - [8499, 78, 8666]
+      - [8485, 78, 8658]
+      - [8472, 78, 8647]
+      - [8461, 75, 8634]
+      - [8453, 74, 8620]
+      - [8446, 75, 8605]
+      - [8442, 74, 8589]
+      - [8441, 76, 8572]
+      - [8442, 75, 8555]
+      - [8446, 75, 8539]
+      - [8453, 75, 8524]
+      - [8461, 76, 8510]
+      - [8472, 76, 8497]
+      - [8485, 76, 8486]
+      - [8499, 78, 8478]
+      - [8514, 79, 8471]
+    "middle patrol":
+      - [8528, 77, 8648]
+      - [8517, 78, 8644]
+      - [8506, 78, 8638]
+      - [8496, 78, 8631]
+      - [8487, 76, 8622]
+      - [8480, 74, 8612]
+      - [8475, 75, 8601]
+      - [8469, 78, 8577]
+      - [8469, 78, 8565]
+      - [8471, 78, 8553]
+      - [8475, 78, 8542]
+      - [8481, 77, 8531]
+      - [8488, 76, 8521]
+      - [8497, 76, 8512]
+      - [8507, 77, 8505]
+      - [8518, 78, 8500]
+    "inner patrol":
+      - [8533, 79, 8620]
+      - [8526, 80, 8617]
+      - [8519, 80, 8613]
+      - [8513, 79, 8609]
+      - [8508, 79, 8603]
+      - [8503, 78, 8596]
+      - [8500, 78, 8589]
+      - [8497, 76, 8574]
+      - [8497, 76, 8566]
+      - [8499, 77, 8558]
+      - [8502, 77, 8551]
+      - [8506, 76, 8544]
+      - [8510, 76, 8538]
+      - [8516, 77, 8533]
+      - [8523, 77, 8528]
+      - [8530, 77, 8525]
+    "cliff-top beat":
+      - [8556, 133, 8448]
+      - [8552, 134, 8464]
+      - [8553, 136, 8480]
+      - [8556, 138, 8496]
+      - [8560, 139, 8512]
+      - [8560, 137, 8528]
+      - [8595, 141, 8544]
+      - [8603, 138, 8560]
+      - [8595, 140, 8592]
+      - [8572, 139, 8608]
+      - [8575, 139, 8624]
+      - [8576, 138, 8640]
+      - [8579, 136, 8656]
+      - [8581, 135, 8672]
+      - [8581, 135, 8688]
