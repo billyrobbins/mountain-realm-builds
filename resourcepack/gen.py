@@ -318,6 +318,57 @@ def sep(top):
 for n, tp in (('header_separator', True), ('footer_separator', False), ('inworld_header_separator', True), ('inworld_footer_separator', False)):
     save(sep(tp), GUI + n + '.png')
 
+
+# ---------------- story items (custom item models, namespace shardthrone) ----------------
+def item_model(name, img):
+    save(img, 'assets/shardthrone/textures/item/%s.png' % name)
+    for rel, body in (('assets/shardthrone/models/item/%s.json' % name, {"parent": "minecraft:item/generated", "textures": {"layer0": "shardthrone:item/%s" % name}}),
+                      ('assets/shardthrone/items/%s.json' % name, {"model": {"type": "minecraft:model", "model": "shardthrone:item/%s" % name}})):
+        fp = os.path.join(PACK, rel); os.makedirs(os.path.dirname(fp), exist_ok=True)
+        with open(fp, 'w') as f: json.dump(body, f)
+
+def post_bag():
+    L = dict(hi=hx('cf9459'), mid=hx('a2683a'), lo=hx('774826'), sh=hx('4b2b15')); OL = hx('1c0f08')
+    F = dict(hi=hx('b57a45'), mid=hx('8a552d'), lo=hx('65391d'), sh=hx('3f220f'))
+    S = 32; im = Image.new('RGBA', (S, S), (0, 0, 0, 0)); px = im.load()
+    def body(x, y):
+        if not (4 <= x <= 27 and 11 <= y <= 28): return False
+        cx = min(x - 4, 27 - x); cy = min(y - 11, 28 - y)
+        return cx + cy >= 2
+    def flap_edge(x): return 17 + 4.2 * (1 - ((x - 15.5) / 12.5) ** 2)
+    def strap(x, y):
+        if y > 12: return False
+        u = (x - 15.5) / 9.5; v = (12.5 - y) / 9.5
+        r = (u * u + v * v) ** 0.5
+        return 0.80 <= r <= 1.04
+    kind = {}
+    for y in range(S):
+        for x in range(S):
+            if body(x, y): kind[(x, y)] = 'flap' if y <= flap_edge(x) else 'body'
+            elif strap(x, y): kind[(x, y)] = 'strap'
+    for (x, y), k in kind.items():
+        nb = [kind.get((x + a, y + b)) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+        if any(n is None for n in nb): px[x, y] = OL; continue
+        if k == 'strap': px[x, y] = F['mid'] if x < 16 else F['lo']; continue
+        p = F if k == 'flap' else L
+        c = p['mid']
+        if x <= 8 or y <= (13 if k == 'flap' else 0): c = p['hi']
+        if x >= 22: c = p['lo']
+        if k == 'body' and y >= 25: c = p['lo'] if x < 22 else p['sh']
+        if k == 'flap':
+            e = flap_edge(x)
+            if y > e - 1: c = F['sh']                       # flap lip shadow
+            elif y > e - 3 and (x % 2 == 0) and y == int(e - 2): c = hx('e8c58f')   # stitching
+        elif y <= flap_edge(x) + 2: c = L['sh'] if x >= 9 else L['lo']   # shadow under the flap
+        px[x, y] = c
+    # buckle strap + gold buckle with a shard
+    rect(im, 14, 13, 18, 19, F['sh']); rect(im, 15, 13, 17, 19, F['lo'])
+    rect(im, 12, 18, 20, 26, OL); rect(im, 13, 19, 19, 25, GOLD['mid']); rect(im, 13, 19, 19, 20, GOLD['hi']); rect(im, 13, 19, 14, 25, GOLD['hi'])
+    rect(im, 13, 24, 19, 25, GOLD['lo']); rect(im, 18, 20, 19, 25, GOLD['lo'])
+    rect(im, 15, 21, 17, 23, TEAL['mid']); px[15, 21] = TEAL['hi']; px[16, 22] = TEAL['lo']
+    return im
+item_model('post_bag', post_bag())
+
 # ---------------- pack icon + meta ----------------
 ic = frame(64, 64, cham=10, seed=11)
 gem(ic, 31, 31, 18, TEAL); gem(ic, 32, 32, 18, TEAL)
@@ -329,7 +380,7 @@ meta = {"pack": {"description": {"text": "Shardthrone  \u2666  realm interface",
                  "pack_format": 97, "supported_formats": [34, 120], "min_format": 34, "max_format": 120}}
 with open(os.path.join(PACK, 'pack.mcmeta'), 'w') as f: json.dump(meta, f, indent=1)
 
-zp = os.path.join(OUT, 'Shardthrone-Pack.zip')
+zp = os.path.join(OUT, 'Shardthrone-Pack-1.1.zip')
 with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as z:
     for root, _, files in sorted(os.walk(PACK)):
         for fn in sorted(files):
