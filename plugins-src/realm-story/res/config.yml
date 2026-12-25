@@ -91,21 +91,21 @@ characters:
   wren: {name: "Wren Ashgrove", at: [-3092.5, 82, 11228.5, 0], skin: goldenfolk_2, scale: 1.0, hand: BOW}
   fisherman: {name: "Fisherman", at: [5820.5, 64, 6338.5, 0], skin: lakefolk_2, scale: 1.0, hand: FISHING_ROD}
   boatmender: {name: "Boat-mender", at: [5822.5, 64, 6340.5, 180], skin: lakefolk_5, scale: 1.0, hand: OAK_PLANKS}
-  jory: {name: "Jory Pell", at: [5822.5, 64, 6336.5, 0], skin: lakefolk_7, scale: 1.0, hand: LEAD}
+  jory: {name: "Jory Pell", at: [5812.5, 95, 6372.5, 180], skin: lakefolk_7, scale: 1.0, hand: LEAD}
   stableboy: {name: "Stable boy", at: [13188.5, 72, 172.5, -90], skin: riderfolk_3, scale: 0.8, hand: WHEAT}
   oldrider: {name: "Old rider", at: [13188.5, 72, 168.5, -90], skin: riderfolk_5, scale: 1.0}
-  rhoswen: {name: "Rhoswen Hart", at: [13183.5, 71, 218.5, -90], skin: riderfolk_2, scale: 1.0, hand: IRON_SWORD}
+  rhoswen: {name: "Rhoswen Hart", at: [13262.5, 115, 170.5, 90], skin: riderfolk_2, scale: 1.0, hand: IRON_SWORD}
   regular: {name: "Regular", at: [-9935.5, 97, -3211.5, 180], skin: wallguard_3, scale: 1.0}
   armourer: {name: "Armourer", at: [-9935.5, 97, -3215.5, 0], skin: wallguard_5, scale: 1.0, hand: IRON_CHESTPLATE}
   brannoc: {name: "Brannoc Reed", at: [-9937.5, 97, -3213.5, -90], skin: wallguard_2, scale: 1.0, hand: SHIELD}
   apprentice: {name: "Apprentice", at: [2.5, 73, 6087.5, 90], skin: townsfolk_2, scale: 0.9, hand: IRON_INGOT}
   porter: {name: "Porter", at: [-1.5, 73, 6087.5, -90], skin: townsfolk_6, scale: 1.0}
-  fennick: {name: "Fennick Locke", at: [3.5, 73, 6089.5, 90], skin: townsfolk_3, scale: 1.0, hand: TRIPWIRE_HOOK}
+  fennick: {name: "Fennick Locke", at: [2.5, 53, 5982.5, 0], skin: townsfolk_3, scale: 1.0, hand: TRIPWIRE_HOOK}
   ranger: {name: "Ranger", at: [7014.5, 133, 8770.5, -90], skin: rangers_2, scale: 1.0, hand: BOW}
   sable: {name: "Sable", at: [8641.5, 101, 8568.5, 90], skin: rangers_4, scale: 1.0, hand: BOW}
   sergeant: {name: "Gate sergeant", at: [7002.5, 133, 8740.5, 180], skin: crestfolk_2, scale: 1.0, hand: IRON_SWORD}
   cleaner: {name: "Statue cleaner", at: [6998.5, 133, 8740.5, 180], skin: crestfolk_5, scale: 1.0, hand: BRUSH}
-  ione: {name: "Ione Castellan", at: [7000.5, 133, 8742.5, 180], skin: crestfolk_3, scale: 1.0}
+  ione: {name: "Ione Castellan", at: [7002.5, 193, 8400.5, 0], skin: crestfolk_3, scale: 1.0}
   guard:
     name: "Gate guard"
     at: [-182.5, 69.0, 121.5, 180.0]
