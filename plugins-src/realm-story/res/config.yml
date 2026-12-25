@@ -12,6 +12,7 @@ pack-namespace: shardthrone
 talk-range: 8.0
 # players who first joined before this moment (epoch ms) may use /quest skip. 0 = set at first start.
 installed-at: 0
+pony: {name: "Biscuit", scale: 0.8, speed: 0.2}
 first-join: {x: -4309.5, y: 65.0, z: -2464.5, yaw: 180.0}
 
 characters:
@@ -60,6 +61,22 @@ characters:
     skin: burrowfolk_1
     scale: 0.62
     hand: FISHING_ROD
+  corrie:
+    name: "Corrie Stubbs"
+    at: [-4011.5, 69, -2366.5, 90]
+    skin: burrowfolk_7
+    scale: 0.62
+    hand: WHEAT
+  barnaby:
+    name: "Old Barnaby Hum"
+    at: [-2660.5, 69, -2412.5, 0]
+    skin: townsfolk_1
+    scale: 1.0
+  wenna:
+    name: "Wenna Rushwater"
+    at: [-2658.5, 69, -2410.5, 90]
+    skin: townsfolk_8
+    scale: 1.0
   guard:
     name: "Gate guard"
     at: [-182.5, 69.0, 121.5, 180.0]
@@ -93,7 +110,13 @@ items:
   parcel: {material: LEATHER, name: "Parcel for Crossway"}
   wrapped: {material: PAPER, name: "Something wrapped in an old map"}
   map: {material: PAPER, name: "Scrap of map", lore: ["Thirteen marks.", "A line of verse beside each."]}
+  compass: {material: COMPASS, name: "Compass", plain: true}
   seal: {material: GOLD_NUGGET, name: "Wayfarer's Seal", glint: true}
+
+# where a player's compass needle points: the gate of the next capital in their story. First match wins.
+compass:
+  - {if: "ch2_done", at: [-1269, 101, -1951]}
+  - {if: "sent", at: [-185, 69, 119]}
 
 tellings:
   hollowmere: "Hollowmere's telling: The king stopped here for supper on his way east. He was laughing. Three weeks later the Cinder Lord broke his crown and he died a hero. We keep his statue dusted."
@@ -107,6 +130,7 @@ goals:
   - {if: "key_shown !door_tried", text: "Try the door of Number Nine."}
   - {if: "!drawer_open", text: "Find the neighbours' lost things ({n:returned}/5)."}
   - {if: "!shard1", text: "Search the dead-letter drawer."}
+  - {if: "!at_crossway slept !corrie", text: "Ask at the hamlet stable about the road east."}
   - {if: "!at_crossway hamlet !slept", text: "Take the parcel and the map to Bram at Crossway. It is a long road. Sleep before the forest."}
   - {if: "!at_crossway", text: "Take the parcel and the map to Bram at Crossway."}
   - {if: "!trial", text: "Find someone in Crossway who knows maps."}
@@ -120,6 +144,12 @@ goals:
 
 talk:
   tansy:
+    - if: "sent compass_given !has:compass"
+      pages: [["Lost it? It turned up in the drawer again. Don't ask."]]
+      do: ["give:compass"]
+    - if: "sent !compass_given !has:compass"
+      pages: [["And take this. It was in the drawer too. It doesn't point north. I don't know what it points at."]]
+      do: ["give:compass", "flag:compass_given"]
     - if: "!met"
       pages:
         - ["New, are you? Good. I need legs.", "Five neighbours have lost things, and I've lost a parcel of my own. I can't leave the counter."]
@@ -140,33 +170,43 @@ talk:
       pages: [["Except the drawer nobody opens. Dead letters. Things with no address. Go on, I don't like the smell."]]
     - if: "met !drawer_open"
       pages: [["If it's lost in Hollowmere, it's in a barrel. Start with the barrels. Ask each of them what they're missing."]]
-    - if: "sent"
+    - if: "sent !at_crossway"
       pages: [["Old Bram at Crossway draws maps. He'll know. The parcel's for him anyway. East road, follow the river. Take Tam's boat for the lake."]]
+    - if: "at_crossway"
+      any: ["Still here? The post doesn't walk itself. Well. Some of it does, lately.", "If you find anything else in that drawer, I don't want to know."]
   dunstan:
+    - if: "!met"
+      any: ["Mind the wheel. It doesn't mind you."]
     - if: "has:scoop !ret_scoop"
       pages: [["That's it. Don't tell Tansy I lost it in my own barrel."]]
       do: ["take:scoop", "flag:ret_scoop", "inc:returned"]
     - if: "!ret_scoop"
       pages: [["My scoop's gone. It'll be where the water does the work."]]
       do: ["flag:ask_scoop"]
-    - pages: [["That's it. Don't tell Tansy I lost it in my own barrel."]]
+    - any: ["Scoop's on its hook. I check it twice a day now."]
   ned:
+    - if: "!met"
+      any: ["Is that you, Posy? No? Well, sit anyway."]
     - if: "has:specs !ret_specs"
       pages: [["Ah. There you all are. I thought the village had gone blurry."]]
       do: ["take:specs", "flag:ret_specs", "inc:returned"]
     - if: "!ret_specs"
       pages: [["Stand at the well at sunrise. Walk at the sun till the hedge stops you."]]
       do: ["flag:ask_specs"]
-    - pages: [["Ah. There you all are. I thought the village had gone blurry."]]
+    - any: ["I can see the hill again. It's still there. Good."]
   posy:
+    - if: "!met"
+      any: ["Slow hands near the hives."]
     - if: "has:dipper !ret_dipper"
       pages: [["Bless you. The bees were getting ideas."]]
       do: ["take:dipper", "flag:ret_dipper", "inc:returned"]
     - if: "!ret_dipper"
       pages: [["Count my hives. It's under the one that comes last."]]
       do: ["flag:ask_dipper"]
-    - pages: [["Bless you. The bees were getting ideas."]]
+    - any: ["The bees have settled. They like you. Don't let it go to your head."]
   tam:
+    - if: "!met"
+      any: ["Fish aren't biting. They never are when you watch."]
     - if: "has:key !key_shown"
       pages: [["Not mine. It's for Number Nine. Nobody lives there. Try it."]]
       do: ["flag:key_shown", "inc:returned"]
@@ -174,9 +214,12 @@ talk:
       pages: [["There's one tree here you need a boat to sit under. Take mine."]]
       do: ["flag:ask_key", "giveifnone:OAK_BOAT"]
     - if: "key_shown !mat:OAK_BOAT"
-      do: ["giveifnone:OAK_BOAT", "sound:ENTITY_ITEM_PICKUP"]
-    - pages: [["Not mine. It's for Number Nine. Nobody lives there. Try it."]]
+      any: ["Keep the boat as long as you like. Bring it back with a story."]
+      do: ["giveifnone:OAK_BOAT"]
+    - any: ["Keep the boat as long as you like. Bring it back with a story."]
   marn:
+    - if: "!met"
+      any: ["Hot trays. Don't lean."]
     - if: "has:pin !ret_pin"
       pages: [["I'm three loaves short and no hands. Cut wheat from the south field, bake me three, keep one."]]
       do: ["take:pin", "flag:ret_pin", "inc:returned", "flag:bake"]
@@ -190,13 +233,74 @@ talk:
       do: ["takemat:BREAD*2", "flag:bread_done", "givemat:DIAMOND*1", "flag:diamond_given"]
     - if: "bake !bread_done"
       pages: [["I'm three loaves short and no hands. Cut wheat from the south field, bake me three, keep one."]]
-    - if: "diamond_given"
+    - if: "diamond_given !spent"
       pages: [["One diamond. That's all the money there is in this realm. Nine make a block. Go and spend it on the green."]]
+    - if: "spent"
+      any: ["Come back hungry. Not in here, mind. Nobody's hungry in here."]
+  corrie:
+    - if: "slept !corrie !at_crossway"
+      pages:
+        - ["Tansy sent word you've a long road. Take Biscuit as far as Crossway."]
+        - ["She knows her own way home, so don't bother bringing her back. Right-click to get up. She likes the road and hates the trees."]
+      do: ["flag:corrie", "pony", "flag:pony_out"]
+    - if: "corrie !pony_out !at_crossway"
+      pages: [["Lost her? She's back in her stall, laughing at you."]]
+      do: ["pony", "flag:pony_out"]
+    - if: "corrie at_crossway"
+      any: ["Biscuit came home fat. What did you feed her?"]
+    - any: ["Mind her feet."]
+  barnaby:
+    - if: "!whistle"
+      pages:
+        - ["Hush now, hear it? The wood's in tune today. Old Hum keeps it humming, and the humming keeps the way."]
+        - ["Sit, sit. Boots off. The floor's older than your king and it has opinions."]
+        - ["It doesn't work. That's why I like it."]
+      do: ["flag:whistle", "cmd:chronicle admin relic {player} whistle", "sound:ENTITY_PLAYER_LEVELUP"]
+    - if: "slept !shadow"
+      pages: [["Your shadow's at my hedge again. He never will come in. He used to like the cakes."]]
+      do: ["flag:shadow"]
+    - if: "shard1"
+      any:
+        - "Pretty. Sharp. Sad. I've a spoon that's seen more use. Put it away, it frightens the bees."
+        - "Hush now, hear it? The wood's in tune today. Old Hum keeps it humming, and the humming keeps the way."
+        - "Sit, sit. Boots off. The floor's older than your king and it has opinions."
+        - "Left at the split oak, right at the stone, and whistle if the willow gets a grip. It won't let go. But it'll know I know."
+    - any:
+        - "Hush now, hear it? The wood's in tune today. Old Hum keeps it humming, and the humming keeps the way."
+        - "Sit, sit. Boots off. The floor's older than your king and it has opinions."
+        - "Left at the split oak, right at the stone, and whistle if the willow gets a grip. It won't let go. But it'll know I know."
+  wenna:
+    - if: "!wenna"
+      pages:
+        - ["He rhymes when he's happy. He is always happy. You get used to it."]
+        - ["The river told me you were coming. It tells me everything. It is a dreadful gossip."]
+      do: ["flag:wenna"]
+    - if: "newday:cake"
+      pages: [["Sleep here if you like. Nothing crosses this hedge that I haven't asked in."]]
+      do: ["stampday:cake", "givenamed:PUMPKIN_PIE*1:Honey cake"]
+    - if: "!silver"
+      pages: [["There's a silver one in the pool under the willow. It only rises in the rain. Don't tell him I told you."]]
+      do: ["flag:silver"]
+    - any:
+        - "He rhymes when he's happy. He is always happy. You get used to it."
+        - "The river told me you were coming. It tells me everything. It is a dreadful gossip."
+        - "Sleep here if you like. Nothing crosses this hedge that I haven't asked in."
   guard:
-    - pages: [["Maps? The Waystone keeper. Middle of town. Can't miss the stone."]]
+    - if: "at_crossway !trial"
+      pages: [["Maps? The Waystone keeper. Middle of town. Can't miss the stone."]]
+    - if: "trial"
+      any: ["Still upright? Good."]
+    - any: ["Gate's open. Trouble isn't welcome. You look like neither."]
   marta:
-    - pages: [["Bram's at the stone at dawn and dusk. He'll test you first. He tests everyone."]]
+    - if: "at_crossway !trial"
+      pages: [["Bram's at the stone at dawn and dusk. He'll test you first. He tests everyone."]]
+    - if: "trial"
+      any: ["Bram doesn't smile. If he nodded at you, that was it."]
+    - any: ["Beds upstairs, stew downstairs, gossip free."]
   bram:
+    - if: "sent compass_given !has:compass"
+      pages: [["Lost it? It turned up in the drawer again. Don't ask."]]
+      do: ["give:compass"]
     - if: "shard1 !trial"
       pages:
         - ["You're the post from Hollowmere. Your parcel came yesterday. Odd little fellow brought it. Didn't wait for a tip."]
@@ -223,7 +327,9 @@ talk:
         - ["Or don't. Build a house. Catch a fish. The map will keep."]
       do: ["cmd:hub unlock {player} eld", "flag:ch2_done"]
     - if: "ch2_done"
-      pages: [["Or don't. Build a house. Catch a fish. The map will keep."]]
+      any: ["The map will keep. So will I, for a while.", "Two marks. Eleven to go. Don't count out loud near strangers."]
+    - if: "!shard1"
+      any: ["I keep the stone. The stone keeps the road. Come back when you've a reason."]
   durra:
     - if: "to_kingsfell !purse"
       pages:
@@ -231,7 +337,8 @@ talk:
         - ["Diamonds. Not promises, not songs. Well. Sometimes songs. Stalls are open. A stall of your own comes later."]
       do: ["givemat:DIAMOND*8", "flag:purse", "cmd:lp user {uuid} permission set essentials.warps.kingsfell-market true", "cmd:lp user {uuid} permission set essentials.warps.kingsfell true"]
     - if: "purse"
-      pages: [["Diamonds. Not promises, not songs. Well. Sometimes songs. Stalls are open. A stall of your own comes later."]]
+      any: ["Spend it slowly. Or don't. I get it either way."]
+    - any: ["Buying or looking? Looking is free. For now."]
 
 # private finds. A container opens as normal unless one of its items is waiting for this player.
 containers:
@@ -267,6 +374,10 @@ containers:
           - "say:tansy:Well, that's not post. I've never seen that. Is that silver?"
           - "wait:70"
           - "say:tansy:Old Bram at Crossway draws maps. He'll know. The parcel's for him anyway. East road, follow the river. Take Tam's boat for the lake."
+          - "wait:80"
+          - "say:tansy:And take this. It was in the drawer too. It doesn't point north. I don't know what it points at."
+          - "giveifnone:compass"
+          - "flag:compass_given"
 
 triggers:
   # bread baked for Marn
@@ -287,6 +398,7 @@ triggers:
   # the forest edge
   - {type: region, box: [-2960, -2480, -2590, -2195], if: "sent !voice", do: ["flag:voice", "sound:AMBIENT_CAVE", "voice:Not for heads. Never for heads again."]}
   # Crossway
+  - {type: region, box: [-360, 50, -10, 400], if: "pony_out", do: ["unpony", "unflag:pony_out", "tell:Biscuit turns for home without being asked."]}
   - {type: region, box: [-360, 50, -10, 400], if: "sent !slept !at_crossway has:parcel", do: ["flag:slept", "take:parcel", "tell:You reach for the parcel. It is not in your bag."]}
   - {type: region, box: [-360, 50, -10, 400], if: "sent !at_crossway", do: ["flag:at_crossway", "flag:slept"]}
   # the Waystone
@@ -326,5 +438,5 @@ stages:
   crossway:
     flags: [met, chron, ask_scoop, ret_scoop, ask_specs, ret_specs, ask_dipper, ret_dipper, ask_key, key_shown, door_tried, homes_told, ask_pin, ret_pin, bake, bread_done, diamond_given, spent, drawer_open, got_parcel, shard1, sent, hamlet, slept, voice, at_crossway]
     counters: {returned: 5, bread: 3}
-    do: ["cmd:chronicle admin shard {player} hollowmere", "give:map", "telling:hollowmere"]
+    do: ["cmd:chronicle admin shard {player} hollowmere", "give:map", "give:compass", "flag:compass_given", "telling:hollowmere"]
 skip-stage: crossway

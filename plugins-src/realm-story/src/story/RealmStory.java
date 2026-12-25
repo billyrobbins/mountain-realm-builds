@@ -44,7 +44,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
 
     // ---------- model ----------
     static final class Chr { String id, name, talkAs, skin, pose, hand, show; double x, y, z, scale; float yaw; boolean slim; }
-    static final class Rule { String cond; List<List<String>> pages = new ArrayList<>(); List<String> acts = new ArrayList<>(); }
+    static final class Rule { String cond; List<List<String>> pages = new ArrayList<>(); List<String> acts = new ArrayList<>(), any = new ArrayList<>(); }
     static final class CItem { String item, cond; boolean vanish; List<String> acts = new ArrayList<>(); }
     static final class Cont { int x, y, z; String lockedIf; List<CItem> items = new ArrayList<>(); }
     static final class Trig { String type, cond, material, counter, sells, sellsName, id, name; int[] box; int price; List<String> acts = new ArrayList<>(), warps = new ArrayList<>(); }
@@ -53,7 +53,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
     static final class PD {
         final Set<String> flags = new LinkedHashSet<>(); final Map<String, Integer> n = new HashMap<>(); final List<String> tellings = new ArrayList<>();
         final Map<String, int[]> talking = new HashMap<>(); final Map<String, Long> lastClick = new HashMap<>();
-        final Set<Integer> inside = new HashSet<>(); BossBar bar; String goal = ""; long hideBarAt = 0; boolean dirty, bedOk;
+        final Set<Integer> inside = new HashSet<>(); BossBar bar; String goal = ""; long hideBarAt = 0, tpAt = 0; boolean dirty, bedOk;
     }
     static final class Holder implements InventoryHolder {
         final Cont c; final Map<Integer, CItem> slots = new HashMap<>(); Inventory inv;
@@ -71,11 +71,15 @@ public final class RealmStory extends JavaPlugin implements Listener {
     private final Map<String, Live> live = new HashMap<>();
     private final Map<UUID, PD> pds = new HashMap<>();
     private double talkRange = 8;
+    private final Random rnd = new Random();
+    private NamespacedKey PONY;
+    private final Map<UUID, Horse> ponies = new HashMap<>();
+    private final Map<UUID, Long> ponyFar = new HashMap<>();
     private long installedAt;
 
     // ---------- lifecycle ----------
     @Override public void onEnable() {
-        KEY = new NamespacedKey(this, "chr"); ITEM = new NamespacedKey(this, "item");
+        KEY = new NamespacedKey(this, "chr"); ITEM = new NamespacedKey(this, "item"); PONY = new NamespacedKey(this, "pony");
         saveDefaultConfig();
         load();
         Bukkit.getPluginManager().registerEvents(this, this);
@@ -86,6 +90,8 @@ public final class RealmStory extends JavaPlugin implements Listener {
     }
     @Override public void onDisable() {
         for (String id : new ArrayList<>(live.keySet())) despawn(id);
+        for (Horse h : ponies.values()) try { h.remove(); } catch (Exception ignored) { }
+        ponies.clear();
         for (Map.Entry<UUID, PD> e : pds.entrySet()) { save(e.getKey(), e.getValue()); Player p = Bukkit.getPlayer(e.getKey()); if (p != null && e.getValue().bar != null) p.hideBossBar(e.getValue().bar); }
     }
 
@@ -110,7 +116,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         if (ts != null) for (String id : ts.getKeys(false)) {
             List<Rule> rules = new ArrayList<>();
             for (Map<?, ?> m : ts.getMapList(id)) {
-                Rule r = new Rule(); r.cond = str(m.get("if")); r.acts = strs(m.get("do"));
+                Rule r = new Rule(); r.cond = str(m.get("if")); r.acts = strs(m.get("do")); r.any = strs(m.get("any"));
                 Object pg = m.get("pages"); if (pg instanceof List<?> l) for (Object o : l) r.pages.add(strs(o));
                 rules.add(r);
             }
@@ -177,7 +183,8 @@ public final class RealmStory extends JavaPlugin implements Listener {
                 else if ((i = e.indexOf('<')) > 0) { have = d.n.getOrDefault(e.substring(0, i), 0); v = have < Integer.parseInt(e.substring(i + 1)); }
                 else if ((i = e.indexOf('=')) > 0) { have = d.n.getOrDefault(e.substring(0, i), 0); v = have == Integer.parseInt(e.substring(i + 1)); }
                 else v = d.n.getOrDefault(e, 0) > 0;
-            } else v = d.flags.contains(t);
+            } else if (t.startsWith("newday:")) v = d.n.getOrDefault("day_" + t.substring(7), -1) != (int) (p.getWorld().getFullTime() / 24000L);
+            else v = d.flags.contains(t);
             if (v == neg) return false;
         }
         return true;
@@ -199,7 +206,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         ConfigurationSection s = getConfig().getConfigurationSection("items." + id); if (s == null) return null;
         Material m = mat(s.getString("material", "PAPER")); if (m == null) m = Material.PAPER;
         ItemStack it = new ItemStack(m); ItemMeta im = it.getItemMeta();
-        im.displayName(Component.text(s.getString("name", id), NamedTextColor.GOLD).decoration(TextDecoration.ITALIC, false));
+        if (!s.getBoolean("plain", false)) im.displayName(Component.text(s.getString("name", id), NamedTextColor.GOLD).decoration(TextDecoration.ITALIC, false));
         List<Component> lore = new ArrayList<>(); for (String l : s.getStringList("lore")) lore.add(Component.text(l, NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, true));
         if (!lore.isEmpty()) im.lore(lore);
         if (s.getBoolean("glint", false)) { try { im.setEnchantmentGlintOverride(true); } catch (Throwable ignored) { } }
@@ -228,6 +235,10 @@ public final class RealmStory extends JavaPlugin implements Listener {
                     case "say" -> { int j = v.indexOf(':'); Chr ch = chars.get(v.substring(0, j)); if (ch != null) speak(p, ch, v.substring(j + 1)); }
                     case "telling" -> telling(p, v);
                     case "sound" -> { try { p.playSound(p.getLocation(), Sound.valueOf(v), 1f, 1f); } catch (Throwable ignored) { } }
+                    case "stampday" -> { d.n.put("day_" + v, (int) (p.getWorld().getFullTime() / 24000L)); d.dirty = true; }
+                    case "givenamed" -> { String[] x = v.split(":", 2); String[] y = x[0].split("\\*"); Material m = mat(y[0]); if (m != null) { ItemStack st = new ItemStack(m, y.length > 1 ? Integer.parseInt(y[1]) : 1); if (x.length > 1) { ItemMeta im = st.getItemMeta(); im.displayName(Component.text(x[1], NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false)); st.setItemMeta(im); } giveStack(p, st); } }
+                    case "pony" -> pony(p);
+                    case "unpony" -> { Horse h = ponies.remove(p.getUniqueId()); ponyFar.remove(p.getUniqueId()); if (h != null) { h.eject(); h.remove(); } }
                     case "wait" -> { final int next = i + 1; Bukkit.getScheduler().runTaskLater(this, () -> run(p, acts, next), Long.parseLong(v.trim())); refresh(p); return; }
                     default -> getLogger().warning("Unknown action: " + a);
                 }
@@ -249,6 +260,46 @@ public final class RealmStory extends JavaPlugin implements Listener {
         for (Player o : to) o.sendMessage(msg);
     }
 
+    // ---------- the borrowed pony ----------
+    private void pony(Player p) {
+        Horse old = ponies.remove(p.getUniqueId()); if (old != null) { old.eject(); old.remove(); }
+        ConfigurationSection c = getConfig().getConfigurationSection("pony");
+        String name = c == null ? "Pony" : c.getString("name", "Pony"); double scale = c == null ? 0.8 : c.getDouble("scale", 0.8), speed = c == null ? 0.2 : c.getDouble("speed", 0.2);
+        try {
+            Horse h = p.getWorld().spawn(p.getLocation(), Horse.class, x -> {
+                x.setPersistent(false); x.getPersistentDataContainer().set(PONY, PersistentDataType.STRING, p.getUniqueId().toString());
+                x.setAdult(); x.setBreed(false); x.setTamed(true); x.setOwner(p); x.setInvulnerable(true); x.setRemoveWhenFarAway(false);
+                x.setColor(Horse.Color.CREAMY); x.setStyle(Horse.Style.NONE);
+                x.customName(Component.text(name, NamedTextColor.GOLD));
+                AttributeInstance a = x.getAttribute(Attribute.SCALE); if (a != null) a.setBaseValue(scale);
+                AttributeInstance sp = x.getAttribute(Attribute.MOVEMENT_SPEED); if (sp != null) sp.setBaseValue(speed);
+                x.getInventory().setSaddle(new ItemStack(Material.SADDLE));
+            });
+            ponies.put(p.getUniqueId(), h); ponyFar.remove(p.getUniqueId());
+        } catch (Throwable t) { getLogger().warning("Could not spawn the pony for " + p.getName() + ": " + t); }
+    }
+    private UUID ponyOwner(Entity e) { if (e == null) return null; String s = e.getPersistentDataContainer().get(PONY, PersistentDataType.STRING); try { return s == null ? null : UUID.fromString(s); } catch (Exception x) { return null; } }
+    private void ponyTick() {
+        long now = System.currentTimeMillis();
+        for (Iterator<Map.Entry<UUID, Horse>> it = ponies.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<UUID, Horse> e = it.next(); Horse h = e.getValue(); Player p = Bukkit.getPlayer(e.getKey());
+            if (p == null) { try { h.remove(); } catch (Exception ignored) { } it.remove(); continue; }
+            boolean gone = !h.isValid() || h.isDead();
+            if (!gone) {
+                boolean far = h.getWorld() != p.getWorld() || h.getLocation().distanceSquared(p.getLocation()) > 60 * 60;
+                if (!far || h.getPassengers().contains(p)) { ponyFar.remove(e.getKey()); continue; }
+                Long since = ponyFar.putIfAbsent(e.getKey(), now); if (since == null || now - since < 120000) continue;
+                try { h.eject(); h.remove(); } catch (Exception ignored) { }
+            }
+            it.remove(); ponyFar.remove(e.getKey());
+            PD d = pd(p); if (d.flags.remove("pony_out")) d.dirty = true; refresh(p);   // she has gone home
+        }
+    }
+    @EventHandler(ignoreCancelled = true) public void onMount(org.bukkit.event.entity.EntityMountEvent e) { UUID o = ponyOwner(e.getMount()); if (o != null && !o.equals(e.getEntity().getUniqueId())) e.setCancelled(true); }
+    @EventHandler(ignoreCancelled = true) public void onLeash(org.bukkit.event.entity.PlayerLeashEntityEvent e) { if (ponyOwner(e.getEntity()) != null) e.setCancelled(true); }
+    @EventHandler(ignoreCancelled = true) public void onInvOpen(InventoryOpenEvent e) { if (e.getInventory().getHolder() instanceof Entity en && ponyOwner(en) != null) e.setCancelled(true); }
+    @EventHandler(ignoreCancelled = true) public void onBreed(org.bukkit.event.entity.EntityBreedEvent e) { if (ponyOwner(e.getMother()) != null || ponyOwner(e.getFather()) != null) e.setCancelled(true); }
+
     // ---------- goals ----------
     private String goalOf(Player p) {
         PD d = pd(p);
@@ -262,6 +313,9 @@ public final class RealmStory extends JavaPlugin implements Listener {
     private void refresh(Player p) {
         if (!p.isOnline()) return;
         PD d = pd(p); String g = goalOf(p); boolean last = g.startsWith("\u0001"); if (last) g = g.substring(1);
+        for (Map<?, ?> m : getConfig().getMapList("compass")) if (test(p, str(m.get("if"))) && m.get("at") instanceof List<?> at && at.size() >= 3 && p.getWorld().getName().equals(worldName)) {
+            p.setCompassTarget(new Location(p.getWorld(), num(at.get(0)), num(at.get(1)), num(at.get(2)))); break;
+        }
         if (g.equals(d.goal) && d.bar != null) return;
         boolean changed = !g.equals(d.goal) && !d.goal.isEmpty(); d.goal = g;
         if (g.isEmpty() || d.flags.contains("_hidebar")) { if (d.bar != null) { p.hideBossBar(d.bar); d.bar = null; } return; }
@@ -334,6 +388,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
                 if (!"sit".equals(l.c.pose)) l.m.setBodyYaw(yaw);
             }
         }
+        if (tickN % 2 == 0) { ponyTick(); for (Player p : Bukkit.getOnlinePlayers()) regions(p, p.getLocation(), false); }
         if (tickN % 4 == 0) for (Player p : Bukkit.getOnlinePlayers()) {
             PD d = pds.get(p.getUniqueId()); if (d == null) continue;
             if (d.bar != null && d.hideBarAt > 0 && now > d.hideBarAt) { p.hideBossBar(d.bar); d.hideBarAt = 0; }
@@ -351,7 +406,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         int cx = e.getChunk().getX(), cz = e.getChunk().getZ();
         for (Chr c : chars.values()) if ((((int) Math.floor(c.x)) >> 4) == cx && (((int) Math.floor(c.z)) >> 4) == cz) despawn(c.id);
     }
-    @EventHandler(priority = EventPriority.LOWEST) public void onDamage(EntityDamageEvent e) { if (chrOf(e.getEntity()) != null) e.setCancelled(true); }
+    @EventHandler(priority = EventPriority.LOWEST) public void onDamage(EntityDamageEvent e) { if (chrOf(e.getEntity()) != null || ponyOwner(e.getEntity()) != null) e.setCancelled(true); }
     @EventHandler public void onDismount(EntityDismountEvent e) { if (chrOf(e.getEntity()) != null) e.setCancelled(true); }
 
     // ---------- talking ----------
@@ -359,6 +414,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         if (e.getHand() != EquipmentSlot.HAND) return;
         Player p = e.getPlayer(); Entity en = e.getRightClicked();
         Chr c = chrOf(en);
+        UUID po = ponyOwner(en); if (po != null) { if (!po.equals(p.getUniqueId()) || p.isSneaking()) e.setCancelled(true); return; }
         if (c == null) { if (en instanceof Mannequin) stall(p, en); return; }
         e.setCancelled(true);
         PD d = pd(p); long now = System.currentTimeMillis();
@@ -371,6 +427,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
             if (st == null) return;
         }
         Rule r = rules.get(st[0]);
+        if (!r.any.isEmpty()) { speak(p, c, r.any.get(rnd.nextInt(r.any.size()))); d.talking.remove(c.talkAs); if (!r.acts.isEmpty()) run(p, r.acts, 0); return; }
         if (st[1] < r.pages.size()) {
             List<String> page = r.pages.get(st[1]); long delay = 0;
             for (String line : page) { if (delay == 0) speak(p, c, line); else { String ln = line; Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline()) speak(p, c, ln); }, delay); } delay += 40; }
@@ -467,11 +524,13 @@ public final class RealmStory extends JavaPlugin implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void onTeleport(PlayerTeleportEvent e) {
         Player p = e.getPlayer(); Location to = e.getTo(); if (to == null) return;
         if (e.getFrom().getWorld() == to.getWorld() && e.getFrom().distanceSquared(to) < 64 * 64) return;
+        pd(p).tpAt = System.currentTimeMillis();
         Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline()) regions(p, p.getLocation(), true); }, 5L);
     }
     private void regions(Player p, Location l, boolean teleported) {
         if (!l.getWorld().getName().equals(worldName)) return;
         PD d = pd(p); int x = l.getBlockX(), z = l.getBlockZ();
+        if (!teleported && System.currentTimeMillis() - d.tpAt < 3000) teleported = true;
         for (int i = 0; i < trigs.size(); i++) {
             Trig t = trigs.get(i); if (t.box == null) continue;
             boolean reg = "region".equals(t.type), tp = "teleport".equals(t.type), disc = "discover".equals(t.type); if (!reg && !tp && !disc) continue;
@@ -514,9 +573,10 @@ public final class RealmStory extends JavaPlugin implements Listener {
                 p.teleport(l); try { p.setRespawnLocation(l, true); } catch (Throwable ignored) { }
             }
             pd(p).goal = ""; refresh(p); regions(p, p.getLocation(), false);
+            if (pd(p).flags.contains("pony_out") && !ponies.containsKey(p.getUniqueId())) pony(p);
         }, 30L);
     }
-    @EventHandler public void onQuit(PlayerQuitEvent e) { UUID u = e.getPlayer().getUniqueId(); PD d = pds.remove(u); if (d != null) { save(u, d); } }
+    @EventHandler public void onQuit(PlayerQuitEvent e) { UUID u = e.getPlayer().getUniqueId(); Horse ph = ponies.remove(u); if (ph != null) try { ph.eject(); ph.remove(); } catch (Exception ignored) { } PD d = pds.remove(u); if (d != null) { save(u, d); } }
 
     // ---------- commands ----------
     @Override public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
