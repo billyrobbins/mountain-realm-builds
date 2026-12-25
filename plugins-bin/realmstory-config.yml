@@ -290,9 +290,36 @@ triggers:
   - {type: region, box: [-360, 50, -10, 400], if: "sent !slept !at_crossway has:parcel", do: ["flag:slept", "take:parcel", "tell:You reach for the parcel. It is not in your bag."]}
   - {type: region, box: [-360, 50, -10, 400], if: "sent !at_crossway", do: ["flag:at_crossway", "flag:slept"]}
   # the Waystone
-  - {type: click, box: [-186, 69, 224, -184, 74, 226], if: "trial !touched", do: ["flag:touched", "sound:BLOCK_AMETHYST_BLOCK_CHIME", "cmd:lp user {uuid} permission set essentials.warps.crossway true", "cmd:lp user {uuid} permission set essentials.warps.hollowmere true"]}
+  - {type: click, box: [-186, 69, 224, -184, 74, 226], if: "trial !touched", do: ["flag:touched", "sound:BLOCK_AMETHYST_BLOCK_CHIME", "cmd:lp user {uuid} permission set essentials.warps.crossway true", "cmd:lp user {uuid} permission set essentials.warps.hollowmere true", "cmd:lp user {uuid} permission set essentials.warps.crossway-lake true"]}
   - {type: teleport, box: [-4900, -2900, -4090, -2100], if: "touched !went", do: ["flag:went"]}
   - {type: teleport, box: [-360, 50, -10, 400], if: "went !trial_done", do: ["flag:trial_done"]}
+
+  # ---- earned warps: walking in (survival, not flying or teleported) unlocks the warps. Hollowmere and Crossway come from the Waystone. ----
+  - {type: discover, id: hamlet, name: "The Waterside Hamlet", box: [-4115, -2452, -3925, -2298], warps: [hollowmere-hamlet]}
+  - {type: discover, id: ferry, name: "The Lake Ferry", box: [-3515, -2430, -3415, -2375], warps: [hollowmere-ferry]}
+  - {type: discover, id: hedgeholt, name: "Hedgeholt", box: [-3430, -2470, -3035, -2230], warps: [hedgeholt]}
+  - {type: discover, id: gnarlwood, name: "The Gnarlwood", box: [-2960, -2480, -2590, -2195], warps: [gnarlwood]}
+  - {type: discover, id: eldwood, name: "Eldwood Vale", box: [-1600, -2750, -900, -1900], warps: [eldwood, eldwood-fallwell, eldwood-library, eldwood-sanctum]}
+  - {type: discover, id: dunmarrow, name: "Dunmarrow Hold", box: [-9350, 3150, -8650, 3850], warps: [dunmarrow]}
+  - {type: discover, id: aurelwood, name: "Aurelwood", box: [-3550, 10950, -2890, 11550], warps: [aurelwood]}
+  - {type: discover, id: watchhill, name: "Watchhill", box: [5627, 6301, 6017, 6831], warps: [watchhill]}
+  - {type: discover, id: highmead, name: "Highmead", box: [12750, -150, 13750, 650], warps: [highmead, highmead-race, highmead-gauntlet, highmead-archery]}
+  - {type: discover, id: deepwall, name: "Deepwall", box: [-10260, -3460, -9790, -2970], warps: [deepwall, deepwall-arena, deepwall-harbour]}
+  - {type: discover, id: ironspire, name: "Ironspire", box: [-400, 5650, 400, 6450], warps: [ironspire]}
+  - {type: discover, id: valcrest, name: "Valcrest", box: [6550, 8000, 7450, 8900], warps: [valcrest, valcrest-crown, valcrest-siege, valcrest-spleef, valcrest-tntrun]}
+  - {type: discover, id: duskspire, name: "Duskspire", box: [8315, 7865, 8845, 8295], warps: [duskspire]}
+  - {type: discover, id: ashmar, name: "Ashmar", box: [9800, 7600, 10800, 8600], warps: [ashmar]}
+  - {type: discover, id: gloomweald, name: "Gloomweald", box: [4200, -6800, 4800, -6200], warps: [gloomweald]}
+  - {type: discover, id: kingsfell, name: "Kingsfell", box: [7700, -9750, 8700, -8742], warps: [kingsfell, kingsfell-market]}
+  - {type: discover, id: bellmarch, name: "Bellmarch", box: [8155, -8724, 8494, -8417], warps: [bellmarch]}
+  - {type: discover, id: longwater, name: "Longwater", box: [7876, -7925, 8235, -7675], warps: [longwater]}
+  - {type: discover, id: road-inn, name: "The Road Inn", box: [7176, 8704, 7216, 8744], warps: [road-inn]}
+  - {type: discover, id: road-watchtower, name: "The Watchtower", box: [7247, 8633, 7287, 8673], warps: [road-watchtower]}
+  - {type: discover, id: road-kingshead, name: "The King's Head", box: [7572, 8513, 7612, 8553], warps: [road-kingshead]}
+  - {type: discover, id: road-garden, name: "The Old Garden", box: [7680, 8444, 7720, 8484], warps: [road-garden]}
+  - {type: discover, id: road-drownedcity, name: "The Drowned City", box: [7977, 8245, 8087, 8355], warps: [road-drownedcity]}
+  - {type: discover, id: road-tolltower, name: "The Toll Tower", box: [8986, 8168, 9026, 8208], warps: [road-tolltower]}
+  - {type: discover, id: road-camp, name: "The Road Camp", box: [9204, 8449, 9244, 8489], warps: [road-camp]}
 
 # /quest skip (players who joined before the install) and /quest set <player> <stage>
 stages:

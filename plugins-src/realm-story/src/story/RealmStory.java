@@ -47,7 +47,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
     static final class Rule { String cond; List<List<String>> pages = new ArrayList<>(); List<String> acts = new ArrayList<>(); }
     static final class CItem { String item, cond; boolean vanish; List<String> acts = new ArrayList<>(); }
     static final class Cont { int x, y, z; String lockedIf; List<CItem> items = new ArrayList<>(); }
-    static final class Trig { String type, cond, material, counter, sells, sellsName; int[] box; int price; List<String> acts = new ArrayList<>(); }
+    static final class Trig { String type, cond, material, counter, sells, sellsName, id, name; int[] box; int price; List<String> acts = new ArrayList<>(), warps = new ArrayList<>(); }
     static final class Goal { String cond, text; boolean last; }
     static final class Live { Chr c; Mannequin m; Entity seat; }
     static final class PD {
@@ -128,6 +128,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
             Trig t = new Trig(); t.type = str(m.get("type")); t.cond = str(m.get("if")); t.acts = strs(m.get("do")); t.material = str(m.get("material")); t.counter = str(m.get("counter"));
             t.sells = str(m.get("sells")); t.sellsName = str(m.get("sells-name")); t.price = m.get("price") == null ? 1 : num(m.get("price"));
             if (m.get("box") instanceof List<?> b) { t.box = new int[b.size()]; for (int i = 0; i < b.size(); i++) t.box[i] = num(b.get(i)); }
+            t.id = str(m.get("id")); t.name = str(m.get("name")); t.warps = strs(m.get("warps"));
             if (t.type != null) trigs.add(t);
         }
         for (Map<?, ?> m : cf.getMapList("goals")) { Goal g = new Goal(); g.cond = str(m.get("if")); g.text = str(m.get("text")); g.last = Boolean.TRUE.equals(m.get("last")); goals.add(g); }
@@ -473,14 +474,33 @@ public final class RealmStory extends JavaPlugin implements Listener {
         PD d = pd(p); int x = l.getBlockX(), z = l.getBlockZ();
         for (int i = 0; i < trigs.size(); i++) {
             Trig t = trigs.get(i); if (t.box == null) continue;
-            boolean reg = "region".equals(t.type), tp = "teleport".equals(t.type); if (!reg && !tp) continue;
+            boolean reg = "region".equals(t.type), tp = "teleport".equals(t.type), disc = "discover".equals(t.type); if (!reg && !tp && !disc) continue;
             boolean in = in2(t.box, x, z);
             if (!in) { d.inside.remove(i); continue; }
+            if (disc) {
+                if (d.inside.contains(i)) continue;
+                d.inside.add(i);
+                if (teleported || t.id == null || d.flags.contains("found_" + t.id)) continue;
+                if (p.getGameMode() != GameMode.SURVIVAL && p.getGameMode() != GameMode.ADVENTURE) continue;
+                if (p.isFlying() || p.isGliding()) continue;
+                discover(p, t); continue;
+            }
             if (tp && !teleported) continue;
             if (reg && d.inside.contains(i)) continue;
             if (reg) d.inside.add(i);
             if (test(p, t.cond)) run(p, t.acts, 0);
         }
+    }
+
+    private void discover(Player p, Trig t) {
+        PD d = pd(p); d.flags.add("found_" + t.id); d.dirty = true;
+        for (String w : t.warps) Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "lp user " + p.getUniqueId() + " permission set essentials.warps." + w + " true");
+        String nm = t.name == null ? t.id : t.name;
+        p.showTitle(net.kyori.adventure.title.Title.title(Component.text(nm, NamedTextColor.GOLD), Component.text("You walked here. Now you can warp here.", NamedTextColor.GRAY)));
+        if (!t.warps.isEmpty()) p.sendMessage(Component.text("You can now return with ", NamedTextColor.GRAY).append(Component.text("/warp " + t.warps.get(0), NamedTextColor.WHITE)).append(Component.text(".", NamedTextColor.GRAY)));
+        try { p.playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 0.8f); } catch (Throwable ignored) { }
+        getLogger().info(p.getName() + " walked into " + t.id + " (warps " + t.warps + ")");
+        run(p, t.acts, 0);
     }
 
     // ---------- join / quit ----------
