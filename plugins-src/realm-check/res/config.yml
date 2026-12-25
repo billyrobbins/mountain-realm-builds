@@ -1,0 +1,36 @@
+# RealmCheck: a read-only check that every piece of the realm is in place and connected.
+# It changes nothing outside its own folder. Reports: plugins/RealmCheck/report.txt and report.json.
+# /realmcheck = run now, /realmcheck last = show the last report, /realmcheck story = the campaign step by step,
+# /realmcheck goto <player> <chapter> confirm = put a tester at the start of a chapter, /realmcheck baseline = forget what "was here before".
+world: world
+startup-delay-seconds: 60     # first check after every server start
+every-hours: 24               # then once a day
+tell-ops-on-login: true       # ops get one red line on login when the last check found something
+
+# plugins that must be running (anything that was running at an earlier check is also remembered by itself)
+expect-plugins: [RealmStory, Chronicle, CrownHub, Essentials, LuckPerms, WorldGuard, RealmLoot, RealmHavens, RealmFolk, RealmHomes, DunmarrowTrials, DeepwallTournament, IronspireEscape, RangerTrail, HighmeadGames, ValcrestGames]
+
+# warps: every warp must be locked until earned, except these. A * at the end matches the start of a name.
+open-warps: []
+admin-warps: ["egg-*"]                      # locked on purpose, never earned
+earned-elsewhere: [veilfall, silverhaven]   # unlocked by another plugin (ranger trail, hub gate)
+
+# zones that are meant to let monsters spawn or blocks break (arenas, dens). A * at the end matches the start of a name.
+zones-with-mobs: []
+
+# The campaign. shard-flag defaults to shardN, done-flag to chN_done. next-gate = the hub gate that must light when the chapter ends
+# (leave out where the next leg is on foot). game = the plugin the chapter's challenge runs on.
+chapters:
+  - {n: 1, id: hollowmere, name: "Hollowmere (the Shire)", done-flag: ""}
+  - {n: 2, id: crossway, name: "Crossway (Bree)", next-gate: eld}
+  - {n: 3, id: eldwood, name: "Eldwood (Rivendell)", next-gate: dun}
+  - {n: 4, id: dunmarrow, name: "Dunmarrow (Moria)", next-gate: aur, game: DunmarrowTrials}
+  - {n: 5, id: aurelwood, name: "Aurelwood (Lothlorien)", next-gate: watch}
+  - {n: 6, id: watchhill, name: "Watchhill (Amon Hen)", next-gate: high}
+  - {n: 7, id: highmead, name: "Highmead (Edoras)", next-gate: deep, game: HighmeadGames}
+  - {n: 8, id: deepwall, name: "Deepwall (Helm's Deep)", next-gate: iron, game: DeepwallTournament}
+  - {n: 9, id: ironspire, name: "Ironspire (Isengard)", next-gate: val, game: IronspireEscape}
+  - {n: 10, id: veilfall, name: "Veilfall (Henneth Annun)", game: RangerTrail}
+  - {n: 11, id: valcrest, name: "Valcrest (Minas Tirith)"}
+  - {n: 12, id: duskspire, name: "Duskspire (Minas Morgul)"}
+  - {n: 13, id: ashmar, name: "Ashmar (Mordor)"}
