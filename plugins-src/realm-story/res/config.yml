@@ -85,6 +85,27 @@ characters:
   miner: {name: "Miner", at: [-9002.5, 124, 3341.5, 180], skin: stonekin_2, scale: 0.85, hand: IRON_PICKAXE}
   cook: {name: "Cook", at: [-9059.5, 124, 3409.5, 0], skin: stonekin_5, scale: 0.85, hand: BOWL}
   gritta: {name: "Old Gritta", at: [-8981.5, 124, 3527.5, 0], skin: stonekin_8, scale: 0.85, hand: LANTERN}
+  # ---- chapters 5 to 11 ----
+  child: {name: "Child", at: [-3092.5, 70, 11279.5, 180], skin: goldenfolk_3, scale: 0.6}
+  ropemaker: {name: "Ropemaker", at: [-3096.5, 70, 11279.5, 180], skin: goldenfolk_5, scale: 1.0, hand: STRING}
+  wren: {name: "Wren Ashgrove", at: [-3092.5, 82, 11228.5, 0], skin: goldenfolk_2, scale: 1.0, hand: BOW}
+  fisherman: {name: "Fisherman", at: [5820.5, 64, 6338.5, 0], skin: lakefolk_2, scale: 1.0, hand: FISHING_ROD}
+  boatmender: {name: "Boat-mender", at: [5822.5, 64, 6340.5, 180], skin: lakefolk_5, scale: 1.0, hand: OAK_PLANKS}
+  jory: {name: "Jory Pell", at: [5822.5, 64, 6336.5, 0], skin: lakefolk_7, scale: 1.0, hand: LEAD}
+  stableboy: {name: "Stable boy", at: [13188.5, 72, 172.5, -90], skin: riderfolk_3, scale: 0.8, hand: WHEAT}
+  oldrider: {name: "Old rider", at: [13188.5, 72, 168.5, -90], skin: riderfolk_5, scale: 1.0}
+  rhoswen: {name: "Rhoswen Hart", at: [13183.5, 71, 218.5, -90], skin: riderfolk_2, scale: 1.0, hand: IRON_SWORD}
+  regular: {name: "Regular", at: [-9935.5, 97, -3211.5, 180], skin: wallguard_3, scale: 1.0}
+  armourer: {name: "Armourer", at: [-9935.5, 97, -3215.5, 0], skin: wallguard_5, scale: 1.0, hand: IRON_CHESTPLATE}
+  brannoc: {name: "Brannoc Reed", at: [-9937.5, 97, -3213.5, -90], skin: wallguard_2, scale: 1.0, hand: SHIELD}
+  apprentice: {name: "Apprentice", at: [2.5, 73, 6087.5, 90], skin: townsfolk_2, scale: 0.9, hand: IRON_INGOT}
+  porter: {name: "Porter", at: [-1.5, 73, 6087.5, -90], skin: townsfolk_6, scale: 1.0}
+  fennick: {name: "Fennick Locke", at: [3.5, 73, 6089.5, 90], skin: townsfolk_3, scale: 1.0, hand: TRIPWIRE_HOOK}
+  ranger: {name: "Ranger", at: [7014.5, 133, 8770.5, -90], skin: rangers_2, scale: 1.0, hand: BOW}
+  sable: {name: "Sable", at: [8641.5, 101, 8568.5, 90], skin: rangers_4, scale: 1.0, hand: BOW}
+  sergeant: {name: "Gate sergeant", at: [7002.5, 133, 8740.5, 180], skin: crestfolk_2, scale: 1.0, hand: IRON_SWORD}
+  cleaner: {name: "Statue cleaner", at: [6998.5, 133, 8740.5, 180], skin: crestfolk_5, scale: 1.0, hand: BRUSH}
+  ione: {name: "Ione Castellan", at: [7000.5, 133, 8742.5, 180], skin: crestfolk_3, scale: 1.0}
   guard:
     name: "Gate guard"
     at: [-182.5, 69.0, 121.5, 180.0]
@@ -134,10 +155,23 @@ items:
   kit_sword: {material: IRON_SWORD, name: "Lamplighter's Sword", enchants: {sharpness: 1}, bag-slot: 14, keeper: "Old Gritta"}
   kit_bow: {material: BOW, name: "Lamplighter's Bow", enchants: {power: 1}, bag-slot: 15, keeper: "Old Gritta"}
   kit_heal: {material: SPLASH_POTION, name: "Lamplighter's Remedy", potion: HEALING, loose: true}
+  listener: {material: BOW, name: "Listener", lore: ["Wren's bow. It pulls a little left."], enchants: {power: 2, unbreaking: 1}, bag-slot: 5, keeper: "Wren Ashgrove"}
+  ferryboots: {material: LEATHER_BOOTS, name: "Ferryman's Boots", enchants: {feather_falling: 3, depth_strider: 1}, bag-slot: 6, keeper: "Jory Pell"}
+  champshield: {material: SHIELD, name: "Champion's Shield", lore: ["It's dented. Leave the dents."], enchants: {unbreaking: 2}, bag-slot: 7, keeper: "Brannoc Reed"}
+  hood: {material: LEATHER_HELMET, name: "Ranger's Hood", enchants: {unbreaking: 2}, bag-slot: 8, keeper: "Sable"}
+  spyglass: {material: SPYGLASS, name: "Ranger's Spyglass", bag-slot: 17, keeper: "Sable"}
+  token: {material: TOTEM_OF_UNDYING, name: "The Marshal's Token", lore: ["Once. It works once."], bag-slot: 16, keeper: "Ione Castellan"}
   seal: {material: GOLD_NUGGET, name: "Wayfarer's Seal", glint: true, bag-slot: 2, keeper: "Bram Holloway"}
 
 # where a player's compass needle points: the gate of the next capital in their story. First match wins.
 compass:
+  - {if: "ch10_done", at: [8362, 70, 8080]}
+  - {if: "shard10", at: [7016, 133, 8770]}
+  - {if: "shard9", at: [7016, 133, 8770]}
+  - {if: "shard8", at: [0, 73, 6087]}
+  - {if: "shard7", at: [-9802, 71, -3214]}
+  - {if: "shard6", at: [13188, 71, 170]}
+  - {if: "shard5", at: [5822, 64, 6338]}
   - {if: "shard4", at: [-3095, 70, 11345]}
   - {if: "shard3", at: [-9000, 124, 3342]}
   - {if: "ch2_done", at: [-1280, 60, -2133]}
@@ -148,6 +182,13 @@ tellings:
   crossway: "Crossway's telling: Twelve captains rode back through here without their king. They did not stop at the inn. Each had something wrapped up. None of them would say what."
   eldwood: "Eldwood's telling: We advised against the war. The record shows it. The record has been corrected twice."
   dunmarrow: "Dunmarrow's telling: We forged that crown and we know its seam. No mace breaks dawnsilver. It was parted along the seam, by a hand that knew where the seam was. We have never said so above ground."
+  aurelwood: "Aurelwood's telling: The riders of Highmead came a day late. Had they come, the king would not have stood alone. We sang for him. We still do, and we still blame them."
+  watchhill: "Watchhill's telling: The seat shows what was, not what is told. Our grandfathers stopped sitting in it."
+  highmead: "Highmead's telling: We were late because we were not called. Every other host woke that morning already marching. Ours woke free. We rode all night anyway. When we arrived, nobody would look at us."
+  deepwall: "Deepwall's telling: Our captain felt the pull in his legs and sat down in the mud. He said: I will fight for my king, but I will not be walked. They called it desertion. We let them."
+  ironspire: "Ironspire's telling: We kept the paperwork. No Cinder Lord is recorded in any vault of this tower before that day."
+  veilfall: "Veilfall's telling: We scouted Ashmar the week before. It was a green country. Orchards. There was no dark tower. We do not tell this in the cities."
+  valcrest: "Valcrest's telling: The king fell defending us all. The statue shows how. I have polished that statue for twenty years and I will not hear otherwise. Take this and go, before I ask why it was glowing."
 
 # first match wins. {n:name} = a counter
 goals:
@@ -177,7 +218,34 @@ goals:
   - {if: "!dm5", text: "Take the broken road down. Light the lamps."}
   - {if: "!shard4", text: "Something is waiting on the bridge. Cross it."}
   - {if: "!ch4_done", text: "Talk to Gritta."}
-  - {if: "ch4_done", text: "The arrow points to Aurelwood. Or go your own way.", last: true}
+  - {if: "!at_aur", text: "The arrow points to Aurelwood. Or go your own way."}
+  - {if: "!wren", text: "Ask around in Aurelwood."}
+  - {if: "!shard5", text: "Light every lamp in the great tree with an arrow."}
+  - {if: "!ch5_done", text: "Talk to Wren."}
+  - {if: "!at_wh", text: "Follow the river to the two stone kings."}
+  - {if: "!jory", text: "Ask around in Watchhill."}
+  - {if: "!shard6", text: "Take Jory's boat between the Twin Kings and go over the falls."}
+  - {if: "!ch6_done", text: "Talk to Jory."}
+  - {if: "!at_hi", text: "Highmead has lit its beacons. Ride there."}
+  - {if: "!rhoswen", text: "Ask around in Highmead."}
+  - {if: "!shard7", text: "Ride the Gauntlet and bring back the rider who carries the luck."}
+  - {if: "!ch7_done", text: "Talk to Rhoswen."}
+  - {if: "!at_dw", text: "Ask Brannoc at Deepwall who hires the sell-swords."}
+  - {if: "!brannoc", text: "Ask around in Deepwall."}
+  - {if: "!shard8", text: "Win the Deepwall tournament."}
+  - {if: "!ch8_done", text: "Talk to Brannoc."}
+  - {if: "!at_ir", text: "Find Locke at Ironspire."}
+  - {if: "!fennick", text: "Ask around in Ironspire."}
+  - {if: "!shard9", text: "Open the seven doors of Ironspire."}
+  - {if: "!ch9_done", text: "Talk to Fennick."}
+  - {if: "!ranger", text: "Look for green marks on the old road east of Valcrest."}
+  - {if: "!shard10", text: "Follow the green marks. Do not be seen."}
+  - {if: "!ch10_done", text: "Talk to Sable."}
+  - {if: "!at_val", text: "Warn the Marshal at Valcrest."}
+  - {if: "!ione", text: "Ask around in Valcrest."}
+  - {if: "!shard11", text: "Hold the gate. Fall back when the Marshal calls it."}
+  - {if: "!ch11_done", text: "Talk to Ione."}
+  - {if: "ch11_done", text: "Follow your guide under Duskspire.", last: true}
 
 talk:
   tansy:
@@ -367,6 +435,145 @@ talk:
       do: ["flag:ch4_done", "cmd:hub unlock {player} aur", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
     - if: "ch4_done"
       any: ["Leave that one burning. He's only late."]
+  child:
+    - if: "ch4_done !shard5"
+      pages: [["It's the shoot today. It's always the shoot. Everyone misses the top lamp."]]
+  ropemaker:
+    - if: "ch4_done !shard5"
+      pages: [["Wren judges. She's at the foot of the big tree. Don't wave. She can't see you and she hates it."]]
+  wren:
+    - if: "ch4_done !wren"
+      pages:
+        - ["That's one of ours. Old. Whoever loosed it meant it to be found."]
+        - ["Every year we shoot at the lamps in the great tree and nobody asks why. Light them all, bottom to top. Don't look at the mark. Listen for it."]
+      do: ["flag:wren"]
+    - if: "wren !shard5"
+      pages: [["Every year we shoot at the lamps in the great tree and nobody asks why. Light them all, bottom to top. Don't look at the mark. Listen for it."]]
+    - if: "shard5 !ch5_done"
+      pages:
+        - ["That wrapping is ferryman's oilcloth. Follow the river to the two stone kings and ask for Jory."]
+        - ["It pulls a little left. So do I. You'll get used to each other."]
+      do: ["flag:ch5_done", "cmd:hub unlock {player} watch", "give:listener", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+    - if: "ch5_done"
+      any: ["You breathe out before you loose. Good. Most people hold it."]
+  fisherman:
+    - if: "ch5_done !shard6"
+      pages: [["Jory talks to the statues. Hut on the left bank. He'll say they talk back."]]
+  boatmender:
+    - if: "ch5_done !shard6"
+      pages: [["Something shines under the falls on clear mornings. Nobody's fool enough to go and look."]]
+  jory:
+    - if: "ch5_done !jory"
+      pages:
+        - ["Oilcloth? That's my great-great-grandad's knot. He threw something over the falls and never said what."]
+        - ["There's a ledge behind the water. Only one way to reach it. You go over. Left king says you'll be fine. He's never right."]
+      do: ["flag:jory"]
+    - if: "jory !shard6"
+      pages: [["There's a ledge behind the water. Only one way to reach it. You go over. Left king says you'll be fine. He's never right."]]
+    - if: "shard6 !ch6_done"
+      pages:
+        - ["Highmead's lit its beacons. That means trouble. They'll want anyone who can ride."]
+        - ["Great-great-grandad's. He went over twice. Second time on purpose."]
+      do: ["flag:ch6_done", "cmd:hub unlock {player} high", "give:ferryboots", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+    - if: "ch6_done"
+      any: ["Right king wants to know what you saw. I told him it's none of his business."]
+  stableboy:
+    - if: "ch6_done !shard7"
+      pages: [["The Captain's on the hall steps and she's furious. I'd bring your own courage."]]
+  oldrider:
+    - if: "ch6_done !shard7"
+      pages: [["They took the girl who carries the luck. A bit of metal in a pouch. First rider carries it, always has. Nobody remembers why."]]
+  rhoswen:
+    - if: "ch6_done !rhoswen"
+      pages:
+        - ["You can ride? Then you're with me. We ride now. Ask me why on the way."]
+      do: ["flag:rhoswen"]
+    - if: "rhoswen !shard7"
+      pages: [["You can ride? Then you're with me. We ride now. Ask me why on the way."]]
+    - if: "shard7 !ch7_done"
+      pages:
+        - ["Those raiders wore arena colours. Sell-swords from the Deepwall pits. Ask Brannoc who hires them."]
+      do: ["flag:ch7_done", "cmd:hub unlock {player} deep", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+    - if: "ch7_done"
+      any: ["Late is a word other people use about us."]
+  regular:
+    - if: "ch7_done !shard8"
+      pages: [["Brannoc? He only talks to entrants. Sign the board or stand aside."]]
+  armourer:
+    - if: "ch7_done !shard8"
+      pages: [["Champion's never lost. Odd stone in that belt, mind. Doesn't catch the light right."]]
+  brannoc:
+    - if: "ch7_done !brannoc"
+      pages:
+        - ["Sell-swords? Not mine. Mine fight in the open. You want answers, earn the floor."]
+      do: ["flag:brannoc"]
+    - if: "brannoc !shard8"
+      pages: [["Sell-swords? Not mine. Mine fight in the open. You want answers, earn the floor."]]
+    - if: "shard8 !ch8_done"
+      pages:
+        - ["The belt buckle has a maker's stamp. Tower and key. That's Locke. Ironspire."]
+        - ["It's dented. Leave the dents. They're the good part."]
+      do: ["flag:ch8_done", "tell:A captain's banner, never flown since. Stitched on the back in a child's hand: HE SAT DOWN.", "wait:80", "telling:deepwall", "cmd:hub unlock {player} iron", "give:champshield", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+    - if: "ch8_done"
+      any: ["Winning's easy. Staying is the hard part. He stayed."]
+  apprentice:
+    - if: "ch8_done !shard9"
+      pages: [["Master Locke is hiding in the forge. He owes half the realm a door."]]
+  porter:
+    - if: "ch8_done !shard9"
+      pages: [["The top's been shut since before my granddad. Seven doors. Nobody's had the patience."]]
+  fennick:
+    - if: "ch8_done !fennick"
+      pages:
+        - ["That stamp is ours. Oh dear. Then the thing at the top is real. I had hoped it was a story."]
+        - ["Seven doors, and my family kept the instructions for six. Good luck."]
+      do: ["flag:fennick"]
+    - if: "fennick !shard9"
+      pages: [["Seven doors, and my family kept the instructions for six. Good luck."]]
+    - if: "shard9 !ch9_done"
+      pages:
+        - ["There's a green mark scratched on the top sill. Rangers leave those. I've seen the same on the old road east of Valcrest."]
+      do: ["flag:ch9_done", "cmd:hub unlock {player} val", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+    - if: "ch9_done"
+      any: ["I liked it better when it was a story."]
+  ranger:
+    - if: "ch9_done !shard10"
+      pages: [["You've a mark-reader's eyes. If you can find the captain, she'll talk. I won't tell you where. That's the point."]]
+      do: ["flag:ranger"]
+  sable:
+    - if: "shard10 !pool_done"
+      pages:
+        - ["You were loud for the first mile. Better after."]
+        - ["We carry something from camp to camp and never keep it two nights. Orders older than the camps. You may as well be the next camp."]
+        - ["It has been following you since the west. One word and it stops."]
+      do: ["choice:pool"]
+    - if: "pool_done !ch10_done"
+      pages:
+        - ["There is armour walking on the east road with nobody in it. Warn the Marshal."]
+        - ["So you see first."]
+      do: ["flag:ch10_done", "telling:veilfall", "give:hood", "give:spyglass", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+    - if: "ch10_done"
+      any: ["Quieter. Good."]
+  sergeant:
+    - if: "ch10_done !shard11"
+      pages: [["The Marshal's on the seventh level and she is not seeing anyone. You'll see her anyway, I expect."]]
+  cleaner:
+    - if: "ch10_done !shard11"
+      pages: [["The king's raised hand glows at night. I've stopped mentioning it. They moved me to days."]]
+  ione:
+    - if: "ch10_done !ione"
+      pages:
+        - ["Empty armour. Walking. And you believe rangers."]
+      do: ["flag:ione"]
+    - if: "ione !shard11"
+      pages: [["Empty armour. Walking. And you believe rangers."]]
+    - if: "shard11 !ch11_done"
+      pages:
+        - ["They came down the Dusk road."]
+        - ["Once. It works once. Do not make me regret it."]
+      do: ["flag:ch11_done", "give:token", "wait:60", "voice:It knows the way. Under. Not the stair. It will show, if it is let.", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+    - if: "ch11_done"
+      any: ["Nobody sits there."]
   guard:
     - if: "at_crossway !trial"
       pages: [["Maps? The Waystone keeper. Middle of town. Can't miss the stone."]]
@@ -513,6 +720,14 @@ triggers:
   # ---- chapter 4, Dunmarrow ----
   - {type: region, box: [-9350, 3150, -8650, 3850], if: "ch3_done !at_dun", do: ["flag:at_dun"]}
 
+  # ---- chapters 5 to 11: arriving ----
+  - {type: region, box: [-3550, 10950, -2890, 11550], if: "ch4_done !at_aur", do: ["flag:at_aur"]}
+  - {type: region, box: [5627, 6301, 6017, 6831], if: "ch5_done !at_wh", do: ["flag:at_wh"]}
+  - {type: region, box: [12750, -150, 13750, 650], if: "ch6_done !at_hi", do: ["flag:at_hi"]}
+  - {type: region, box: [-10260, -3460, -9790, -2970], if: "ch7_done !at_dw", do: ["flag:at_dw"]}
+  - {type: region, box: [-400, 5650, 400, 6450], if: "ch8_done !at_ir", do: ["flag:at_ir"]}
+  - {type: region, box: [6550, 8000, 7450, 8900], if: "ch10_done !at_val", do: ["flag:at_val"]}
+
   # ---- earned warps: walking in (survival, not flying or teleported) unlocks the warps. Hollowmere and Crossway come from the Waystone. ----
   - {type: discover, id: hamlet, name: "The Waterside Hamlet", box: [-4115, -2452, -3925, -2298], warps: [hollowmere-hamlet]}
   - {type: discover, id: ferry, name: "The Lake Ferry", box: [-3515, -2430, -3415, -2375], warps: [hollowmere-ferry]}
@@ -554,6 +769,34 @@ watch:
     if: "dm5"
     flag: shard4
     do: ["wait:100", "tell:A nest. Chips of white stone everywhere: noses, fingers, the points of little crowns. Every piece has been broken off a statue of the same man.", "wait:100", "telling:dunmarrow"]
+
+  # chapters 5 to 11: each game awards its Chronicle shard; the story hears it here (after the keeper has been spoken to)
+  - {file: "Chronicle/data.yml", path: "players.{uuid}.shards.aurelwood", if: "wren", flag: shard5, do: ["wait:60", "telling:aurelwood"]}
+  - {file: "Chronicle/data.yml", path: "players.{uuid}.shards.watchhill", if: "jory", flag: shard6, do: ["wait:60", "telling:watchhill"]}
+  - {file: "Chronicle/data.yml", path: "players.{uuid}.shards.highmead", if: "rhoswen", flag: shard7, do: ["wait:60", "telling:highmead"]}
+  - {file: "DeepwallTournament/records.yml", path: "wins.{uuid}", min: 1, if: "brannoc", flag: shard8, do: ["tell:The champion's belt is yours. The stone in it is the shard."]}
+  - {file: "IronspireEscape/records.yml", path: "players.{uuid}.cleared", min: 7, if: "fennick", flag: shard9, do: ["cmd:chronicle admin shard {player} ironspire", "tell:The crown's oath, as first sworn: BY THIS CROWN THE SWORN SHALL GO WHERE THE WEARER WILLS. Below, scratched later: Used once. Ashmar. The last day. Thirteen hosts, one will.", "wait:100", "telling:ironspire"]}
+  - {file: "RangerTrail/records.yml", path: "trail.{uuid}.shard", if: "ranger", flag: shard10}
+  - {file: "Chronicle/data.yml", path: "players.{uuid}.shards.valcrest", if: "ione", flag: shard11, do: ["wait:60", "telling:valcrest"]}
+
+# flags set from outside with `quest flag <player> <flag>` (other plugins' finish commands) run these once
+on-flag:
+  luck:
+    if: "rhoswen"
+    do: ["cmd:chronicle admin shard {player} highmead", "tell:The rescued rider gives you the pouch."]
+
+# clickable choices in chat
+choices:
+  pool:
+    seconds: 30
+    default: shoot
+    options:
+      shoot:
+        text: "Let them shoot"
+        do: ["flag:pool_shot", "flag:pool_done", "cmd:chronicle admin wretch {player} 4 shot", "tell:The bows sing. He is hit, and he flees."]
+      warn:
+        text: "Call out a warning"
+        do: ["flag:pool_warned", "flag:pool_done", "cmd:chronicle admin wretch {player} 4 warned", "wait:40", "voice:Why? Why would it? Nobody does."]
 
 stages:
   crossway:

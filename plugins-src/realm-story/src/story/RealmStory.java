@@ -236,6 +236,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
                     case "givemat" -> { String[] x = v.split("\\*"); Material m = mat(x[0]); if (m != null) giveStack(p, new ItemStack(m, x.length > 1 ? Integer.parseInt(x[1]) : 1)); }
                     case "takemat" -> { String[] x = v.split("\\*"); Material m = mat(x[0]); if (m != null) takeMat(p, m, x.length > 1 ? Integer.parseInt(x[1]) : 1); }
                     case "giveifnone" -> { if (getConfig().isConfigurationSection("items." + v)) { if (countItem(p, v) == 0) { ItemStack s = makeItem(v); if (s != null) giveStack(p, s); } } else { Material m = mat(v); if (m != null && countMat(p, m) == 0) giveStack(p, new ItemStack(m)); } }
+                    case "choice" -> offerChoice(p, v);
                     case "tp" -> { String[] x = v.split(","); Location to = new Location(p.getWorld(), Double.parseDouble(x[0].trim()), Double.parseDouble(x[1].trim()), Double.parseDouble(x[2].trim()), x.length > 3 ? Float.parseFloat(x[3].trim()) : p.getLocation().getYaw(), 0f); p.teleport(to); }
                     case "cmd" -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), v.replace("{player}", p.getName()).replace("{uuid}", p.getUniqueId().toString()));
                     case "tell" -> p.sendMessage(Component.text(v, NamedTextColor.GRAY, TextDecoration.ITALIC));
@@ -748,6 +749,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
             return true;
         }
         String sub = a[0].toLowerCase(Locale.ROOT);
+        if (sub.equals("choose") && s instanceof Player p) { if (a.length > 2) choose(p, a[1], a[2]); return true; }
         if (sub.equals("skip") && s instanceof Player p) {
             String st = getConfig().getString("skip-stage");
             boolean old = p.getFirstPlayed() > 0 && p.getFirstPlayed() < installedAt;
@@ -764,10 +766,35 @@ public final class RealmStory extends JavaPlugin implements Listener {
             case "reset" -> { d.flags.clear(); d.n.clear(); d.tellings.clear(); d.talking.clear(); d.inside.clear(); d.dirty = true; for (String id : getConfig().getConfigurationSection("items").getKeys(false)) takeItem(t, id, 64); d.goal = ""; refresh(t); s.sendMessage("Story reset for " + t.getName()); }
             case "set" -> { if (a.length > 2 && getConfig().isConfigurationSection("stages." + a[2])) { stage(t, a[2]); s.sendMessage("Set " + t.getName() + " to " + a[2]); } else s.sendMessage("Stages: " + getConfig().getConfigurationSection("stages").getKeys(false)); }
             case "flags" -> s.sendMessage(t.getName() + ": " + d.flags + " " + d.n + " tellings " + d.tellings);
-            case "flag" -> { if (a.length > 2) { if (a[2].startsWith("!")) d.flags.remove(a[2].substring(1)); else d.flags.add(a[2]); d.dirty = true; refresh(t); s.sendMessage("ok"); } }
+            case "flag" -> { if (a.length > 2) { if (a[2].startsWith("!")) d.flags.remove(a[2].substring(1)); else setFlag(t, a[2]); d.dirty = true; refresh(t); s.sendMessage("ok"); } }
             default -> { }
         }
         return true;
+    }
+    /** Sets a flag and, the first time, runs the actions listed for it under on-flag (and only if its `if` holds). */
+    private void setFlag(Player p, String flag) {
+        PD d = pd(p); ConfigurationSection of = getConfig().getConfigurationSection("on-flag." + flag);
+        if (of != null && !test(p, of.getString("if"))) return;
+        if (!d.flags.add(flag)) return; d.dirty = true;
+        if (of != null) run(p, of.getStringList("do"), 0);
+        refresh(p);
+    }
+    private final Map<UUID, String> pendingChoice = new HashMap<>();
+    private void offerChoice(Player p, String key) {
+        ConfigurationSection c = getConfig().getConfigurationSection("choices." + key); if (c == null) return;
+        ConfigurationSection opts = c.getConfigurationSection("options"); if (opts == null) return;
+        pendingChoice.put(p.getUniqueId(), key);
+        Component line = Component.empty();
+        for (String o : opts.getKeys(false)) line = line.append(Component.text("[" + opts.getString(o + ".text", o) + "]", NamedTextColor.GOLD).decorate(TextDecoration.BOLD)
+            .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/quest choose " + key + " " + o))).append(Component.text("   "));
+        p.sendMessage(Component.empty()); p.sendMessage(line); p.sendMessage(Component.text("Click one.", NamedTextColor.DARK_GRAY, TextDecoration.ITALIC));
+        String def = c.getString("default");
+        if (def != null) Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline() && key.equals(pendingChoice.get(p.getUniqueId()))) choose(p, key, def); }, 20L * c.getInt("seconds", 30));
+    }
+    private void choose(Player p, String key, String opt) {
+        if (!key.equals(pendingChoice.get(p.getUniqueId()))) return;
+        ConfigurationSection o = getConfig().getConfigurationSection("choices." + key + ".options." + opt); if (o == null) return;
+        pendingChoice.remove(p.getUniqueId()); run(p, o.getStringList("do"), 0); refresh(p);
     }
     private void stage(Player p, String name) {
         ConfigurationSection s = getConfig().getConfigurationSection("stages." + name); if (s == null) return;
