@@ -1,0 +1,19 @@
+# /unstuck: nearest safe, dry, open-sky ground. Messages are in the code.
+world: world
+cooldown-seconds: 300
+warmup-seconds: 3
+combat-seconds: 10
+search-radius: 64
+# how far a spot must let you walk before it counts as "not a trap"
+walk-out-blocks: 16
+# /unstuck is off inside any WorldGuard region with this priority or higher (arenas, game grounds, dungeons)
+game-region-priority: 10
+# extra game areas: name: [x1, y1, z1, x2, y2, z2]
+blocked:
+  dunmarrow-trials: [-9129, -64, 3383, -8880, 320, 3705]
+  ironspire-escape: [-12, 75, 6038, 12, 240, 6062]
+  watchhill-run: [5820, -64, 6325, 5850, 120, 6690]
+  tntrun: [6794, 140, 8420, 6879, 190, 8480]
+  greenhall-mystery: [4576, 64, -6575, 4653, 76, -6464]
+  greenhall-cells: [4570, 40, -6610, 4690, 63, -6490]
+  willow-maze: [-2915, 40, -2415, -2875, 66, -2375]
