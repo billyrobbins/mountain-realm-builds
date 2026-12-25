@@ -190,6 +190,24 @@ items:
   strongbox: {material: ENDER_CHEST, name: "Locke's Strongbox", lore: ["It opens for you and nobody else.", "Right-click to open."], use: enderchest, bag-slot: 20, keeper: "Fennick Locke"}
   trophy: {material: NETHER_STAR, name: "Dawnsilver Trophy", lore: ["For the one who broke the crown."], bag-slot: 26, keeper: "Ione Castellan"}
   seal: {material: GOLD_NUGGET, name: "Wayfarer's Seal", glint: true, bag-slot: 2, keeper: "Bram Holloway"}
+  # banners that come with a title: ordinary banners, yours to place or put on a shield
+  bn_hollowmere: {material: LIME_BANNER, name: "Banner of Hollowmere", lore: ["Earned, not bought."], loose: true, patterns: ["YELLOW circle"]}
+  bn_crossway: {material: BROWN_BANNER, name: "Banner of Crossway", lore: ["Earned, not bought."], loose: true, patterns: ["WHITE straight_cross"]}
+  bn_eldwood: {material: BLUE_BANNER, name: "Banner of Eldwood", lore: ["Earned, not bought."], loose: true, patterns: ["LIGHT_GRAY cross", "LIGHT_GRAY straight_cross"]}
+  bn_dunmarrow: {material: BLACK_BANNER, name: "Banner of Dunmarrow", lore: ["Earned, not bought."], loose: true, patterns: ["ORANGE gradient_up", "ORANGE triangle_bottom"]}
+  bn_aurelwood: {material: GREEN_BANNER, name: "Banner of Aurelwood", lore: ["Earned, not bought."], loose: true, patterns: ["YELLOW rhombus"]}
+  bn_watchhill: {material: GRAY_BANNER, name: "Banner of Watchhill", lore: ["Earned, not bought."], loose: true, patterns: ["BLUE stripe_left", "BLUE stripe_right"]}
+  bn_highmead: {material: GREEN_BANNER, name: "Banner of Highmead", lore: ["Earned, not bought."], loose: true, patterns: ["WHITE stripe_center", "WHITE triangles_top"]}
+  bn_deepwall: {material: GRAY_BANNER, name: "Banner of Deepwall", lore: ["Earned, not bought."], loose: true, patterns: ["RED bricks"]}
+  bn_ironspire: {material: BLACK_BANNER, name: "Banner of Ironspire", lore: ["Earned, not bought."], loose: true, patterns: ["WHITE stripe_center"]}
+  bn_veilfall: {material: GREEN_BANNER, name: "Banner of Veilfall", lore: ["Earned, not bought."], loose: true, patterns: ["WHITE gradient", "WHITE stripe_center"]}
+  bn_valcrest: {material: WHITE_BANNER, name: "Banner of Valcrest", lore: ["Earned, not bought."], loose: true, patterns: ["BLACK stripe_left", "BLACK stripe_right", "BLACK stripe_top"]}
+  bn_duskspire: {material: CYAN_BANNER, name: "Banner of Duskspire", lore: ["Earned, not bought."], loose: true, patterns: ["WHITE circle"]}
+  bn_ashmar: {material: RED_BANNER, name: "Banner of Ashmar", lore: ["Earned, not bought."], loose: true, patterns: ["YELLOW stripe_bottom", "YELLOW triangles_bottom", "RED stripe_downleft"]}
+  bn_throne: {material: BLACK_BANNER, name: "Banner of the Shardthrone", lore: ["Earned, not bought."], loose: true, patterns: ["RED gradient", "YELLOW stripe_bottom", "YELLOW triangles_bottom", "YELLOW border"]}
+  bn_lava: {material: BLACK_BANNER, name: "Lavawalker's Banner", lore: ["Earned, not bought."], loose: true, patterns: ["ORANGE triangle_bottom", "YELLOW border"]}
+  bn_tuck: {material: WHITE_BANNER, name: "Tuck's Pennant", lore: ["Earned, not bought."], loose: true, patterns: ["LIGHT_BLUE diagonal_left", "RED border"]}
+  bn_arena: {material: RED_BANNER, name: "Arena Banner", lore: ["Earned, not bought."], loose: true, patterns: ["BLACK cross", "YELLOW border"]}
 
 # where a player's compass needle points: the gate of the next capital in their story. First match wins.
 compass:
@@ -886,7 +904,66 @@ triggers:
 
 # /quest skip (players who joined before the install) and /quest set <player> <stage>
 # values in other plugins' record files that set a story flag (checked every few seconds for players online)
+# ---------- honours: rank name colour comes from shards; a title is earned once its "if" is true and stays earned.
+# Players see /titles, wear one at a time. "banner" is a story item given with the title.
+honours: true
+rank-colours: true
+titles:
+  postrunner: {name: "Post-runner", if: "sent", banner: bn_hollowmere}
+  wayfarer: {name: "Wayfarer", if: "ch2_done", banner: bn_crossway}
+  reader: {name: "Reader", if: "ch3_done", banner: bn_eldwood}
+  banebreaker: {name: "Banebreaker", if: "ch4_done", banner: bn_dunmarrow}
+  lamparcher: {name: "Lamp-archer", if: "ch5_done", banner: bn_aurelwood}
+  fallsrunner: {name: "Fallsrunner", if: "ch6_done", banner: bn_watchhill}
+  rider: {name: "Rider", if: "ch7_done", banner: bn_highmead}
+  champion: {name: "Champion", if: "ch8_done", banner: bn_deepwall}
+  lockbreaker: {name: "Lockbreaker", if: "ch9_done", banner: bn_ironspire}
+  ranger: {name: "Ranger", if: "ch10_done", banner: bn_veilfall}
+  defender: {name: "Defender", if: "ch11_done", banner: bn_valcrest}
+  duskwalker: {name: "Duskwalker", if: "shard12", banner: bn_duskspire}
+  crownbearer: {name: "Crownbearer", if: "shard13", banner: "bn_ashmar,bn_throne"}
+  kingsfriend: {name: "Kingsfriend", if: "ch13_done pool_warned"}
+  kingsbane: {name: "Kingsbane", if: "ch13_done !pool_warned"}
+  emberfoot: {name: "Emberfoot", if: "dm6"}
+  lavawalker: {name: "Lavawalker", if: "dm7", banner: bn_lava}
+  unbroken: {name: "Unbroken", if: "dw5"}
+  racer: {name: "Racer", if: "race_highmead-oval race_highmead-ride race_crossway-lake race_longwater-canal race_barrel-run", banner: bn_tuck}
+  angler: {name: "Angler", if: "fish_marked"}
+  listkeeper: {name: "Listkeeper", if: "fish_grand"}
+  duelist: {name: "Duelist", if: "duel1"}
+  gladiator: {name: "Gladiator", if: "duel25", banner: bn_arena}
+  arenalegend: {name: "Arena Legend", if: "duel100"}
+  festival: {name: "Festival Champion", if: "vg_spleef vg_tntrun vg_siege"}
+  seeker: {name: "Seeker", if: "relics:half"}
+  finder: {name: "Finder of Lost Things", if: "relics:all"}
+  shadow: {name: "Shadow-watcher", if: "wretch6"}
+# a record title belongs to whoever holds the record, for as long as they hold it
+record-titles:
+  - {id: "fast_highmead-oval", name: "Fastest on the Highmead Steeplechase", file: "RealmRaces/records.yml", path: "best.highmead-oval", field: "ms", lowest: true}
+  - {id: "fast_highmead-ride", name: "Fastest on the King's Ride", file: "RealmRaces/records.yml", path: "best.highmead-ride", field: "ms", lowest: true}
+  - {id: "fast_crossway-lake", name: "Fastest on the Crossway Lake Lap", file: "RealmRaces/records.yml", path: "best.crossway-lake", field: "ms", lowest: true}
+  - {id: "fast_longwater-canal", name: "Fastest on the Longwater Canal Lap", file: "RealmRaces/records.yml", path: "best.longwater-canal", field: "ms", lowest: true}
+  - {id: "fast_barrel-run", name: "Fastest on the Barrel Run", file: "RealmRaces/records.yml", path: "best.barrel-run", field: "ms", lowest: true}
+
 watch:
+  # honours: what the games record, turned into flags the titles read
+  - {file: "DunmarrowTrials/records.yml", path: "players.{uuid}.done", min: 6, flag: dm6}
+  - {file: "DunmarrowTrials/records.yml", path: "players.{uuid}.done", min: 7, flag: dm7}
+  - {file: "DeepwallTournament/records.yml", path: "wins.{uuid}", min: 5, flag: dw5}
+  - {file: "DeepwallArena/records.yml", path: "totals.{uuid}.wins", min: 1, flag: duel1}
+  - {file: "DeepwallArena/records.yml", path: "totals.{uuid}.wins", min: 25, flag: duel25}
+  - {file: "DeepwallArena/records.yml", path: "totals.{uuid}.wins", min: 100, flag: duel100}
+  - {file: "ValcrestGames/records.yml", path: "wins.spleef.{uuid}", min: 1, flag: vg_spleef}
+  - {file: "ValcrestGames/records.yml", path: "wins.tntrun.{uuid}", min: 1, flag: vg_tntrun}
+  - {file: "ValcrestGames/records.yml", path: "wins.siege.{uuid}", min: 1, flag: vg_siege}
+  - {file: "RealmFishing/players/{uuid}.yml", path: "done", count: true, min: 14, flag: fish_marked}
+  - {file: "RealmFishing/players/{uuid}.yml", path: "grand", flag: fish_grand}
+  - {file: "Chronicle/data.yml", path: "players.{uuid}.wretch", count: true, min: 6, flag: wretch6}
+  - {file: "RealmRaces/records.yml", path: "best.highmead-oval.{uuid}.ms", min: 1, flag: "race_highmead-oval"}
+  - {file: "RealmRaces/records.yml", path: "best.highmead-ride.{uuid}.ms", min: 1, flag: "race_highmead-ride"}
+  - {file: "RealmRaces/records.yml", path: "best.crossway-lake.{uuid}.ms", min: 1, flag: "race_crossway-lake"}
+  - {file: "RealmRaces/records.yml", path: "best.longwater-canal.{uuid}.ms", min: 1, flag: "race_longwater-canal"}
+  - {file: "RealmRaces/records.yml", path: "best.barrel-run.{uuid}.ms", min: 1, flag: "race_barrel-run"}
   - file: "DunmarrowTrials/records.yml"
     path: "players.{uuid}.done"
     min: 5
