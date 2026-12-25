@@ -359,7 +359,7 @@ talk:
       do: ["flag:homes_told"]
     - if: "n:returned>=5 !drawer_open"
       pages:
-        - ["That leaves mine. A parcel for Crossway. I've turned this room over."]
+        - ["That leaves mine. A parcel for Crossway. I've turned this room over.", "They say the crown broke into thirteen pieces and nobody ever found one. People say a lot of things."]
         - ["Except the drawer nobody opens. Dead letters. Things with no address. Go on, I don't like the smell."]
       do: ["flag:drawer_open"]
     - if: "drawer_open !shard1"
@@ -374,7 +374,7 @@ talk:
     - if: "!met"
       any: ["Mind the wheel. It doesn't mind you."]
     - if: "has:scoop !ret_scoop"
-      pages: [["In my own barrel. Don't tell Tansy.", "Posy looked put out when I passed the orchard. Go back and ask her."]]
+      pages: [["In my own barrel. Don't tell Tansy.", "This stream runs to the lake, the lake to the great river, and the river goes over a fall between two stone kings. So the bargemen say. I've never been past the bridge.", "Posy looked put out when I passed the orchard. Go back and ask her."]]
       do: ["take:scoop", "flag:ret_scoop", "inc:returned"]
     - if: "o_pin !ret_pin"
       pages: [["I saw it go in. Whatever the stream takes ends up in the barrel under the bridge."]]
@@ -386,7 +386,7 @@ talk:
     - if: "!met"
       any: ["Is that you, Posy? No? Well, sit anyway."]
     - if: "has:specs !ret_specs"
-      pages: [["Ah. There you all are. I thought the village had gone blurry.", "And Marn looked upset this morning. Go back and ask her."]]
+      pages: [["Ah. There you all are. I thought the village had gone blurry.", "Now I can see the old king's statue again. Every town has one, you know. Thirteen towns, thirteen statues, and not one of them looks happy.", "And Marn looked upset this morning. Go back and ask her."]]
       do: ["take:specs", "flag:ret_specs", "inc:returned"]
     - if: "!ret_specs"
       pages: [["My spectacles. I had them on at Marn's counter this morning, buying a bun. After that, the village went soft.", "Ask Marn. The bakery, off the north-west corner of the green."]]
@@ -396,7 +396,7 @@ talk:
     - if: "!met"
       any: ["Slow hands near the hives."]
     - if: "has:dipper !ret_dipper"
-      pages: [["Bless you. The bees were getting ideas.", "Tam looked sick about something, mind. More than a dipper. Go back and ask him."]]
+      pages: [["Bless you. The bees were getting ideas.", "My bees won't cross the old forest to the east. Something in there hums back at them.", "Tam looked sick about something, mind. More than a dipper. Go back and ask him."]]
       do: ["take:dipper", "flag:ret_dipper", "inc:returned"]
     - if: "ret_pin !ret_scoop"
       pages: [["I took it back days ago! He was asleep, so I left it in the barrel by his wheel."]]
@@ -411,7 +411,7 @@ talk:
     - if: "!met"
       any: ["Fish aren't biting. They never are when you watch."]
     - if: "has:key !key_shown"
-      pages: [["That's it! It's the key to Number Nine. Try it.", "Then go and tell Tansy we're all found."]]
+      pages: [["That's it! It's the key to Number Nine. Try it.", "Crossway's a day east. They've a stone there that sends you places. Bram says it's older than the crown.", "Then go and tell Tansy we're all found."]]
       do: ["flag:key_shown", "inc:returned"]
     - if: "o_dipper !ret_dipper"
       pages: [["I only borrowed it. I put it back, honest, in the barrel under the last hive."]]
@@ -440,10 +440,10 @@ talk:
       pages: [["My rolling pin. I set it on the bridge rail while I fed the ducks, and then it wasn't there.", "Dunstan sees everything on that stream. The mill, south-west of the green, by the big wheel."]]
       do: ["flag:o_pin"]
     - if: "bake !bread_done n:bread>=3 mat:BREAD*2 !ret_scoop"
-      pages: [["Eat it outside the village. Nobody goes hungry inside one.", "One diamond. That's all the money there is in this realm. Nine make a block. Go and spend it on the green.", "And Dunstan's been grumbling all morning. His grain scoop's gone, and Posy had it last. She's in the orchard east of the green, by the hives."]]
+      pages: [["My gran baked for riders off the east road. Highmead men, on horses taller than this door. Go far enough and you'll see them.", "Eat it outside the village. Nobody goes hungry inside one.", "One diamond. That's all the money there is in this realm. Nine make a block. Go and spend it on the green.", "And Dunstan's been grumbling all morning. His grain scoop's gone, and Posy had it last. She's in the orchard east of the green, by the hives."]]
       do: ["takemat:BREAD*2", "flag:bread_done", "givemat:DIAMOND*1", "flag:diamond_given"]
     - if: "bake !bread_done n:bread>=3 mat:BREAD*2"
-      pages: [["Eat it outside the village. Nobody goes hungry inside one.", "One diamond. That's all the money there is in this realm. Nine make a block. Go and spend it on the green."]]
+      pages: [["My gran baked for riders off the east road. Highmead men, on horses taller than this door. Go far enough and you'll see them.", "Eat it outside the village. Nobody goes hungry inside one.", "One diamond. That's all the money there is in this realm. Nine make a block. Go and spend it on the green."]]
       do: ["takemat:BREAD*2", "flag:bread_done", "givemat:DIAMOND*1", "flag:diamond_given"]
     - if: "bake !bread_done"
       pages: [["I'm three loaves short and no hands. Cut ripe wheat from any field round the village. Nine ears makes three loaves. Use the table in the corner here. Bake me three, keep one."]]
