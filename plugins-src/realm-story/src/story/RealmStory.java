@@ -56,7 +56,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         final Set<Integer> inside = new HashSet<>(); BossBar bar; String goal = ""; long hideBarAt = 0, tpAt = 0; boolean dirty, bedOk;
         final Map<String, ItemStack> bag = new LinkedHashMap<>();
     }
-    static final class BagHolder implements InventoryHolder { Inventory inv; @Override public Inventory getInventory() { return inv; } }
+    static final class BagHolder implements InventoryHolder { Inventory inv; int page; @Override public Inventory getInventory() { return inv; } }
     static final class Holder implements InventoryHolder {
         final Cont c; final Map<Integer, CItem> slots = new HashMap<>(); Inventory inv;
         Holder(Cont c) { this.c = c; }
@@ -519,8 +519,40 @@ public final class RealmStory extends JavaPlugin implements Listener {
         im.displayName(Component.text(name, NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false));
         im.lore(List.of(Component.text(lore, NamedTextColor.DARK_GRAY).decoration(TextDecoration.ITALIC, true))); it.setItemMeta(im); return it;
     }
+    private static final String[] TABS = { "Keepsakes", "Relics", "Crown shards" };
+    private static final Material[] TAB_ICON = { Material.LEATHER, Material.AMETHYST_SHARD, Material.PRISMARINE_SHARD };
+    /** Relics and shards are kept by the Chronicle plugin; the bag only shows them. */
+    @SuppressWarnings("unchecked")
+    private void renderChronicle(Player p, Inventory inv, boolean shards) {
+        org.bukkit.plugin.Plugin ch = Bukkit.getPluginManager().getPlugin("Chronicle"); if (ch == null) return;
+        try {
+            java.lang.reflect.Method list = ch.getClass().getDeclaredMethod("cfgList", String.class); list.setAccessible(true);
+            java.lang.reflect.Method has = ch.getClass().getDeclaredMethod(shards ? "shardDone" : "relicFound", UUID.class, Map.class); has.setAccessible(true);
+            int slot = 0;
+            for (Map<String, Object> m : (List<Map<String, Object>>) list.invoke(ch, shards ? "shards" : "relics")) {
+                if (slot >= 18) break;
+                String name = String.valueOf(m.getOrDefault("name", "?"));
+                if ((Boolean) has.invoke(ch, p.getUniqueId(), m)) {
+                    Material mt = shards ? Material.PRISMARINE_SHARD : mat(String.valueOf(m.getOrDefault("item", "AMETHYST_SHARD"))); if (mt == null) mt = Material.AMETHYST_SHARD;
+                    ItemStack it = new ItemStack(mt); ItemMeta im = it.getItemMeta();
+                    im.displayName(Component.text(shards ? "Shard of " + name : name, NamedTextColor.GOLD).decoration(TextDecoration.ITALIC, false));
+                    try { im.setEnchantmentGlintOverride(true); } catch (Throwable ignored) { }
+                    im.addItemFlags(org.bukkit.inventory.ItemFlag.values()); it.setItemMeta(im); inv.setItem(slot, it);
+                } else inv.setItem(slot, pane(Material.GRAY_STAINED_GLASS_PANE, shards ? name : "?", String.valueOf(m.getOrDefault(shards ? "hint" : "clue", "Not yet found."))));
+                slot++;
+            }
+        } catch (Throwable ex) { getLogger().warning("Bag could not read the Chronicle: " + ex); }
+    }
     private void renderBag(Player p, Inventory inv) {
         PD d = pd(p); inv.clear();
+        int page = inv.getHolder() instanceof BagHolder bh ? bh.page : 0;
+        for (int i = 0; i < TABS.length; i++) {
+            ItemStack tab = new ItemStack(TAB_ICON[i]); ItemMeta tm = tab.getItemMeta();
+            tm.displayName(Component.text(TABS[i], i == page ? NamedTextColor.GOLD : NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false));
+            if (i == page) { try { tm.setEnchantmentGlintOverride(true); } catch (Throwable ignored) { } }
+            tab.setItemMeta(tm); inv.setItem(21 + i, tab);
+        }
+        if (page > 0) { renderChronicle(p, inv, page == 2); return; }
         ConfigurationSection items = getConfig().getConfigurationSection("items"); if (items == null) return;
         for (String id : items.getKeys(false)) {
             int slot = bagSlot(id); if (slot < 0 || slot >= inv.getSize()) continue;
@@ -541,6 +573,8 @@ public final class RealmStory extends JavaPlugin implements Listener {
     private void bagClick(InventoryClickEvent e, Player p, BagHolder h) {
         e.setCancelled(true); PD d = pd(p);
         if (e.getClickedInventory() == null) return;
+        if (e.getClickedInventory() == h.inv && e.getSlot() >= 21 && e.getSlot() < 21 + TABS.length) { h.page = e.getSlot() - 21; p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.8f, 1f); renderBag(p, h.inv); return; }
+        if (h.page != 0) return;
         if (e.getClickedInventory() == h.inv) {
             String id = idAtBagSlot(e.getSlot()); if (id == null) return;
             ItemStack st = d.bag.get(id);
