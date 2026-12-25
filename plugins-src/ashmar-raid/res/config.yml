@@ -1,0 +1,106 @@
+# AshmarRaid. Every number and every line of text can be changed here; "/raid reload" loads it (not during a raid).
+world: world
+# Story flags are read from plugins/RealmStory/players/<uuid>.yml. Leave require-flag empty to let anyone earn the shard.
+require-flag: "shard12"
+warned-flag: pool_warned
+# Run from the console for every player who earned the shard. {player} is the name.
+finish-commands:
+  - "chronicle admin shard {player} ashmar"
+  - "quest flag {player} shard13"
+# Run for every player in the raid at the end, whether they earned the shard or not.
+helper-commands: []
+supplies: ["ARROW*64", "COOKED_BEEF*16", "GOLDEN_APPLE*2", "SPLASH_HEALING*4"]
+difficulty:
+  per-extra-player: 0.6        # health and numbers grow by this share for each player after the first
+  winch-seconds: 60
+  wave-seconds: 12
+  armour-health: 24
+  captain-health: 70
+  guard-health: 90
+  hollow-piece-health: 90
+  king-health: 320
+  door-wait-seconds: 90
+  wretch-drives: 3
+camp: {x: 9654.5, y: 88, z: 8900.5, radius: 48}
+gate:
+  plane-x: 9710
+  z-min: 8893
+  z-max: 8907
+  y-min: 87
+  y-max: 115
+  winch-north: {x: 9704.5, y: 87, z: 8888.5}
+  winch-south: {x: 9704.5, y: 87, z: 8912.5}
+  spawn: {x: 9692.5, y: 88, z: 8900.5}
+  inside: {x: 9732.5, y: 87, z: 8900.5}
+camps:
+  - {x: 9790.5, y: 88, z: 8858.5}
+  - {x: 9920.5, y: 87, z: 8848.5}
+  - {x: 9950.5, y: 87, z: 8734.5}
+tower:
+  gate: {x: 10065.5, y: 103, z: 8775.5}
+  hall: {x: 10123.5, y: 103, z: 8780.5}
+  throne: {x: 10141.5, y: 103, z: 8775.5}
+mountain:
+  foot: {x: 10013.5, y: 143, z: 8911.5}
+  checkpoints:
+    - {x: 9981.5, y: 150, z: 8898.5}
+    - {x: 9924.5, y: 162, z: 8912.5}
+    - {x: 9895.5, y: 175, z: 8964.5}
+    - {x: 9919.5, y: 190, z: 9016.5}
+    - {x: 9974.5, y: 206, z: 9022.5}
+  door: {x: 9999.5, y: 223, z: 8982.5}
+crater:
+  hall: {x: 9990.5, y: 223, z: 8982.5}      # where players stand before the Brink
+  brink-east-x: 9981.5
+  brink-west-x: 9969.5
+  brink-z: 8982.5
+  centre: {x: 9956.5, y: 223, z: 8975.5}    # standing height on the dais; the Crown Stone is here
+  radius: 15.0
+  inner-radius: 10.4
+  fall-y: 216
+lines:
+  start: "Twelve marks. One left, and it's in there."
+  goal-gate: "Break the Ashen Gate. Turn both winches."
+  goal-camps: "Take the three keys from the war camps."
+  goal-tower: "Open the Dread Tower."
+  goal-bridge: "Cross the Iron Bridge. Climb the mountain."
+  goal-climb: "Climb Cinderpeak."
+  goal-brink: "Cross the Brink."
+  goal-hollow: "Break the Hollow Crown."
+  goal-king: "The High King."
+  goal-crown: "Break the crown."
+  solo-winch: "Wren's archers take the other winch."
+  no-keys: "The tower door will not move. It wants three keys."
+  no-hall: "The mountain road is barred from the tower. Open the Dread Tower first."
+  throne: "The throne is empty. Dust on the seat. Nobody has ever sat here."
+  clang: "Your blow rings off the armour. Wait for it to strike."
+  voice:
+    - "A crown wants a head."
+    - "Thirteen hosts walked for him. They would walk for you."
+    - "You carried me across the whole realm. You already know my weight."
+    - "He was tired. You are not tired."
+    - "A crown wants a head. Why not yours?"
+  wretch-start: "Give them back. Give them back. It mustn't be put together."
+  wretch-driven: ["No. No. Not again.", "It mustn't. It mustn't.", "Please."]
+  reveal:
+    - "I broke it. With these."
+    - "I made thirteen armies walk, and when they stopped walking there was no Ashmar left."
+    - "So I broke it, and I told them a monster did it."
+    - "Three hundred years I kept it broken. I took the pieces from children."
+    - "I took the nose off every statue of me."
+    - "And now it is whole, and it is so beautiful, and I am so tired."
+  walk: "WALK."
+  stand: "STAND."
+  kneel: "KNEEL."
+  warned:
+    - "You called out. At the water. Nobody ever."
+    - "There. Twice. Tell them it was me both times."
+  fought: "The crown rolls to the stone. The only thing to do with it is break it."
+  telling: "Ashmar's telling: There was no Cinder Lord. There was a king, and a crown that worked."
+  end: "Take the shards to Valcrest. Somebody there has been keeping a seat empty."
+
+# Most players in one raid (the campaign limit is 4).
+max-players: 4
+# true: if the player who starts the raid is in a RealmStory company, only its members in the camp come along.
+# With no company, everyone in the camp comes (up to max-players).
+use-companies: true
