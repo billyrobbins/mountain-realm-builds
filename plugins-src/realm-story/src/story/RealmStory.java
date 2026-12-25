@@ -205,7 +205,10 @@ public final class RealmStory extends JavaPlugin implements Listener {
     private ItemStack makeItem(String id) {
         ConfigurationSection s = getConfig().getConfigurationSection("items." + id); if (s == null) return null;
         Material m = mat(s.getString("material", "PAPER")); if (m == null) m = Material.PAPER;
-        ItemStack it = new ItemStack(m); ItemMeta im = it.getItemMeta();
+        ItemStack it = new ItemStack(m, Math.max(1, s.getInt("amount", 1))); ItemMeta im = it.getItemMeta();
+        ConfigurationSection en = s.getConfigurationSection("enchants");
+        if (en != null) for (String k : en.getKeys(false)) { org.bukkit.enchantments.Enchantment e = Registry.ENCHANTMENT.get(NamespacedKey.minecraft(k.toLowerCase(Locale.ROOT))); if (e != null) im.addEnchant(e, en.getInt(k, 1), true); else getLogger().warning("Unknown enchantment " + k + " on item " + id); }
+        if (s.isString("potion") && im instanceof org.bukkit.inventory.meta.PotionMeta pm) { try { pm.setBasePotionType(org.bukkit.potion.PotionType.valueOf(s.getString("potion").toUpperCase(Locale.ROOT))); } catch (Exception ex) { getLogger().warning("Unknown potion on item " + id); } }
         if (!s.getBoolean("plain", false)) im.displayName(Component.text(s.getString("name", id), NamedTextColor.GOLD).decoration(TextDecoration.ITALIC, false));
         List<Component> lore = new ArrayList<>(); for (String l : s.getStringList("lore")) lore.add(Component.text(l, NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, true));
         if (!lore.isEmpty()) im.lore(lore);
@@ -228,7 +231,8 @@ public final class RealmStory extends JavaPlugin implements Listener {
                     case "take" -> takeItem(p, v, 64);
                     case "givemat" -> { String[] x = v.split("\\*"); Material m = mat(x[0]); if (m != null) giveStack(p, new ItemStack(m, x.length > 1 ? Integer.parseInt(x[1]) : 1)); }
                     case "takemat" -> { String[] x = v.split("\\*"); Material m = mat(x[0]); if (m != null) takeMat(p, m, x.length > 1 ? Integer.parseInt(x[1]) : 1); }
-                    case "giveifnone" -> { Material m = mat(v); if (m != null && countMat(p, m) == 0) giveStack(p, new ItemStack(m)); }
+                    case "giveifnone" -> { if (getConfig().isConfigurationSection("items." + v)) { if (countItem(p, v) == 0) { ItemStack s = makeItem(v); if (s != null) giveStack(p, s); } } else { Material m = mat(v); if (m != null && countMat(p, m) == 0) giveStack(p, new ItemStack(m)); } }
+                    case "tp" -> { String[] x = v.split(","); Location to = new Location(p.getWorld(), Double.parseDouble(x[0].trim()), Double.parseDouble(x[1].trim()), Double.parseDouble(x[2].trim()), x.length > 3 ? Float.parseFloat(x[3].trim()) : p.getLocation().getYaw(), 0f); p.teleport(to); }
                     case "cmd" -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), v.replace("{player}", p.getName()).replace("{uuid}", p.getUniqueId().toString()));
                     case "tell" -> p.sendMessage(Component.text(v, NamedTextColor.GRAY, TextDecoration.ITALIC));
                     case "voice" -> p.sendMessage(Component.text("\u201C" + v + "\u201D", NamedTextColor.DARK_GRAY, TextDecoration.ITALIC));
@@ -364,8 +368,28 @@ public final class RealmStory extends JavaPlugin implements Listener {
     private Chr chrOf(Entity e) { if (e == null) return null; String id = e.getPersistentDataContainer().get(KEY, PersistentDataType.STRING); return id == null ? null : chars.get(id); }
 
     private int tickN = 0;
+    private final Map<String, Long> watchMod = new HashMap<>();
+    private final Map<String, YamlConfiguration> watchYml = new HashMap<>();
+    /** Reads other plugins' record files and turns values in them into story flags. */
+    private void watch() {
+        for (Map<?, ?> m : getConfig().getMapList("watch")) {
+            String file = str(m.get("file")), path = str(m.get("path")), flag = str(m.get("flag")); if (file == null || path == null || flag == null) continue;
+            File f = new File(getDataFolder().getParentFile(), file); if (!f.isFile()) continue;
+            long mod = f.lastModified(); if (!Long.valueOf(mod).equals(watchMod.get(file))) { watchMod.put(file, mod); watchYml.put(file, YamlConfiguration.loadConfiguration(f)); }
+            YamlConfiguration y = watchYml.get(file); if (y == null) continue;
+            double min = m.get("min") == null ? Double.NaN : num(m.get("min"));
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                PD d = pd(p); if (d.flags.contains(flag) || !test(p, str(m.get("if")))) continue;
+                Object o = y.get(path.replace("{uuid}", p.getUniqueId().toString())); if (o == null) continue;
+                boolean ok = Double.isNaN(min) ? (o instanceof Boolean b ? b : !"false".equals(String.valueOf(o))) : (o instanceof Number nn && nn.doubleValue() >= min);
+                if (!ok) continue;
+                d.flags.add(flag); d.dirty = true; run(p, strs(m.get("do")), 0); refresh(p);
+            }
+        }
+    }
     private void tick() {
         tickN++;
+        if (tickN % 6 == 0) { try { watch(); } catch (Exception ex) { getLogger().warning("watch: " + ex); } }
         long now = System.currentTimeMillis();
         for (Live l : live.values()) {
             if (l.m == null || !l.m.isValid()) continue;

@@ -77,6 +77,14 @@ characters:
     at: [-2658.5, 69, -2410.5, 90]
     skin: townsfolk_8
     scale: 1.0
+  # ---- chapter 3, Eldwood ----
+  gardener: {name: "Gardener", at: [-1276.5, 56, -2344.5, 180], skin: valefolk_5, scale: 1.0, hand: WOODEN_HOE}
+  scribe: {name: "Scribe", at: [-1285.5, 63, -2439.5, 180], skin: valefolk_4, scale: 1.0, hand: FEATHER}
+  isavel: {name: "Isavel Thorne", at: [-1283.5, 63, -2470.5, 0], skin: valefolk_2, scale: 1.0, hand: BOOK}
+  # ---- chapter 4, Dunmarrow ----
+  miner: {name: "Miner", at: [-9002.5, 124, 3341.5, 180], skin: stonekin_2, scale: 0.85, hand: IRON_PICKAXE}
+  cook: {name: "Cook", at: [-9059.5, 124, 3409.5, 0], skin: stonekin_5, scale: 0.85, hand: BOWL}
+  gritta: {name: "Old Gritta", at: [-8981.5, 124, 3527.5, 0], skin: stonekin_8, scale: 0.85, hand: LANTERN}
   guard:
     name: "Gate guard"
     at: [-182.5, 69.0, 121.5, 180.0]
@@ -111,16 +119,29 @@ items:
   wrapped: {material: PAPER, name: "Something wrapped in an old map"}
   map: {material: PAPER, name: "Scrap of map", lore: ["Thirteen marks.", "A line of verse beside each."]}
   compass: {material: COMPASS, name: "Compass", plain: true}
+  # the Lamplighter's kit (chapter 4): given once, theirs to keep
+  kit_helm: {material: IRON_HELMET, name: "Lamplighter's Helm", enchants: {protection: 1}}
+  kit_chest: {material: IRON_CHESTPLATE, name: "Lamplighter's Coat", enchants: {protection: 1}}
+  kit_legs: {material: IRON_LEGGINGS, name: "Lamplighter's Greaves", enchants: {protection: 1}}
+  kit_boots: {material: IRON_BOOTS, name: "Lamplighter's Boots", enchants: {protection: 1}}
+  kit_shield: {material: SHIELD, name: "Lamplighter's Shield"}
+  kit_sword: {material: IRON_SWORD, name: "Lamplighter's Sword", enchants: {sharpness: 1}}
+  kit_bow: {material: BOW, name: "Lamplighter's Bow", enchants: {power: 1}}
+  kit_heal: {material: SPLASH_POTION, name: "Lamplighter's Remedy", potion: HEALING}
   seal: {material: GOLD_NUGGET, name: "Wayfarer's Seal", glint: true}
 
 # where a player's compass needle points: the gate of the next capital in their story. First match wins.
 compass:
-  - {if: "ch2_done", at: [-1269, 101, -1951]}
+  - {if: "shard4", at: [-3095, 70, 11345]}
+  - {if: "shard3", at: [-9000, 124, 3342]}
+  - {if: "ch2_done", at: [-1280, 60, -2133]}
   - {if: "sent", at: [-185, 69, 119]}
 
 tellings:
   hollowmere: "Hollowmere's telling: The king stopped here for supper on his way east. He was laughing. Three weeks later the Cinder Lord broke his crown and he died a hero. We keep his statue dusted."
   crossway: "Crossway's telling: Twelve captains rode back through here without their king. They did not stop at the inn. Each had something wrapped up. None of them would say what."
+  eldwood: "Eldwood's telling: We advised against the war. The record shows it. The record has been corrected twice."
+  dunmarrow: "Dunmarrow's telling: We forged that crown and we know its seam. No mace breaks dawnsilver. It was parted along the seam, by a hand that knew where the seam was. We have never said so above ground."
 
 # first match wins. {n:name} = a counter
 goals:
@@ -140,7 +161,17 @@ goals:
   - {if: "!to_kingsfell", text: "Talk to Bram."}
   - {if: "!purse", text: "Take the Waygate to Kingsfell and find the market master."}
   - {if: "!ch2_done", text: "Warp back to Crossway."}
-  - {if: "ch2_done", text: "The map points to Eldwood. Or go your own way.", last: true}
+  - {if: "!at_eld", text: "The map points to Eldwood. Or go your own way."}
+  - {if: "!isavel", text: "Ask around in Eldwood."}
+  - {if: "!book5", text: "Follow the books. Each one names the next."}
+  - {if: "!shard3", text: "Find the book that is on no shelf."}
+  - {if: "!ch3_done", text: "Talk to Isavel."}
+  - {if: "!at_dun", text: "Find the lamplighter under the mountain."}
+  - {if: "!gritta", text: "Ask around in Dunmarrow."}
+  - {if: "!dm5", text: "Take the broken road down. Light the lamps."}
+  - {if: "!shard4", text: "Something is waiting on the bridge. Cross it."}
+  - {if: "!ch4_done", text: "Talk to Gritta."}
+  - {if: "ch4_done", text: "The arrow points to Aurelwood. Or go your own way.", last: true}
 
 talk:
   tansy:
@@ -285,6 +316,49 @@ talk:
         - "He rhymes when he's happy. He is always happy. You get used to it."
         - "The river told me you were coming. It tells me everything. It is a dreadful gossip."
         - "Sleep here if you like. Nothing crosses this hedge that I haven't asked in."
+  gardener:
+    - if: "ch2_done !shard3"
+      pages: [["Books? Top of the falls stair. Mind the spray, it gets in the bindings."]]
+  scribe:
+    - if: "ch2_done !shard3"
+      pages: [["She's cross today. Someone has been in the third shelf. Nothing was taken. Something was put back."]]
+  isavel:
+    - if: "ch2_done !isavel"
+      pages:
+        - ["A map with verses. How tiresome. Yes, I know the hand. No, I will not simply tell you."]
+        - ["The verse says the water keeps the books. Then ask the books. Start at the third shelf and follow what each one cites."]
+      do: ["flag:isavel"]
+    - if: "isavel !shard3"
+      pages: [["The verse says the water keeps the books. Then ask the books. Start at the third shelf and follow what each one cites."]]
+    - if: "shard3 !ch3_done"
+      pages:
+        - ["Both are in my hand. I only remember writing one. Do not look at me like that."]
+        - ["The second book has a bookmark I did not put there. A sketch of a miner's lamp. Ask the lamplighter under the mountain."]
+      do: ["flag:ch3_done", "cmd:hub unlock {player} dun", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+    - if: "ch3_done"
+      any: ["I have started a third version. I am leaving the last page blank."]
+    - any: ["Hush."]
+  miner:
+    - if: "ch3_done !shard4"
+      pages: [["Nobody goes below the fifth lamp. Gritta still does. She's by the cart rail."]]
+  cook:
+    - if: "ch3_done !shard4"
+      pages: [["Something down there hates the light. That's why she lights them. Spite, I call it."]]
+  gritta:
+    - if: "ch3_done !gritta"
+      pages:
+        - ["A lamp in a book? That's my gran's road. It's broken now. They broke it on purpose."]
+        - ["Light each lamp as you pass it. That's how you find your way back. Past the fifth, there's a bridge. Don't dawdle on the bridge."]
+      do: ["flag:gritta"]
+    - if: "gritta !dm5"
+      pages: [["Light each lamp as you pass it. That's how you find your way back. Past the fifth, there's a bridge. Don't dawdle on the bridge."]]
+    - if: "dm5 !shard4"
+      pages: [["Take what's on the rack by the bridge. My brothers left it there. They won't mind."]]
+    - if: "shard4 !ch4_done"
+      pages: [["There's an arrow stuck in my vault door. Gold fletching. That's Aurelwood work. Wren would know whose."]]
+      do: ["flag:ch4_done", "cmd:hub unlock {player} aur", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+    - if: "ch4_done"
+      any: ["Leave that one burning. He's only late."]
   guard:
     - if: "at_crossway !trial"
       pages: [["Maps? The Waystone keeper. Middle of town. Can't miss the stone."]]
@@ -406,6 +480,31 @@ triggers:
   - {type: teleport, box: [-4900, -2900, -4090, -2100], if: "touched !went", do: ["flag:went"]}
   - {type: teleport, box: [-360, 50, -10, 400], if: "went !trial_done", do: ["flag:trial_done"]}
 
+  # ---- chapter 3, Eldwood: the five books ----
+  - {type: region, box: [-1600, -2750, -900, -1900], if: "ch2_done !at_eld", do: ["flag:at_eld"]}
+  - {type: click, box: [-1270, 63, -2464, -1270, 63, -2464], if: "isavel", do: ["flag:book1", "sound:ITEM_BOOK_PAGE_TURN", "tell:Register of Counsel. Counsel given to the High King before the war. For the copy he read, see the reading desk on the bridge."]}
+  - {type: click, box: [-1283, 59, -2368, -1283, 59, -2368], if: "book1", do: ["flag:book2", "sound:ITEM_BOOK_PAGE_TURN", "tell:We advised against the war. His answer was cut in stone. See the stone under the falls."]}
+  - {type: click, box: [-1266, 55, -2529, -1266, 55, -2529], if: "book2", do: ["flag:book3", "sound:ITEM_BOOK_PAGE_TURN", "tell:He thanked us and marched. The watch kept count of the days. See the watch book in the pavilion on the west rim."]}
+  - {type: click, box: [-1456, 141, -2475, -1456, 141, -2475], if: "book3", do: ["flag:book4", "sound:ITEM_BOOK_PAGE_TURN", "tell:Fire in the east, nine nights. For the last day, see the archive under the Library."]}
+  - {type: click, box: [-1271, 54, -2466, -1271, 54, -2466], if: "book4", do: ["flag:book5", "sound:ITEM_BOOK_PAGE_TURN", "tell:The Last Day. One entry. Shelf mark: none. This book is not on any shelf."]}
+  # the barred vault under the Library
+  - {type: click, box: [-1274, 54, -2466, -1274, 56, -2464], if: "book5 invault", do: ["unflag:invault", "tp:-1271.5,54,-2464.5,90", "sound:BLOCK_IRON_DOOR_CLOSE"]}
+  - {type: click, box: [-1274, 54, -2466, -1274, 56, -2464], if: "book5", do: ["flag:invault", "tp:-1276.5,54,-2464.5,90", "sound:BLOCK_IRON_DOOR_OPEN", "tell:The bars swing in."]}
+  - {type: click, box: [-1274, 54, -2466, -1274, 56, -2464], do: ["tell:The bars do not move."]}
+  - type: click
+    box: [-1278, 54, -2465, -1278, 54, -2464]
+    if: "book5 !shard3"
+    do:
+      - "flag:shard3"
+      - "tell:Two histories of the last day, in the same hand. One says the Cinder Lord struck the crown from the king's head with a mace of fire. The other says no enemy stood within a hundred paces of him."
+      - "wait:80"
+      - "cmd:chronicle admin shard {player} eldwood"
+      - "sound:ENTITY_PLAYER_LEVELUP"
+      - "wait:60"
+      - "telling:eldwood"
+  # ---- chapter 4, Dunmarrow ----
+  - {type: region, box: [-9350, 3150, -8650, 3850], if: "ch3_done !at_dun", do: ["flag:at_dun"]}
+
   # ---- earned warps: walking in (survival, not flying or teleported) unlocks the warps. Hollowmere and Crossway come from the Waystone. ----
   - {type: discover, id: hamlet, name: "The Waterside Hamlet", box: [-4115, -2452, -3925, -2298], warps: [hollowmere-hamlet]}
   - {type: discover, id: ferry, name: "The Lake Ferry", box: [-3515, -2430, -3415, -2375], warps: [hollowmere-ferry]}
@@ -434,6 +533,20 @@ triggers:
   - {type: discover, id: road-camp, name: "The Road Camp", box: [9204, 8449, 9244, 8489], warps: [road-camp]}
 
 # /quest skip (players who joined before the install) and /quest set <player> <stage>
+# values in other plugins' record files that set a story flag (checked every few seconds for players online)
+watch:
+  - file: "DunmarrowTrials/records.yml"
+    path: "players.{uuid}.done"
+    min: 5
+    if: "gritta"
+    flag: dm5
+    do: ["tell:On Gritta's rack by the bridge, a lamplighter's kit. It is yours now.", "give:kit_helm", "give:kit_chest", "give:kit_legs", "give:kit_boots", "give:kit_shield", "give:kit_sword", "give:kit_bow", "givemat:ARROW*48", "give:kit_heal", "give:kit_heal", "give:kit_heal", "give:kit_heal", "givemat:GOLDEN_APPLE*2", "givemat:MILK_BUCKET", "sound:ITEM_ARMOR_EQUIP_IRON"]
+  - file: "DunmarrowTrials/records.yml"
+    path: "players.{uuid}.shard"
+    if: "dm5"
+    flag: shard4
+    do: ["wait:100", "tell:A nest. Chips of white stone everywhere: noses, fingers, the points of little crowns. Every piece has been broken off a statue of the same man.", "wait:100", "telling:dunmarrow"]
+
 stages:
   crossway:
     flags: [met, chron, ask_scoop, ret_scoop, ask_specs, ret_specs, ask_dipper, ret_dipper, ask_key, key_shown, door_tried, homes_told, ask_pin, ret_pin, bake, bread_done, diamond_given, spent, drawer_open, got_parcel, shard1, sent, hamlet, slept, voice, at_crossway]
