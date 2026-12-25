@@ -53,7 +53,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
     static final class PD {
         final Set<String> flags = new LinkedHashSet<>(); final Map<String, Integer> n = new HashMap<>(); final List<String> tellings = new ArrayList<>();
         final Map<String, int[]> talking = new HashMap<>(); final Map<String, Long> lastClick = new HashMap<>();
-        final Set<Integer> inside = new HashSet<>(); BossBar bar; String goal = ""; long hideBarAt = 0, tpAt = 0, goalSince = 0; double[] goalAt; boolean dirty, bedOk;
+        final Set<Integer> inside = new HashSet<>(); BossBar bar; String goal = ""; long hideBarAt = 0, tpAt = 0, goalSince = 0; double[] goalAt, wpAt; ArmorStand wp; boolean dirty, bedOk;
         final Map<String, ItemStack> bag = new LinkedHashMap<>();
     }
     static final class BagHolder implements InventoryHolder { Inventory inv; int page; @Override public Inventory getInventory() { return inv; } }
@@ -93,6 +93,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
     }
     @Override public void onDisable() {
         for (String id : new ArrayList<>(live.keySet())) despawn(id);
+        for (PD d : pds.values()) dropWp(d);
         for (Horse h : ponies.values()) try { h.remove(); } catch (Exception ignored) { }
         ponies.clear();
         for (Horse h : steeds.values()) try { h.remove(); } catch (Exception ignored) { }
@@ -362,13 +363,36 @@ public final class RealmStory extends JavaPlugin implements Listener {
     private void goalHints() {
         long after = getConfig().getLong("hint-after-seconds", 240) * 1000L; if (after < 0) return; long now = System.currentTimeMillis();
         for (Player p : Bukkit.getOnlinePlayers()) {
-            PD d = pd(p); if (d.bar == null || d.goalAt == null || d.goal.isEmpty() || now - d.goalSince < after || !p.getWorld().getName().equals(worldName)) continue;
+            PD d = pd(p); if (d.bar == null || d.goalAt == null || d.goal.isEmpty() || now - d.goalSince < after || !p.getWorld().getName().equals(worldName)) { dropWp(d); continue; }
+            if (getConfig().getBoolean("hint-locator", true)) { try { placeWp(p, d); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("locator: " + ex); } } else dropWp(d);
+            if (!getConfig().getBoolean("hint-text", true)) continue;
             Location l = p.getLocation(); double dx = d.goalAt[0] - l.getX(), dz = d.goalAt[2] - l.getZ(); int dist = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
             String tail;
             if (dist <= 6) tail = "close by";
             else { double want = Math.toDegrees(Math.atan2(-dx, dz)); float rel = wrap((float) (want - l.getYaw())); tail = ARROWS[Math.floorMod(Math.round(rel / 45f), 8)] + " " + dist + " blocks"; }
             d.bar.name(Component.text(d.goal, NamedTextColor.YELLOW).append(Component.text("   " + tail, NamedTextColor.WHITE)));
         }
+    }
+    /** the goal's dot on the locator bar: an unseen marker at the goal that only this player is shown */
+    private void placeWp(Player p, PD d) {
+        if (d.wp != null && d.wp.isValid() && d.wpAt == d.goalAt) return;
+        dropWp(d);
+        World w = p.getWorld(); Location at = new Location(w, d.goalAt[0], d.goalAt[1] + 1, d.goalAt[2]);
+        w.addPluginChunkTicket(at.getBlockX() >> 4, at.getBlockZ() >> 4, this);
+        ArmorStand st = w.spawn(at, ArmorStand.class, e -> { e.setPersistent(false); e.setVisibleByDefault(false); e.setInvisible(true); e.setMarker(true); e.setGravity(false); e.setSilent(true); e.setInvulnerable(true); e.addScoreboardTag("story_wp"); });
+        p.showEntity(this, st);
+        AttributeInstance ai = st.getAttribute(Attribute.WAYPOINT_TRANSMIT_RANGE); if (ai != null) ai.setBaseValue(60000000);
+        String col = getConfig().getString("hint-locator-colour", "yellow");
+        try { Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "waypoint modify " + st.getUniqueId() + " color " + col); } catch (Throwable ignored) { }
+        d.wp = st; d.wpAt = d.goalAt;
+    }
+    private void dropWp(PD d) {
+        if (d.wp == null) return;
+        try { Location l = d.wp.getLocation(); d.wp.remove(); boolean used = false; int cx = l.getBlockX() >> 4, cz = l.getBlockZ() >> 4;
+            for (PD o : pds.values()) if (o != d && o.wp != null && o.wp.isValid() && (o.wp.getLocation().getBlockX() >> 4) == cx && (o.wp.getLocation().getBlockZ() >> 4) == cz) used = true;
+            if (!used) l.getWorld().removePluginChunkTicket(cx, cz, this);
+        } catch (Throwable ignored) { }
+        d.wp = null; d.wpAt = null;
     }
     private void refresh(Player p) {
         if (!p.isOnline()) return;
@@ -378,7 +402,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         }
         if (g.equals(d.goal) && d.bar != null) return;
         boolean changed = !g.equals(d.goal) && !d.goal.isEmpty(); d.goal = g;
-        d.goalSince = System.currentTimeMillis(); d.goalAt = goalPlace(p);
+        d.goalSince = System.currentTimeMillis(); d.goalAt = goalPlace(p); dropWp(d);
         if (g.isEmpty() || d.flags.contains("_hidebar")) { if (d.bar != null) { p.hideBossBar(d.bar); d.bar = null; } return; }
         Component name = Component.text(g, NamedTextColor.YELLOW);
         if (d.bar == null) { d.bar = BossBar.bossBar(name, 1f, BossBar.Color.YELLOW, BossBar.Overlay.PROGRESS); } else d.bar.name(name);
@@ -988,7 +1012,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
             if ((pd(p).flags.contains("met") || p.getFirstPlayed() < getConfig().getLong("installed-at")) && countItem(p, "bag") == 0) { ItemStack bagItem = makeItem("bag"); if (bagItem != null) giveStack(p, bagItem); }
         }, 30L);
     }
-    @EventHandler public void onQuit(PlayerQuitEvent e) { UUID u = e.getPlayer().getUniqueId(); leaveCompany(u, true); Horse sh = steeds.remove(u); if (sh != null) try { sh.eject(); sh.remove(); } catch (Exception ignored) { }
+    @EventHandler public void onQuit(PlayerQuitEvent e) { UUID u = e.getPlayer().getUniqueId(); { PD q = pds.get(u); if (q != null) dropWp(q); } leaveCompany(u, true); Horse sh = steeds.remove(u); if (sh != null) try { sh.eject(); sh.remove(); } catch (Exception ignored) { }
         Horse ph = ponies.remove(u); if (ph != null) try { ph.eject(); ph.remove(); } catch (Exception ignored) { } PD d = pds.remove(u); if (d != null) { save(u, d); } }
 
     // ---------- commands ----------

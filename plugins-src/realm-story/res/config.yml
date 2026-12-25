@@ -1067,6 +1067,10 @@ bag-buttons:
   - {slot: 25, material: DARK_OAK_SIGN, name: "Fish Plaque", lore: ["For your home. Click to take it out.", "If you lose it, take it out again here."], cmd: "chronicle admin givestands {player}"}
 # a goal that has stood this many seconds without progress adds which way and how far to its place (goal `at:`); -1 = never
 hint-after-seconds: 240
+# the hint as a dot on the locator bar (the bar above the hotbar), seen by that player only; hint-text adds the arrow and distance to the goal line as well
+hint-locator: true
+hint-locator-colour: yellow
+hint-text: false
 # the horse a player calls with the saddle keepsake
 steed: {speed: 0.28, jump: 0.8}
 # ticks between the lines of one page of talk (20 = one second)
