@@ -195,6 +195,11 @@ public final class RealmStory extends JavaPlugin implements Listener {
                 else v = d.n.getOrDefault(e, 0) > 0;
             } else if (t.startsWith("newday:")) v = d.n.getOrDefault("day_" + t.substring(7), -1) != (int) (p.getWorld().getFullTime() / 24000L);
             else if (t.startsWith("shards>=")) v = chronCount(p, true)[0] >= Integer.parseInt(t.substring(8));
+            else if (t.equals("races:all")) {
+                YamlConfiguration rc = ext("RealmRaces/config.yml"), rr = ext("RealmRaces/records.yml"); ConfigurationSection cs = rc == null ? null : rc.getConfigurationSection("courses");
+                v = cs != null && rr != null && !cs.getKeys(false).isEmpty();
+                if (v) for (String c : cs.getKeys(false)) if (rr.getLong("best." + c + "." + p.getUniqueId() + ".ms", 0) <= 0) { v = false; break; }
+            }
             else if (t.equals("relics:half")) { int[] rc = chronCount(p, false); v = rc[1] > 0 && rc[0] * 2 >= rc[1]; }
             else if (t.equals("relics:all")) { int[] rc = chronCount(p, false); v = rc[1] > 0 && rc[0] >= rc[1]; }
             else v = d.flags.contains(t);
@@ -419,6 +424,13 @@ public final class RealmStory extends JavaPlugin implements Listener {
     }
     // ---------- honours: ranks (name colour from shards), titles (earned, one worn), banners (given with a title)
     private final Map<String, UUID> recHolder = new HashMap<>();
+    private final Map<String, String> recName = new HashMap<>();
+    private void recScan(String id, String name, String file, String path, String field, boolean low) {
+        YamlConfiguration y = ext(file); if (y == null) return; ConfigurationSection cs = y.getConfigurationSection(path); if (cs == null) return;
+        double best = low ? Double.MAX_VALUE : -Double.MAX_VALUE; UUID who = null;
+        for (String k : cs.getKeys(false)) { try { double v = cs.getDouble(field == null ? k : k + "." + field, Double.NaN); if (Double.isNaN(v) || v <= 0) continue; if (low ? v < best : v > best) { best = v; who = UUID.fromString(k); } } catch (Exception ignored) { } }
+        if (who != null) { recHolder.put(id, who); recName.put(id, name); }
+    }
     private static final NamedTextColor[] RANK_COL = { NamedTextColor.GRAY, NamedTextColor.GREEN, NamedTextColor.BLUE, NamedTextColor.LIGHT_PURPLE, NamedTextColor.GOLD };
     private static final String[] RANK_NAME = { "Wanderer", "Sworn", "Warden", "Lord or Lady", "Crownbearer" };
     private int rankOf(Player p) { int n = chronCount(p, true)[0]; return n >= 13 ? 4 : n >= 12 ? 3 : n >= 7 ? 2 : n >= 3 ? 1 : 0; }
@@ -436,6 +448,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
     }
     private String titleName(String id) {
         String n = getConfig().getString("titles." + id + ".name"); if (n != null) return n;
+        String rn = recName.get(id); if (rn != null) return rn;
         for (Map<?, ?> m : getConfig().getMapList("record-titles")) if (id.equals(str(m.get("id")))) return str(m.get("name"));
         return null;
     }
@@ -444,13 +457,14 @@ public final class RealmStory extends JavaPlugin implements Listener {
     private void honours() {
         if (!getConfig().getBoolean("honours", true)) return;
         // record titles: whoever holds the best value in another plugin's file, for as long as they hold it
-        recHolder.clear();
+        recHolder.clear(); recName.clear();
         for (Map<?, ?> m : getConfig().getMapList("record-titles")) {
-            String id = str(m.get("id")), file = str(m.get("file")), path = str(m.get("path")), field = str(m.get("field")); if (id == null || file == null || path == null) continue;
-            YamlConfiguration y = ext(file); if (y == null) continue; ConfigurationSection cs = y.getConfigurationSection(path); if (cs == null) continue;
-            boolean low = !Boolean.FALSE.equals(m.get("lowest")); double best = low ? Double.MAX_VALUE : -Double.MAX_VALUE; UUID who = null;
-            for (String k : cs.getKeys(false)) { try { double v = cs.getDouble(field == null ? k : k + "." + field, Double.NaN); if (Double.isNaN(v) || v <= 0) continue; if (low ? v < best : v > best) { best = v; who = UUID.fromString(k); } } catch (Exception ignored) { } }
-            if (who != null) recHolder.put(id, who);
+            String id = str(m.get("id")), name = str(m.get("name")), file = str(m.get("file")), path = str(m.get("path")), field = str(m.get("field")); if (id == null || file == null || path == null || name == null) continue;
+            boolean low = !Boolean.FALSE.equals(m.get("lowest"));
+            String each = str(m.get("each"));   // "Plugin/file.yml:section" = one title per key of that section; {key} and {title} are filled in
+            if (each == null) { recScan(id, name, file, path, field, low); continue; }
+            int c = each.indexOf(':'); if (c < 0) continue; YamlConfiguration ey = ext(each.substring(0, c)); ConfigurationSection es = ey == null ? null : ey.getConfigurationSection(each.substring(c + 1)); if (es == null) continue;
+            for (String k : es.getKeys(false)) { String tt = es.getString(k + ".title", k); recScan(id.replace("{key}", k), name.replace("{title}", tt).replace("{key}", k), file, path.replace("{key}", k), field, low); }
         }
         ConfigurationSection ts = getConfig().getConfigurationSection("titles");
         for (Player p : Bukkit.getOnlinePlayers()) {

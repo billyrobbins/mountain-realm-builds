@@ -927,7 +927,7 @@ titles:
   emberfoot: {name: "Emberfoot", if: "dm6"}
   lavawalker: {name: "Lavawalker", if: "dm7", banner: bn_lava}
   unbroken: {name: "Unbroken", if: "dw5"}
-  racer: {name: "Racer", if: "race_highmead-oval race_highmead-ride race_crossway-lake race_longwater-canal race_barrel-run", banner: bn_tuck}
+  racer: {name: "Racer", if: "races:all", banner: bn_tuck}
   angler: {name: "Angler", if: "fish_marked"}
   listkeeper: {name: "Listkeeper", if: "fish_grand"}
   duelist: {name: "Duelist", if: "duel1"}
@@ -939,11 +939,7 @@ titles:
   shadow: {name: "Shadow-watcher", if: "wretch6"}
 # a record title belongs to whoever holds the record, for as long as they hold it
 record-titles:
-  - {id: "fast_highmead-oval", name: "Fastest on the Highmead Steeplechase", file: "RealmRaces/records.yml", path: "best.highmead-oval", field: "ms", lowest: true}
-  - {id: "fast_highmead-ride", name: "Fastest on the King's Ride", file: "RealmRaces/records.yml", path: "best.highmead-ride", field: "ms", lowest: true}
-  - {id: "fast_crossway-lake", name: "Fastest on the Crossway Lake Lap", file: "RealmRaces/records.yml", path: "best.crossway-lake", field: "ms", lowest: true}
-  - {id: "fast_longwater-canal", name: "Fastest on the Longwater Canal Lap", file: "RealmRaces/records.yml", path: "best.longwater-canal", field: "ms", lowest: true}
-  - {id: "fast_barrel-run", name: "Fastest on the Barrel Run", file: "RealmRaces/records.yml", path: "best.barrel-run", field: "ms", lowest: true}
+  - {id: "fast_{key}", name: "Fastest on {title}", each: "RealmRaces/config.yml:courses", file: "RealmRaces/records.yml", path: "best.{key}", field: "ms", lowest: true}
 
 watch:
   # honours: what the games record, turned into flags the titles read
@@ -959,11 +955,6 @@ watch:
   - {file: "RealmFishing/players/{uuid}.yml", path: "done", count: true, min: 14, flag: fish_marked}
   - {file: "RealmFishing/players/{uuid}.yml", path: "grand", flag: fish_grand}
   - {file: "Chronicle/data.yml", path: "players.{uuid}.wretch", count: true, min: 6, flag: wretch6}
-  - {file: "RealmRaces/records.yml", path: "best.highmead-oval.{uuid}.ms", min: 1, flag: "race_highmead-oval"}
-  - {file: "RealmRaces/records.yml", path: "best.highmead-ride.{uuid}.ms", min: 1, flag: "race_highmead-ride"}
-  - {file: "RealmRaces/records.yml", path: "best.crossway-lake.{uuid}.ms", min: 1, flag: "race_crossway-lake"}
-  - {file: "RealmRaces/records.yml", path: "best.longwater-canal.{uuid}.ms", min: 1, flag: "race_longwater-canal"}
-  - {file: "RealmRaces/records.yml", path: "best.barrel-run.{uuid}.ms", min: 1, flag: "race_barrel-run"}
   - file: "DunmarrowTrials/records.yml"
     path: "players.{uuid}.done"
     min: 5
