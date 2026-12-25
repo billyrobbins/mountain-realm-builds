@@ -1,0 +1,17 @@
+name: SideGames
+version: 1.0.0
+main: sidegames.SideGames
+api-version: '1.21'
+commands:
+  koth:
+    description: King of the Hill at Deepwall
+    usage: /koth join | start | leave | top | me
+  hideseek:
+    description: Hide and Seek at Kingsfell
+    usage: /hideseek join | solo | start | leave | top | me
+  leavegame:
+    description: Leave a side game
+    usage: /leavegame
+permissions:
+  sidegames.admin:
+    default: op

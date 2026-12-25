@@ -1,0 +1,30 @@
+world: world
+koth:
+  # centre of the golden crown pad (block coords, y = top block of the pad)
+  crown: [-10126.5, 101, -3112.5]
+  crown-radius: 3.6
+  floor: 93
+  spawn-radius: 16.8
+  leave-radius: 24
+  max-players: 12
+  lobby-seconds: 20
+  round-seconds: 240
+  target-points: 100
+  kill-points: 3
+  holo: [-10126.5, 108, -3112.5]
+  win-commands: []
+hide:
+  # city on the plateau: x1 y1 z1 x2 y2 z2 (walls to keep, keep top)
+  bounds: [8060, 170, -9464, 8340, 240, -9184]
+  start: [8200.5, 181, -9290.5]
+  min-players: 3
+  max-players: 16
+  lobby-seconds: 30
+  hide-seconds: 60
+  seek-seconds: 240
+  glow-seconds: 60
+  solo-seconds: 240
+  wanderers: 6
+  holo: [8200.5, 188, -9294.5]
+  win-commands: []
+  solo-win-commands: []
