@@ -214,21 +214,24 @@ goals:
   - {if: "bake !bread_done", text: "Bake three loaves for Marn."}
   - {if: "diamond_given !spent", text: "Spend your diamond at a stall on the green."}
   - {if: "key_shown !door_tried", text: "Try your key in the door of Number Nine."}
-  # the hunt is a chain: something in hand goes home first, then a clue already given, then the next neighbour to find
+  # the hunt is a witness chain: the owner says where they last had it, a neighbour says where it ended up
   - {if: "has:specs !ret_specs", text: "Take the spectacles back to Ned."}
-  - {if: "has:pin !ret_pin", text: "Take the rolling pin back to Marn."}
-  - {if: "has:scoop !ret_scoop", text: "Take the scoop back to Dunstan."}
-  - {if: "has:dipper !ret_dipper", text: "Take the honey dipper back to Posy."}
-  - {if: "has:key !key_shown", text: "Take the key to Tam."}
-  - {if: "ask_specs !ret_specs", text: "Ned's spectacles are in a barrel. Follow his clue."}
-  - {if: "ask_pin !ret_pin", text: "Marn's rolling pin is in a barrel. Follow her clue."}
-  - {if: "ask_scoop !ret_scoop", text: "Dunstan's scoop is in a barrel. Follow his clue."}
-  - {if: "ask_dipper !ret_dipper", text: "Posy's honey dipper is in a barrel. Follow her clue."}
-  - {if: "ask_key !key_shown", text: "Tam's key is in a chest. Follow his clue."}
+  - {if: "w_specs !ret_specs", text: "Ned's spectacles: the barrel in the hedge by the well."}
+  - {if: "o_specs !ret_specs", text: "Ask Marn at the bakery about Ned's spectacles."}
   - {if: "!ret_specs", text: "Find Old Ned on the bench by the well."}
-  - {if: "!ret_pin", text: "Find Marn at the bakery, just off the green."}
-  - {if: "!ret_scoop", text: "Find Dunstan at the mill. Follow the stream to the big wheel."}
+  - {if: "has:pin !ret_pin", text: "Take the rolling pin back to Marn."}
+  - {if: "w_pin !ret_pin", text: "Marn's rolling pin: the barrel under the bridge."}
+  - {if: "o_pin !ret_pin", text: "Ask Dunstan at the mill about Marn's rolling pin."}
+  - {if: "!ret_pin", text: "Go back to Marn at the bakery."}
+  - {if: "has:scoop !ret_scoop", text: "Take the scoop back to Dunstan."}
+  - {if: "w_scoop !ret_scoop", text: "Dunstan's scoop: the barrel by the mill wheel."}
+  - {if: "!ret_scoop", text: "Ask Posy in the orchard about Dunstan's scoop."}
+  - {if: "has:dipper !ret_dipper", text: "Take the dipper back to Posy."}
+  - {if: "w_dipper !ret_dipper", text: "Posy's honey dipper: the barrel under the last hive."}
+  - {if: "o_dipper !ret_dipper", text: "Ask Tam on the jetty about Posy's honey dipper."}
   - {if: "!ret_dipper", text: "Find Posy in the orchard, by the hives."}
+  - {if: "has:key !key_shown", text: "Take the key back to Tam."}
+  - {if: "w_key !key_shown", text: "Tam's key: take his boat to the willow on the island."}
   - {if: "!key_shown", text: "Find Tam on the jetty at the mere."}
   - {if: "!drawer_open", text: "Go back to Tansy at the post room."}
   - {if: "!shard1", text: "Search the dead-letter drawer."}
@@ -295,7 +298,7 @@ talk:
       do: ["give:compass", "flag:compass_given"]
     - if: "!met"
       pages:
-        - ["New, are you? Good. I need legs.", "Five neighbours have lost things, and I've lost a parcel of my own.", "Here. Post bag. Right-click it to open it. It only holds what matters, so don't try stuffing your lunch in it.", "Start with Old Ned. He's on the bench by the well, out on the green. He can't see a thing without his spectacles.", "If it's lost in Hollowmere, it's in a barrel. Find his, and he'll tell you who's next.", "And if you forget what you're doing, type /quest. I do it all the time."]
+        - ["New, are you? Good. I need legs.", "Five neighbours have lost things, and I've lost a parcel of my own.", "Here. Post bag. Right-click it to open it. It only holds what matters, so don't try stuffing your lunch in it.", "Start with Old Ned. He's on the bench by the well, out on the green.", "And if you forget what you're doing, type /quest. I do it all the time."]
       do: ["flag:met", "giveifnone:bag"]
     - if: "met !chron"
       pages: [["Type /chronicle. It's empty. It won't stay empty."]]
@@ -311,7 +314,7 @@ talk:
     - if: "drawer_open !shard1"
       pages: [["Except the drawer nobody opens. Dead letters. Things with no address. Go on, I don't like the smell."]]
     - if: "met !drawer_open"
-      pages: [["If it's lost in Hollowmere, it's in a barrel. Start with the barrels. Ask each of them what they're missing."]]
+      pages: [["Start with Old Ned. He's on the bench by the well, out on the green."]]
     - if: "sent !at_crossway"
       pages: [["Old Bram at Crossway draws maps. He'll know. The parcel's for him anyway. East road, follow the river. Take Tam's boat for the lake."]]
     - if: "at_crossway"
@@ -320,41 +323,57 @@ talk:
     - if: "!met"
       any: ["Mind the wheel. It doesn't mind you."]
     - if: "has:scoop !ret_scoop"
-      pages: [["That's it. Don't tell Tansy I lost it in my own barrel.", "Posy's bees have been in my grain all morning. Something's upset her.", "The orchard, past the green. Look for the hives."]]
+      pages: [["In my own barrel. Don't tell Tansy.", "Go on, then. See what young Tam has to say about that dipper."]]
       do: ["take:scoop", "flag:ret_scoop", "inc:returned"]
+    - if: "o_pin !ret_pin !ret_scoop"
+      pages: [["I saw it go in. Whatever the stream takes ends up in the barrel under the bridge.", "While you're running about: my grain scoop's gone. Posy borrowed it for her hives and I've not seen it since."]]
+      do: ["flag:w_pin"]
+    - if: "o_pin !ret_pin"
+      pages: [["I saw it go in. Whatever the stream takes ends up in the barrel under the bridge."]]
+      do: ["flag:w_pin"]
     - if: "!ret_scoop"
-      pages: [["My scoop's gone. It'll be where the water does the work."]]
-      do: ["flag:ask_scoop"]
+      any: ["Mind the wheel. It doesn't mind you."]
     - any: ["Scoop's on its hook. I check it twice a day now."]
   ned:
     - if: "!met"
       any: ["Is that you, Posy? No? Well, sit anyway."]
     - if: "has:specs !ret_specs"
-      pages: [["Ah. There you all are. I thought the village had gone blurry.", "Now I can see Marn's chimney, and there's no smoke. That's not like her.", "The bakery, just off the green. Go and see what's wrong."]]
+      pages: [["Ah. There you all are. I thought the village had gone blurry.", "Hm. There's a magpie carrying something shiny out to the willow on the island. Somebody will be missing that.", "And Marn looked upset this morning. Go back and ask her."]]
       do: ["take:specs", "flag:ret_specs", "inc:returned"]
     - if: "!ret_specs"
-      pages: [["Stand at the well at sunrise. Walk at the sun till the hedge stops you."]]
-      do: ["flag:ask_specs"]
+      pages: [["My spectacles. I had them on at Marn's counter this morning, buying a bun. After that, the village went soft.", "Ask Marn. The bakery, just off the green."]]
+      do: ["flag:o_specs"]
     - any: ["I can see the hill again. It's still there. Good."]
   posy:
     - if: "!met"
       any: ["Slow hands near the hives."]
     - if: "has:dipper !ret_dipper"
-      pages: [["Bless you. The bees were getting ideas.", "Young Tam's been moping on the jetty since breakfast.", "Down at the mere, where the boats are tied."]]
-      do: ["take:dipper", "flag:ret_dipper", "inc:returned"]
+      pages: [["Bless you. The bees were getting ideas.", "A magpie, he said? They nest in the willow on the island. He'll lend you his boat."]]
+      do: ["take:dipper", "flag:ret_dipper", "inc:returned", "flag:w_key"]
+    - if: "ret_pin !ret_scoop"
+      pages: [["I took it back days ago! He was asleep, so I left it in the barrel by his wheel.", "And my honey dipper's gone. Tam was round the hives yesterday with sticky fingers. He's on the jetty at the mere."]]
+      do: ["flag:w_scoop", "flag:o_dipper"]
+    - if: "ret_scoop !ret_dipper"
+      pages: [["My honey dipper's gone. Tam was round the hives yesterday with sticky fingers. He's on the jetty at the mere."]]
+      do: ["flag:o_dipper"]
     - if: "!ret_dipper"
-      pages: [["Count my hives. It's under the one that comes last."]]
-      do: ["flag:ask_dipper"]
+      any: ["Slow hands near the hives."]
     - any: ["The bees have settled. They like you. Don't let it go to your head."]
   tam:
     - if: "!met"
       any: ["Fish aren't biting. They never are when you watch."]
     - if: "has:key !key_shown"
-      pages: [["Not mine. It's for Number Nine. Nobody lives there. Try it.", "Then go and tell Tansy we're all found."]]
+      pages: [["That's it! It's the key to Number Nine. Try it.", "Then go and tell Tansy we're all found."]]
       do: ["flag:key_shown", "inc:returned"]
-    - if: "!key_shown"
+    - if: "o_dipper !ret_dipper"
+      pages: [["I only borrowed it. I put it back, honest, in the barrel under the last hive.", "And I've lost something worse. Tansy gave me a key to carry, and a magpie had it off the jetty rail."]]
+      do: ["flag:w_dipper", "giveifnone:OAK_BOAT"]
+    - if: "ret_dipper !key_shown"
       pages: [["There's one tree here you need a boat to sit under. Take mine."]]
-      do: ["flag:ask_key", "giveifnone:OAK_BOAT"]
+      do: ["flag:w_key", "giveifnone:OAK_BOAT"]
+    - if: "!key_shown"
+      any: ["Fish aren't biting. They never are when you watch."]
+      do: ["giveifnone:OAK_BOAT"]
     - if: "key_shown !mat:OAK_BOAT"
       any: ["Keep the boat as long as you like. Bring it back with a story."]
       do: ["giveifnone:OAK_BOAT"]
@@ -365,13 +384,19 @@ talk:
     - if: "has:pin !ret_pin"
       pages: [["I'm three loaves short and no hands. Cut wheat from the south field, bake me three, keep one."]]
       do: ["take:pin", "flag:ret_pin", "inc:returned", "flag:bake"]
+    - if: "o_specs !ret_specs"
+      pages: [["He left them on my counter. I put them in the lost barrel in the hedge by the well, so he'd find them.", "He can't see the barrel, of course. I didn't think that through."]]
+      do: ["flag:w_specs"]
+    - if: "!ret_specs"
+      any: ["Hot trays. Don't lean."]
     - if: "!ret_pin"
-      pages: [["Carts go over it, ducks go under it, and so did my pin."]]
-      do: ["flag:ask_pin"]
+      pages: [["My rolling pin. I set it on the bridge rail while I fed the ducks, and then it wasn't there.", "Dunstan sees everything on that stream. The mill, by the big wheel."]]
+      do: ["flag:o_pin"]
+    - if: "bake !bread_done n:bread>=3 mat:BREAD*2 !ret_scoop"
+      pages: [["Eat it outside the village. Nobody goes hungry inside one.", "One diamond. That's all the money there is in this realm. Nine make a block. Go and spend it on the green.", "Now go and ask Posy what she did with Dunstan's scoop. The orchard, by the hives."]]
+      do: ["takemat:BREAD*2", "flag:bread_done", "givemat:DIAMOND*1", "flag:diamond_given"]
     - if: "bake !bread_done n:bread>=3 mat:BREAD*2"
-      pages:
-        - ["Eat it outside the village. Nobody goes hungry inside one."]
-        - ["One diamond. That's all the money there is in this realm. Nine make a block. Go and spend it on the green.", "Dunstan owes me flour and he's sulking about something.", "The mill. Follow the stream to the big wheel."]
+      pages: [["Eat it outside the village. Nobody goes hungry inside one.", "One diamond. That's all the money there is in this realm. Nine make a block. Go and spend it on the green."]]
       do: ["takemat:BREAD*2", "flag:bread_done", "givemat:DIAMOND*1", "flag:diamond_given"]
     - if: "bake !bread_done"
       pages: [["I'm three loaves short and no hands. Cut wheat from the south field, bake me three, keep one."]]
@@ -683,15 +708,15 @@ talk:
 # private finds. A container opens as normal unless one of its items is waiting for this player.
 containers:
   - at: [-4341, 65, -2591]
-    items: [{item: scoop, if: "ask_scoop !ret_scoop !has:scoop"}]
+    items: [{item: scoop, if: "w_scoop !ret_scoop !has:scoop"}, {item: scoop, if: "ask_scoop !ret_scoop !has:scoop !w_scoop"}]
   - at: [-4308, 64, -2578]
-    items: [{item: pin, if: "ask_pin !ret_pin !has:pin"}]
+    items: [{item: pin, if: "w_pin !ret_pin !has:pin"}, {item: pin, if: "ask_pin !ret_pin !has:pin !w_pin"}]
   - at: [-4293, 65, -2630]
-    items: [{item: specs, if: "ask_specs !ret_specs !has:specs"}]
+    items: [{item: specs, if: "w_specs !ret_specs !has:specs"}, {item: specs, if: "ask_specs !ret_specs !has:specs !w_specs"}]
   - at: [-4234, 68, -2629]
-    items: [{item: dipper, if: "ask_dipper !ret_dipper !has:dipper"}]
+    items: [{item: dipper, if: "w_dipper !ret_dipper !has:dipper"}, {item: dipper, if: "ask_dipper !ret_dipper !has:dipper !w_dipper"}]
   - at: [-4191, 65, -2518]
-    items: [{item: key, if: "ask_key !door_tried !has:key"}]
+    items: [{item: key, if: "w_key !door_tried !has:key"}, {item: key, if: "ask_key !door_tried !has:key !w_key"}]
   - at: [-4291, 65, -2666]
     locked-if: "!drawer_open"
     items:
