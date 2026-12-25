@@ -839,6 +839,10 @@ choices:
         do: ["flag:pool_warned", "flag:pool_done", "cmd:chronicle admin wretch {player} 4 warned", "wait:40", "voice:Why? Why would it? Nobody does."]
 
 # friends playing together: /company invite, accept, leave, list. Games read plugins/RealmStory/companies.yml
+# no floating names over any plugin-made figure or creature; a story character's name shows above the hotbar when looked at within this many blocks (0 = never)
+hide-names: true
+look-name-range: 5
+
 company:
   max: 4
 

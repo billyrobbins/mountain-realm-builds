@@ -392,9 +392,35 @@ public final class RealmStory extends JavaPlugin implements Listener {
             }
         }
     }
+    // ---------- no floating names. Every plugin-made figure or creature (not persistent, so never a player's named pet) joins a team
+    // whose name tags are never drawn. A story character's name shows quietly above the hotbar while you look at it from close by.
+    private org.bukkit.scoreboard.Team noNames;
+    private void hideNames() {
+        if (!getConfig().getBoolean("hide-names", true)) return;
+        org.bukkit.scoreboard.Scoreboard sb = Bukkit.getScoreboardManager().getMainScoreboard();
+        if (noNames == null || sb.getTeam("story_nonames") != noNames) {
+            noNames = sb.getTeam("story_nonames"); if (noNames == null) noNames = sb.registerNewTeam("story_nonames");
+            noNames.setOption(org.bukkit.scoreboard.Team.Option.NAME_TAG_VISIBILITY, org.bukkit.scoreboard.Team.OptionStatus.NEVER);
+        }
+        for (World w : Bukkit.getWorlds()) for (LivingEntity e : w.getLivingEntities()) {
+            if (e instanceof Player || e.isPersistent() || e.customName() == null) continue;
+            if (sb.getEntityTeam(e) == null) noNames.addEntity(e);
+        }
+    }
+    private void lookNames() {
+        double r = getConfig().getDouble("look-name-range", 5);
+        if (r <= 0) return;
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            Entity t = p.getTargetEntity((int) r); if (t == null || !p.canSee(t)) continue;
+            String id = t.getPersistentDataContainer().get(KEY, PersistentDataType.STRING); Live l = id == null ? null : live.get(id);
+            if (l != null && l.c != null) p.sendActionBar(Component.text(l.c.name, NamedTextColor.GOLD));
+        }
+    }
     private void tick() {
         tickN++;
         holdEffects();
+        if (tickN % 4 == 0) { try { hideNames(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("names: " + ex); } }
+        lookNames();
         if (tickN % 6 == 0) { try { watch(); } catch (Exception ex) { getLogger().warning("watch: " + ex); } }
         long now = System.currentTimeMillis();
         for (Live l : live.values()) {
