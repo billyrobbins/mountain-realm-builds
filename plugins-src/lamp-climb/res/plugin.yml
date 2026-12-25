@@ -1,0 +1,11 @@
+name: LampClimb
+version: 1.0.0
+main: lampclimb.LampClimb
+api-version: '1.21'
+commands:
+  lamps:
+    description: The lamp shoot at Aurelwood
+    usage: /lamps | leave | top
+permissions:
+  lampclimb.admin:
+    default: op

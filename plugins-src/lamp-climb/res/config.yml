@@ -1,0 +1,51 @@
+# LampClimb: the lamp shoot up the great tree of Aurelwood.
+world: world
+# seconds allowed for all seven lamps; the clock starts on the first arrow
+time-limit: 300
+# a shot only counts when it was loosed from this close to the lamp's mark (blocks, flat)
+mark-radius: 2.6
+# the last lamp: a bell, then lit, then dark (ticks; 20 = one second)
+top-lamp:
+  bell-lead: 20
+  lit: 40
+  dark: 80
+# a run ends if the shooter goes this far from the tree
+leave-distance: 110
+# true: a player must be let in once (console: lamps start <player>) before the first mark starts a run for them
+require-unlock: true
+# where the best-times board hangs
+board: [-3097.5, 84.6, 11228.5]
+# run by the console when a player lights all seven; %player% = their name
+finish-commands:
+  - "chronicle admin shard %player% aurelwood"
+# lamp = the bulb block, mark = where the archer stands
+lamps:
+  - {name: "The Root Lamp", lamp: [-3118, 93, 11224], mark: [-3100, 82, 11228], where: "the mound"}
+  - {name: "The Bridge Lamp", lamp: [-3074, 104, 11244], mark: [-3083, 82, 11222], where: "the mound"}
+  - {name: "The Bough Lamp", lamp: [-3079, 124, 11189], mark: [-3081, 110, 11207], where: "the Gift Bower"}
+  - {name: "The Hall Lamp", lamp: [-3118, 132, 11216], mark: [-3106, 110, 11204], where: "the Gift Bower"}
+  - {name: "The Far Lamp", lamp: [-3128, 141, 11255], mark: [-3104, 138, 11235], where: "the Bough Hall"}
+  - {name: "The Leaf Lamp", lamp: [-3076, 180, 11190], mark: [-3084, 176, 11217], where: "the Crown Nest"}
+  - {name: "The Top Lamp", lamp: [-3097, 195, 11215], mark: [-3100, 176, 11205], where: "the Crown Nest"}
+text:
+  prefix: "&6[Lamps] &f"
+  start-title: "The Lamp Shoot"
+  start-sub: "Light every lamp, bottom to top"
+  start: "Seven lamps, bottom to top. Stand on the gold mark and hit the lamp that glows. The clock starts with your first arrow."
+  no-room: "Free one slot in your hotbar first."
+  locked: "Talk to the judge at the foot of the great tree first."
+  off-mark: "Loose from the gold mark"
+  wrong: "Not that one. The glowing lamp."
+  dark: "Too soon. Wait for the bell."
+  lit: "Lamp %n% of 7"
+  next: "The next mark is on %where%."
+  win-title: "All seven lit"
+  win: "Every lamp in the great tree is burning. Your time: %time%."
+  best: "Your best time yet!"
+  record: "%player% lit the seven lamps of Aurelwood in %time%, the fastest climb yet."
+  timeout-title: "The lamps go dark"
+  timeout: "Out of time. Go back to the first mark and try again."
+  left: "You left the shoot."
+  bow: "Shoot Bow"
+  board-title: "THE LAMP SHOOT"
+  board-sub: "Fastest climbs"
