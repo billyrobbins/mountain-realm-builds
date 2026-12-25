@@ -216,6 +216,10 @@ items:
   hat_garland: {material: LEATHER_HELMET, name: "Festival Garland", lore: ["Looks only."], looks-only: true, color: "e58fb0"}
   hat_hum: {material: LEATHER_HELMET, name: "Hum's Feathered Hat", lore: ["Looks only."], looks-only: true, color: "3b6ea5"}
   hat_arena: {material: GOLDEN_HELMET, name: "Gold-trimmed Helm", lore: ["Looks only."], looks-only: true}
+  hat_plume: {material: LEATHER_HELMET, name: "Champion's Plume", lore: ["Looks only."], looks-only: true, color: "b3261e"}
+  hat_circlet: {material: IRON_HELMET, name: "Silver Circlet", lore: ["Looks only."], looks-only: true}
+  hat_crown: {material: GOLDEN_HELMET, name: "Small Gold Crown", lore: ["Looks only. The rarest thing in the realm."], looks-only: true, glint: true}
+  bn_gate: {material: WHITE_BANNER, name: "Gatekeeper's Banner", lore: ["Earned, not bought."], loose: true, patterns: ["YELLOW stripe_left", "YELLOW stripe_right", "YELLOW stripe_top"]}
   bn_arena: {material: RED_BANNER, name: "Arena Banner", lore: ["Earned, not bought."], loose: true, patterns: ["BLACK cross", "YELLOW border"]}
 
 # where a player's compass needle points: the gate of the next capital in their story. First match wins.
@@ -954,6 +958,15 @@ titles:
   bowhand: {name: "Bowhand", if: "archery>=1"}
   deadeye: {name: "Deadeye", if: "archery>=150", banner: hat_fletcher}
   friend: {name: "Friend of the Realm", if: "t_racer t_angler t_deadeye t_festival t_finder"}
+  trueshot: {name: "Trueshot", if: "f_trueshot"}
+  unburnt: {name: "Unburnt", if: "f_unburnt"}
+  wallwarden: {name: "Wallwarden", if: "f_wallwarden", banner: hat_plume}
+  ghost: {name: "Ghost", if: "f_ghost"}
+  gatekeeper: {name: "Gatekeeper", if: "f_gatekeeper", banner: bn_gate}
+  unseen: {name: "Unseen", if: "f_unseen"}
+  unbowed: {name: "Unbowed", if: "f_unbowed"}
+  master: {name: "Master of the Realm", if: "t_emberfoot t_unburnt t_trueshot t_riverborn t_stormrider t_unbroken t_clockwork t_ghost t_gatekeeper t_unseen", banner: hat_circlet}
+  unsundered: {name: "the Unsundered", if: "shards>=13 t_master t_friend t_lavawalker", banner: hat_crown}
   seeker: {name: "Seeker", if: "relics:half"}
   finder: {name: "Finder of Lost Things", if: "relics:all", banner: hat_hum}
   shadow: {name: "Shadow-watcher", if: "wretch6"}
@@ -984,6 +997,14 @@ watch:
   - {file: "RealmFishing/players/{uuid}.yml", path: "done", count: true, min: 14, flag: fish_marked}
   - {file: "RealmFishing/players/{uuid}.yml", path: "grand", flag: fish_grand}
   - {file: "Chronicle/data.yml", path: "players.{uuid}.wretch", count: true, min: 6, flag: wretch6}
+  # hard feats, written by each game as true
+  - {file: "LampClimb/records.yml", path: "players.{uuid}.trueshot", flag: f_trueshot}
+  - {file: "DunmarrowTrials/records.yml", path: "players.{uuid}.unburnt", flag: f_unburnt}
+  - {file: "DeepwallTournament/records.yml", path: "wallwarden.{uuid}", flag: f_wallwarden}
+  - {file: "RangerTrail/records.yml", path: "trail.{uuid}.ghost", flag: f_ghost}
+  - {file: "ValcrestDefence/records.yml", path: "players.{uuid}.gatekeeper", flag: f_gatekeeper}
+  - {file: "DuskspireDeep/records.yml", path: "unseen.{uuid}", flag: f_unseen}
+  - {file: "AshmarRaid/data.yml", path: "finished.{uuid}.unbowed", flag: f_unbowed}
   # starting marks for the "be good at it" titles: change min/max freely, then /quest reload
   # (where "max" is set it is the one that counts; the huge "min" only keeps older plugin versions from misreading the line)
   - {file: "IronspireEscape/records.yml", path: "players.{uuid}.best", min: 1000000000000000, max: 1200000, flag: iron_mark}
