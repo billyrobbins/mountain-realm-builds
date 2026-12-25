@@ -232,7 +232,8 @@ public final class StoryWalk {
         for (Map<?, ?> g : c.getMapList("goals")) scanCond(str(g.get("if")));
         for (Map<?, ?> g : c.getMapList("compass")) scanCond(str(g.get("if")));
         for (String[] d : chars.values()) scanCond(d[1]);
-        for (String[] d : chars.values()) if (!talk.containsKey(d[0])) add(WARN, d[2] + " has nothing to say (no talk rules for \"" + d[0] + "\").");
+        List<String> mute = new ArrayList<>(); for (String[] d : chars.values()) if (!talk.containsKey(d[0])) mute.add(d[2]);
+        if (!mute.isEmpty()) add(WARN, mute.size() + " characters stand in the world but have no lines (fine if they are meant as a silent crowd): " + String.join(", ", mute) + ".");
         Set<String> talkers = new HashSet<>(); for (String[] d : chars.values()) talkers.add(d[0]);
         for (String t : talk.keySet()) if (!talkers.contains(t)) add(WARN, "There are lines for \"" + t + "\" but no such character stands anywhere.");
         for (String fl : usedPos) if (!settable.contains(fl) && !fl.startsWith("_")) add(FAIL, "Something waits for \"" + fl + "\", but nothing in the story ever sets it. Whatever is behind it can never happen.");
@@ -271,11 +272,10 @@ public final class StoryWalk {
         for (Chapter ch : manifest) {
             ch.shard = a.ever.contains(ch.shardFlag) && b.ever.contains(ch.shardFlag);
             String from = flagFromFile.get(ch.shardFlag);
-            ch.chronicle = shardsAwarded.contains(ch.id) || (autoShards.contains(ch.id) && ch.shard);
-            if (!ch.chronicle && ch.shard && from != null && from.startsWith("Chronicle/")) {
-                if (outsideShards.contains(ch.id)) ch.chronicle = true;
-                else if (outsideKnown) { ch.note = "the game there does not award its shard yet"; add(FAIL, "Chapter " + ch.n + " (" + ch.name + "): the story waits for the " + ch.id + " shard, but no installed game awards it yet (chronicle admin shard <player> " + ch.id + ")."); }
-                else ch.chronicle = true; }
+            ch.chronicle = shardsAwarded.contains(ch.id) || (autoShards.contains(ch.id) && ch.shard) || outsideShards.contains(ch.id) || (ch.shard && !outsideKnown);
+            if (!ch.chronicle && ch.shard) { boolean waits = from != null && from.startsWith("Chronicle/"); ch.note = "the game there does not award its shard yet";
+                add(waits ? FAIL : WARN, "Chapter " + ch.n + " (" + ch.name + "): " + (waits ? "the story waits for the " + ch.id + " shard, but no installed game awards it yet" : "the story moves on, but nothing puts the " + ch.id + " shard in the player's Chronicle") + " (chronicle admin shard <player> " + ch.id + ")."); }
+            if (ch.doneFlag != null && !ch.doneFlag.isEmpty() && !settable.contains(ch.doneFlag)) ch.doneFlag = "";   // this chapter has no separate closing talk
             ch.done = ch.doneFlag != null && !ch.doneFlag.isEmpty() && a.ever.contains(ch.doneFlag) && b.ever.contains(ch.doneFlag);
             ch.gate = ch.nextGate != null && !ch.nextGate.isEmpty() && gatesUnlocked.contains(ch.nextGate);
             ch.telling = c.contains("tellings." + ch.id);

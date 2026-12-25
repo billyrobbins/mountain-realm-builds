@@ -227,8 +227,9 @@ public final class RealmCheck extends JavaPlugin implements Listener {
                 for (int bx = Math.min(b[0], b[3]); bx <= Math.max(b[0], b[3]) && !any; bx++) for (int by = Math.min(b[1], b[4]); by <= Math.max(b[1], b[4]) && !any; by++) for (int bz = Math.min(b[2], b[5]); bz <= Math.max(b[2], b[5]) && !any; bz++) { if (++vol > 400) { any = true; break; } if (!w.getBlockAt(bx, by, bz).getType().isAir()) any = true; }
                 if (any) click++; else r.add(FAIL, "World", s.what + at + " is empty air. There is nothing there for a player to click."); }
             else { Block feet = w.getBlockAt(x, y, z), head = w.getBlockAt(x, y + 1, z); boolean ground = false; for (int d = 1; d <= 3; d++) if (!w.getBlockAt(x, y - d, z).isPassable()) ground = true;
-                if (feet.getType().isSolid() && feet.getType().isOccluding() || head.getType().isOccluding()) r.add(WARN, "World", s.what + at + " looks buried in " + (head.getType().isOccluding() ? head : feet).getType().name().toLowerCase(Locale.ROOT).replace('_', ' ') + ".");
-                else if (!ground && feet.isPassable()) r.add(WARN, "World", s.what + at + " has no floor under it.");
+                boolean warp = s.what.startsWith("Warp ");
+                if (feet.getType().isSolid() && feet.getType().isOccluding() || head.getType().isOccluding()) r.add(WARN, "World", s.what + at + " points into solid " + (head.getType().isOccluding() ? head : feet).getType().name().toLowerCase(Locale.ROOT).replace('_', ' ') + "." + (warp ? " Essentials moves players to the nearest safe spot, so it works, but it is worth a look." : ""));
+                else if (!ground && feet.isPassable()) r.add(WARN, "World", s.what + at + " has no floor in the three blocks under it." + (warp ? " Worth a look: players may land lower than intended." : ""));
                 else stand++; } }
         r.add(OK, "World", stand + " standing spots, " + cont + " containers and " + click + " click spots looked at in the world and found in order.");
     }
