@@ -564,9 +564,11 @@ talk:
     - if: "ch10_done !ione"
       pages:
         - ["Empty armour. Walking. And you believe rangers."]
-      do: ["flag:ione"]
+        - ["Nobody sits on that throne and nothing takes this city. Man the gate."]
+      do: ["flag:ione", "cmd:defence start {player}"]
     - if: "ione !shard11"
-      pages: [["Empty armour. Walking. And you believe rangers."]]
+      pages: [["Nobody sits on that throne and nothing takes this city. Man the gate."]]
+      do: ["cmd:defence start {player}"]
     - if: "shard11 !ch11_done"
       pages:
         - ["They came down the Dusk road."]
@@ -777,7 +779,7 @@ watch:
   - {file: "DeepwallTournament/records.yml", path: "wins.{uuid}", min: 1, if: "brannoc", flag: shard8, do: ["tell:The champion's belt is yours. The stone in it is the shard."]}
   - {file: "IronspireEscape/records.yml", path: "players.{uuid}.cleared", min: 7, if: "fennick", flag: shard9, do: ["cmd:chronicle admin shard {player} ironspire", "tell:The crown's oath, as first sworn: BY THIS CROWN THE SWORN SHALL GO WHERE THE WEARER WILLS. Below, scratched later: Used once. Ashmar. The last day. Thirteen hosts, one will.", "wait:100", "telling:ironspire"]}
   - {file: "RangerTrail/records.yml", path: "trail.{uuid}.shard", if: "ranger", flag: shard10}
-  - {file: "Chronicle/data.yml", path: "players.{uuid}.shards.valcrest", if: "ione", flag: shard11, do: ["wait:60", "telling:valcrest"]}
+  - {file: "ValcrestDefence/records.yml", path: "players.{uuid}.won", min: 1, if: "ione", flag: shard11, do: ["wait:60", "telling:valcrest"]}
 
 # flags set from outside with `quest flag <player> <flag>` (other plugins' finish commands) run these once
 on-flag:
