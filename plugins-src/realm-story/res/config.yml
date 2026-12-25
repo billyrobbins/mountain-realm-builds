@@ -207,6 +207,7 @@ items:
   bn_throne: {material: BLACK_BANNER, name: "Banner of the Shardthrone", lore: ["Earned, not bought."], loose: true, patterns: ["RED gradient", "YELLOW stripe_bottom", "YELLOW triangles_bottom", "YELLOW border"]}
   bn_lava: {material: BLACK_BANNER, name: "Lavawalker's Banner", lore: ["Earned, not bought."], loose: true, patterns: ["ORANGE triangle_bottom", "YELLOW border"]}
   bn_tuck: {material: WHITE_BANNER, name: "Tuck's Pennant", lore: ["Earned, not bought."], loose: true, patterns: ["LIGHT_BLUE diagonal_left", "RED border"]}
+  bn_gloom: {material: BLACK_BANNER, name: "Gloomwalker's Banner", lore: ["Earned, not bought."], loose: true, patterns: ["WHITE skull", "GREEN border"]}
   bn_arena: {material: RED_BANNER, name: "Arena Banner", lore: ["Earned, not bought."], loose: true, patterns: ["BLACK cross", "YELLOW border"]}
 
 # where a player's compass needle points: the gate of the next capital in their story. First match wins.
@@ -937,11 +938,13 @@ titles:
   gladiator: {name: "Gladiator", if: "duel25", banner: bn_arena}
   arenalegend: {name: "Arena Legend", if: "duel100"}
   festival: {name: "Festival Champion", if: "vg_spleef vg_tntrun vg_siege"}
+  gloomwalker: {name: "Gloomwalker", if: "gd_nest gd_cells gd_barrow", banner: bn_gloom}
   seeker: {name: "Seeker", if: "relics:half"}
   finder: {name: "Finder of Lost Things", if: "relics:all"}
   shadow: {name: "Shadow-watcher", if: "wretch6"}
 # a record title belongs to whoever holds the record, for as long as they hold it
 record-titles:
+  - {id: "fast_barrow", name: "Swiftest in the Barrow", file: "GloomDeeps/records.yml", path: "p", field: "best.barrow", lowest: true}
   - {id: "fast_{key}", name: "Fastest on {title}", each: "RealmRaces/config.yml:courses", file: "RealmRaces/records.yml", path: "best.{key}", field: "ms", lowest: true}
 
 watch:
@@ -958,6 +961,9 @@ watch:
   - {file: "RealmFishing/players/{uuid}.yml", path: "done", count: true, min: 14, flag: fish_marked}
   - {file: "RealmFishing/players/{uuid}.yml", path: "grand", flag: fish_grand}
   - {file: "Chronicle/data.yml", path: "players.{uuid}.wretch", count: true, min: 6, flag: wretch6}
+  - {file: "GloomDeeps/records.yml", path: "p.{uuid}.nest", flag: gd_nest}
+  - {file: "GloomDeeps/records.yml", path: "p.{uuid}.cells", flag: gd_cells}
+  - {file: "GloomDeeps/records.yml", path: "p.{uuid}.barrow", flag: gd_barrow}
   - file: "DunmarrowTrials/records.yml"
     path: "players.{uuid}.done"
     min: 5
