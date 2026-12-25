@@ -735,11 +735,10 @@ public final class RealmStory extends JavaPlugin implements Listener {
             if ((pd(p).flags.contains("met") || p.getFirstPlayed() < getConfig().getLong("installed-at")) && countItem(p, "bag") == 0) { ItemStack bagItem = makeItem("bag"); if (bagItem != null) giveStack(p, bagItem); }
         }, 30L);
     }
-    @EventHandler public void onQuit(PlayerQuitEvent e) { UUID u = e.getPlayer().getUniqueId(); leaveCompany(u, true); Horse ph = ponies.remove(u); if (ph != null) try { ph.eject(); ph.remove(); } catch (Exception ignored) { } PD d = pds.remove(u); if (d != null) { save(u, d); } }
+    @EventHandler public void onQuit(PlayerQuitEvent e) { UUID u = e.getPlayer().getUniqueId(); Horse ph = ponies.remove(u); if (ph != null) try { ph.eject(); ph.remove(); } catch (Exception ignored) { } PD d = pds.remove(u); if (d != null) { save(u, d); } }
 
     // ---------- commands ----------
     @Override public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
-        if (cmd.getName().equalsIgnoreCase("company")) { if (s instanceof Player cp) company(cp, a); return true; }
         if (cmd.getName().equalsIgnoreCase("bag")) { if (s instanceof Player bp) openBag(bp); return true; }
         if (a.length == 0) {
             if (!(s instanceof Player p)) { s.sendMessage("/quest set <player> <stage> | reset <player> | flags <player> | flag <player> <flag> | reload"); return true; }
@@ -796,52 +795,6 @@ public final class RealmStory extends JavaPlugin implements Listener {
         if (!key.equals(pendingChoice.get(p.getUniqueId()))) return;
         ConfigurationSection o = getConfig().getConfigurationSection("choices." + key + ".options." + opt); if (o == null) return;
         pendingChoice.remove(p.getUniqueId()); run(p, o.getStringList("do"), 0); refresh(p);
-    }
-    // ---------- companies: friends playing the campaign together. Games read companies.yml or call companyOf(). ----------
-    private static final Map<UUID, Set<UUID>> COMPANY = new HashMap<>();
-    private final Map<UUID, UUID> invites = new HashMap<>();
-    /** The members of this player's company, the player included (a set of one when alone). */
-    public static List<UUID> companyOf(UUID u) { Set<UUID> c = COMPANY.get(u); return c == null ? List.of(u) : new ArrayList<>(c); }
-    private void note(Player p, String t) { p.sendMessage(Component.text(t, NamedTextColor.GRAY)); }
-    private void saveCompanies() {
-        YamlConfiguration y = new YamlConfiguration();
-        for (Map.Entry<UUID, Set<UUID>> e : COMPANY.entrySet()) y.set("members." + e.getKey(), e.getValue().stream().map(UUID::toString).toList());
-        try { y.save(new File(getDataFolder(), "companies.yml")); } catch (Exception ex) { getLogger().warning("companies.yml: " + ex); }
-    }
-    private void leaveCompany(UUID u, boolean tell) {
-        invites.remove(u); invites.values().removeIf(u::equals);
-        Set<UUID> c = COMPANY.remove(u); if (c == null) return; c.remove(u);
-        Player me = Bukkit.getPlayer(u); String name = me == null ? "Someone" : me.getName();
-        for (UUID o : c) { Player op = Bukkit.getPlayer(o); if (op != null && tell) note(op, name + " left the company."); }
-        if (c.size() == 1) { UUID last = c.iterator().next(); COMPANY.remove(last); }
-        saveCompanies();
-    }
-    private void company(Player p, String[] a) {
-        String sub = a.length == 0 ? "list" : a[0].toLowerCase(Locale.ROOT); int max = getConfig().getInt("company.max", 4);
-        switch (sub) {
-            case "invite" -> {
-                Player t = a.length > 1 ? Bukkit.getPlayerExact(a[1]) : null;
-                if (t == null || t == p) { note(p, "Invite who? /company invite <player>"); return; }
-                if (COMPANY.containsKey(t.getUniqueId())) { note(p, t.getName() + " is already in a company."); return; }
-                if (companyOf(p.getUniqueId()).size() >= max) { note(p, "Your company is full (" + max + ")."); return; }
-                invites.put(t.getUniqueId(), p.getUniqueId()); note(p, "Invited " + t.getName() + ".");
-                t.sendMessage(Component.text(p.getName() + " invites you to their company. ", NamedTextColor.GRAY).append(Component.text("[Join]", NamedTextColor.GOLD, TextDecoration.BOLD).clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/company accept"))));
-            }
-            case "accept" -> {
-                UUID from = invites.remove(p.getUniqueId()); Player f = from == null ? null : Bukkit.getPlayer(from);
-                if (f == null) { note(p, "No invitation waiting."); return; }
-                if (COMPANY.containsKey(p.getUniqueId())) leaveCompany(p.getUniqueId(), true);
-                Set<UUID> c = COMPANY.computeIfAbsent(from, k -> new LinkedHashSet<>(List.of(from)));
-                if (c.size() >= max) { note(p, "That company is full."); if (c.size() == 1) COMPANY.remove(from); return; }
-                for (UUID o : c) { Player op = Bukkit.getPlayer(o); if (op != null) note(op, p.getName() + " joined the company."); }
-                c.add(p.getUniqueId()); COMPANY.put(p.getUniqueId(), c); note(p, "You joined " + f.getName() + "'s company."); saveCompanies();
-            }
-            case "leave" -> { if (COMPANY.containsKey(p.getUniqueId())) { leaveCompany(p.getUniqueId(), true); note(p, "You left the company."); } else note(p, "You are not in a company."); }
-            default -> {
-                List<String> names = new ArrayList<>(); for (UUID o : companyOf(p.getUniqueId())) { Player op = Bukkit.getPlayer(o); if (op != null) names.add(op.getName()); }
-                note(p, names.size() < 2 ? "You travel alone. /company invite <player>" : "Your company: " + String.join(", ", names));
-            }
-        }
     }
     private void stage(Player p, String name) {
         ConfigurationSection s = getConfig().getConfigurationSection("stages." + name); if (s == null) return;
