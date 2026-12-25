@@ -720,6 +720,7 @@ talk:
         - "The board by the jetty keeps every name and every time. Mine's not on it. I'm the steward. It wouldn't be fair."
         - "There's a horse course at Highmead, out on the plains. Hurdles, a water ditch and a long straight. Ask for the oval."
         - "Hollowmere has a river run, and the woods have their own lake. Wherever you find two coloured pads by the water, that's one of mine."
+        - "The river at Eldwood runs fast and it runs downhill. Lovely course. I've lost four boats on it."
         - "Miss a buoy and it costs you three seconds. Three seconds is a long time. Ask anyone who came second."
   nan:
     - if: "!nan"
