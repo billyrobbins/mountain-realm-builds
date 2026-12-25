@@ -1,0 +1,15 @@
+name: PlayerMode
+main: playermode.PlayerMode
+version: 1.0.0
+api-version: '1.21'
+load: STARTUP
+softdepend: [LuckPerms]
+description: Puts an admin account into a reversible fresh-player mode (backup, wipe, restore).
+commands:
+  playermode:
+    description: Enter or leave fresh-player mode
+    usage: /playermode <status|plan|enter|leave|cancel|selftest>
+    aliases: [pmode]
+permissions:
+  playermode.use:
+    default: op
