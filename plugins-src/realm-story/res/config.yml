@@ -104,7 +104,7 @@ characters:
   ranger: {name: "Ranger", at: [7014.5, 133, 8770.5, -90], skin: rangers_2, scale: 1.0, hand: BOW}
   sable: {name: "Sable", at: [8641.5, 101, 8568.5, 90], skin: rangers_4, scale: 1.0, hand: BOW}
   sergeant: {name: "Gate sergeant", at: [7002.5, 133, 8740.5, 180], skin: crestfolk_2, scale: 1.0, hand: IRON_SWORD}
-  cleaner: {name: "Statue cleaner", at: [6998.5, 133, 8740.5, 180], skin: crestfolk_5, scale: 1.0, hand: BRUSH}
+  cleaner: {name: "Statue cleaner", at: [6997.5, 193, 8502.5, 180], skin: crestfolk_5, scale: 1.0, hand: BRUSH}
   ione: {name: "Ione Castellan", at: [7002.5, 193, 8400.5, 0], skin: crestfolk_3, scale: 1.0}
   # chapter 13: the muster camp before the Ashen Gate. Everyone you helped, shown once the twelfth shard is held. Only Bram speaks.
   bram-camp: {name: "Bram Holloway", at: [9662.5, 88, 8900.5, 90], skin: townsfolk_7, scale: 1.0, hand: PAPER, show: "shard12"}
