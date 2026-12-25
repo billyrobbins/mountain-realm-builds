@@ -776,7 +776,10 @@ public final class ValcrestDefence extends JavaPlugin implements Listener {
                 for (Map.Entry<String, Object> e : p.entrySet()) {
                     int id = ((Number) e.getValue()).intValue();
                     if (e.getKey().equals("minecraft:structure_void")) { pal[id] = null; continue; }
-                    try { pal[id] = Bukkit.createBlockData(e.getKey()); } catch (Exception ex) { getLogger().warning("Unknown block " + e.getKey() + ", skipped"); pal[id] = null; }
+                    try { pal[id] = Bukkit.createBlockData(e.getKey()); } catch (Exception ex) {
+                        try { pal[id] = Bukkit.createBlockData(e.getKey().replaceAll("=0([,\\]])", "=false$1").replaceAll("=1([,\\]])", "=true$1")); }
+                        catch (Exception ex2) { getLogger().warning("Unknown block " + e.getKey() + ", skipped"); pal[id] = null; }
+                    }
                 }
                 pos = 0; x = y = z = 0; open = true;
                 for (int cx = ox >> 4; cx <= (ox + W - 1) >> 4; cx++) for (int cz = oz >> 4; cz <= (oz + L - 1) >> 4; cz++) { w.addPluginChunkTicket(cx, cz, ValcrestDefence.this); tickets.add(((long) cx << 32) | (cz & 0xffffffffL)); }
