@@ -786,6 +786,8 @@ public final class RealmStory extends JavaPlugin implements Listener {
             if (fresh && fj != null && w != null) {
                 Location l = new Location(w, fj.getDouble("x"), fj.getDouble("y"), fj.getDouble("z"), (float) fj.getDouble("yaw"), 0f);
                 p.teleport(l); try { p.setRespawnLocation(l, true); } catch (Throwable ignored) { }
+                String ft = fj.getString("title");
+                if (ft != null) Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline()) p.showTitle(net.kyori.adventure.title.Title.title(Component.text(ft, NamedTextColor.GOLD), Component.text(fj.getString("subtitle", ""), NamedTextColor.GRAY))); }, 40L);
             }
             pd(p).goal = ""; refresh(p); regions(p, p.getLocation(), false);
             if (pd(p).flags.contains("pony_out") && !ponies.containsKey(p.getUniqueId())) pony(p);

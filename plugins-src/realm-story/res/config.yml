@@ -13,24 +13,22 @@ talk-range: 8.0
 # players who first joined before this moment (epoch ms) may use /quest skip. 0 = set at first start.
 installed-at: 0
 pony: {name: "Biscuit", scale: 0.8, speed: 0.2}
-first-join: {x: -4309.5, y: 65.0, z: -2464.5, yaw: 180.0}
+first-join: {x: -4309.5, y: 65.0, z: -2464.5, yaw: 180.0, title: "Hollowmere", subtitle: "Nothing ever happens here."}
 
 characters:
-  tansy-court:
-    name: "Tansy Quillfoot"
-    talk-as: tansy
+  # the gate-warden greets every stranger in the arrival court and sends them to the post room
+  hal:
+    name: "Hal Thistlewick"
     at: [-4310.5, 65.0, -2468.5, 0.0]
-    skin: burrowfolk_3
+    skin: burrowfolk_4
     scale: 0.62
-    hand: PAPER
-    show: "!met"
+    hand: LANTERN
   tansy:
     name: "Tansy Quillfoot"
     at: [-4290.5, 65.0, -2659.5, 0.0]
     skin: burrowfolk_3
     scale: 0.62
     hand: PAPER
-    show: "met"
   dunstan:
     name: "Dunstan Burr"
     at: [-4346.5, 65.0, -2599.5, 180.0]
@@ -211,7 +209,8 @@ tellings:
 
 # first match wins. {n:name} = a counter
 goals:
-  - {if: "!met", text: "Talk to the postmistress."}
+  - {if: "!hal !met", text: "Talk to the warden in the court."}
+  - {if: "!met", text: "Find Tansy at the post room, beside the green."}
   - {if: "bake !bread_done", text: "Bake three loaves for Marn."}
   - {if: "diamond_given !spent", text: "Spend your diamond at a stall on the green."}
   - {if: "key_shown !door_tried", text: "Try your key in the door of Number Nine."}
@@ -290,6 +289,11 @@ goals:
   - {if: "ch13_done", text: "The Silverhaven gate is open.", last: true}
 
 talk:
+  hal:
+    - if: "!hal !met"
+      pages: [["Morning! Came in off the road, did you? Nobody comes to Hollowmere on purpose.", "Nothing's happened here since the High King's crown was broken, and that was far away and long ago. We like it that way.", "If it's work and a bed you want, see Tansy Quillfoot at the post room, beside the green. Tell her Hal sent you."]]
+      do: ["flag:hal"]
+    - any: ["Still here? The post room's beside the green. She won't bite. Much."]
   tansy:
     - if: "sent compass_given !has:compass"
       pages: [["Lost it? It turned up in the drawer again. Don't ask."]]
@@ -299,7 +303,7 @@ talk:
       do: ["give:compass", "flag:compass_given"]
     - if: "!met"
       pages:
-        - ["New, are you? Good. I need legs.", "Five neighbours have lost things, and I've lost a parcel of my own.", "Here. Post bag. Right-click it to open it. It only holds what matters, so don't try stuffing your lunch in it.", "Start with Old Ned. He's on the bench by the well, out on the green.", "And if you forget what you're doing, type /quest. I do it all the time."]
+        - ["Hal sent you? Good. I need legs.", "My runner left for Crossway, the post is piled to the rafters, and half the village has lost something and blames the post.", "Here. The Post Bag. Every runner carries one. Right-click it to open it. What you put in it stays yours. It can't be lost and it can't be taken.", "A day's work, and there's a meal and a diamond in it. Maybe a door of your own.", "Five neighbours have lost things, and I've lost a parcel of my own. Start with Old Ned. He's on the bench by the well, out on the green.", "And if you forget what you're doing, type /quest. I do it all the time."]
       do: ["flag:met", "giveifnone:bag"]
     - if: "met !chron"
       pages: [["Type /chronicle. It's empty. It won't stay empty."]]
@@ -737,6 +741,8 @@ containers:
           - "wait:70"
           - "telling:hollowmere"
           - "wait:90"
+          - "say:tansy:That's no parcel of mine. Whatever it is, put it in the bag. What goes in the bag, you won't lose."
+          - "wait:70"
           - "say:tansy:Well, that's not post. I've never seen that. Is that silver?"
           - "wait:70"
           - "say:tansy:Old Bram at Crossway draws maps. He'll know. The parcel's for him anyway. East road, follow the river. Take Tam's boat for the lake."
