@@ -985,9 +985,10 @@ watch:
   - {file: "RealmFishing/players/{uuid}.yml", path: "grand", flag: fish_grand}
   - {file: "Chronicle/data.yml", path: "players.{uuid}.wretch", count: true, min: 6, flag: wretch6}
   # starting marks for the "be good at it" titles: change min/max freely, then /quest reload
-  - {file: "IronspireEscape/records.yml", path: "players.{uuid}.best", max: 1200000, flag: iron_mark}
+  # (where "max" is set it is the one that counts; the huge "min" only keeps older plugin versions from misreading the line)
+  - {file: "IronspireEscape/records.yml", path: "players.{uuid}.best", min: 1000000000000000, max: 1200000, flag: iron_mark}
   - {file: "HighmeadGames/records.yml", path: "gauntlet.solo.{uuid}.score", min: 4000, flag: gaunt_mark}
-  - {file: "WatchhillFalls/records.yml", path: "players.{uuid}.best", max: 180000, flag: falls_mark}
+  - {file: "WatchhillFalls/records.yml", path: "players.{uuid}.best", min: 1000000000000000, max: 180000, flag: falls_mark}
   - {file: "GloomDeeps/records.yml", path: "p.{uuid}.nest", flag: gd_nest}
   - {file: "GloomDeeps/records.yml", path: "p.{uuid}.cells", flag: gd_cells}
   - {file: "GloomDeeps/records.yml", path: "p.{uuid}.barrow", flag: gd_barrow}
