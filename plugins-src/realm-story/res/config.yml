@@ -1065,7 +1065,7 @@ bag-buttons:
 # a goal that has stood this many seconds without progress adds which way and how far to its place (goal `at:`); -1 = never
 # ripe crops a player may cut inside a box although the zone is protected: one item to the player, the crop is replanted and stands ripe again after regrow-seconds
 harvest:
-  - {box: [-4900, -2900, -4100, -2100], material: WHEAT, give: WHEAT, if: "bake !bread_done", regrow-seconds: 60}
+  - {box: [-4900, -2900, -4100, -2100], material: WHEAT, give: WHEAT, if: "bake !bread_done !mat:WHEAT*12 !n:bread>=3", else-if: "bake !bread_done", else: "That is plenty for three loaves. Leave the rest for the village.", regrow-seconds: 60}
 hint-after-seconds: 120
 # the hint as a dot on the locator bar (the bar above the hotbar), seen by that player only; hint-text adds the arrow and distance to the goal line as well
 hint-locator: true

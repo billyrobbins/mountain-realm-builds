@@ -937,7 +937,8 @@ public final class RealmStory extends JavaPlugin implements Listener {
         for (Map<?, ?> m : getConfig().getMapList("harvest")) {
             if (!(m.get("box") instanceof List<?> bx) || bx.size() < 4 || b.getType() != mat(str(m.get("material")))) continue;
             double x1 = Math.min(num(bx.get(0)), num(bx.get(2))), x2 = Math.max(num(bx.get(0)), num(bx.get(2))), z1 = Math.min(num(bx.get(1)), num(bx.get(3))), z2 = Math.max(num(bx.get(1)), num(bx.get(3)));
-            if (b.getX() < x1 || b.getX() > x2 || b.getZ() < z1 || b.getZ() > z2 || !test(p, str(m.get("if")))) continue;
+            if (b.getX() < x1 || b.getX() > x2 || b.getZ() < z1 || b.getZ() > z2) continue;
+            if (!test(p, str(m.get("if")))) { if (m.get("else") != null && test(p, str(m.get("else-if")))) { e.setCancelled(true); p.sendActionBar(Component.text(str(m.get("else")), NamedTextColor.YELLOW)); return; } continue; }
             if (!(b.getBlockData() instanceof org.bukkit.block.data.Ageable ag)) continue;
             e.setCancelled(true);
             if (ag.getAge() < ag.getMaximumAge()) return;
