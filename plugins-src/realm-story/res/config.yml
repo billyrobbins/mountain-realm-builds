@@ -883,13 +883,13 @@ triggers:
   # the forest edge
   - {type: region, box: [-2960, -2480, -2590, -2195], if: "sent !voice", do: ["flag:voice", "sound:AMBIENT_CAVE", "voice:Not for heads. Never for heads again."]}
   # Crossway
-  - {type: region, box: [-360, 50, -10, 400], if: "pony_out", do: ["unpony", "unflag:pony_out", "tell:Biscuit turns for home without being asked."]}
-  - {type: region, box: [-360, 50, -10, 400], if: "sent !slept !at_crossway has:parcel", do: ["flag:slept", "take:parcel", "tell:You reach for the parcel. It is not in your bag."]}
-  - {type: region, box: [-360, 50, -10, 400], if: "sent !at_crossway", do: ["flag:at_crossway", "flag:slept"]}
+  - {type: region, box: [-300, 77, -70, 380], if: "pony_out", do: ["unpony", "unflag:pony_out", "tell:Biscuit turns for home without being asked."]}
+  - {type: region, box: [-300, 77, -70, 380], if: "sent !slept !at_crossway has:parcel", do: ["flag:slept", "take:parcel", "tell:You reach for the parcel. It is not in your bag."]}
+  - {type: region, box: [-300, 77, -70, 380], if: "sent !at_crossway", do: ["flag:at_crossway", "flag:slept"]}
   # the Waystone
   - {type: click, box: [-186, 69, 224, -184, 74, 226], if: "trial !touched", do: ["flag:touched", "sound:BLOCK_AMETHYST_BLOCK_CHIME", "cmd:lp user {uuid} permission set essentials.warps.crossway true", "cmd:lp user {uuid} permission set essentials.warps.hollowmere true", "cmd:lp user {uuid} permission set essentials.warps.crossway-lake true"]}
   - {type: teleport, box: [-4900, -2900, -4090, -2100], if: "touched !went", do: ["flag:went"]}
-  - {type: teleport, box: [-360, 50, -10, 400], if: "went !trial_done", do: ["flag:trial_done"]}
+  - {type: teleport, box: [-300, 77, -70, 380], if: "went !trial_done", do: ["flag:trial_done"]}
 
   # ---- chapter 3, Eldwood: the five books ----
   - {type: region, box: [-1600, -2750, -900, -1900], if: "ch2_done !at_eld", do: ["flag:at_eld"]}
