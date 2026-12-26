@@ -300,12 +300,9 @@ goals:
   - {if: "!touched", text: "Right-click the Waystone beside Bram.", at: [-185, 71, 225]}
   - {if: "!went", text: "Open chat and type /warp hollowmere"}
   - {if: "!trial_done", text: "Come home again: type /warp crossway."}
-  - {if: "!to_kingsfell", text: "Talk to Bram.", at: bram}
-  - {if: "nether !found_kingsfell !purse", text: "Far end of the hall: boat down the lit lane"}
-  - {if: "!found_kingsfell !purse", text: "Take the Waygate, south-east of the Waystone", at: [-139, 70, 268]}
-  - {if: "!purse", text: "Find Durra, the market master of Kingsfell", at: durra}
-  - {if: "!ch2_done", text: "Warp back to Crossway."}
-  - {if: "!at_eld", text: "The map points to Eldwood. Or go your own way.", at: [-1280, 60, -2133]}
+  - {if: "!ch2_done", text: "Talk to Bram again about the map", at: bram}
+  - {if: "nether !at_eld", text: "Walk through the lit gate marked Eldwood"}
+  - {if: "!at_eld", text: "Waygate, south-east of the Waystone: Eldwood", at: [-139, 70, 268]}
   - {if: "!isavel", text: "Find Isavel: the Library, north up the valley", at: isavel}
   - {if: "!book5", text: "Follow the books. Each one names the next.", at: isavel}
   - {if: "!shard3", text: "Find the book that is on no shelf.", at: isavel}
@@ -390,7 +387,7 @@ talk:
     - if: "sent !at_crossway"
       pages: [["Old Bram at Crossway draws maps. He'll know. The parcel's for him anyway. East road, follow the river. It's a long way, so stop at the hamlet by the lake. There's a bed at the inn, and Corrie at the stable, a little further along the road, will lend you a pony."]]
     - if: "at_crossway"
-      any: ["Still here? The post doesn't walk itself. Well. Some of it does, lately.", "If you find anything else in that drawer, I don't want to know."]
+      any: ["Still here? The post doesn't walk itself. Well. Some of it does, lately.", "If you find anything else in that drawer, I don't want to know.", "My cousin sells buttons at the Kingsfell market, under a mountain. Says you can buy anything there except quiet."]
   dunstan:
     - if: "!met"
       any: ["Mind the wheel. It doesn't mind you."]
@@ -815,31 +812,26 @@ talk:
         - ["Good. Walk to a place once and you can warp there forever. Not before."]
         - ["And this has been under my feet for forty years. Same metal as yours."]
       do: ["cmd:chronicle admin shard {player} crossway", "flag:shard2", "give:seal", "sound:UI_TOAST_CHALLENGE_COMPLETE", "telling:crossway"]
-    - if: "shard2 !to_kingsfell"
+    - if: "shard2 !ch2_done"
       pages:
         - ["Thirteen marks. You've two. The rest are out there, and I doubt anyone remembers where."]
-        - ["You'll want coin. The Waygate stands south-east of this square, a short walk. Step through into the hall of gates."]
-        - ["Ignore the side gates. Walk to the far end of the hall and take a boat down the lit lane. That one goes to Kingsfell."]
-        - ["Find Durra Stonepurse in the market there, and tell her I sent you."]
-      do: ["flag:to_kingsfell"]
-    - if: "to_kingsfell !purse"
-      pages: [["Still here? South-east of this square, the Waygate. Through it, the boat lane at the far end of the hall, then Durra in the Kingsfell market. She's expecting you."]]
-    - if: "purse !ch2_done"
-      pages:
-        - ["'Where the water keeps the books.' That's Eldwood. Ask for the loremaster. The gate's lit for you now."]
-        - ["Or don't. Build a house. Catch a fish. The map will keep."]
-      do: ["cmd:hub unlock {player} eld", "flag:ch2_done"]
+        - ["The third has a verse. 'Where the water keeps the books.' That's Eldwood. Ask there for the loremaster."]
+        - ["Take this. Eight diamonds. It's the only money there is, so don't spend it on the way."]
+        - ["The Waygate stands south-east of this square, a short walk. Inside is a hall of gates. Only one is lit for you. Walk through it."]
+      do: ["givemat:DIAMOND*8", "flag:purse", "flag:to_kingsfell", "cmd:hub unlock {player} eld", "flag:ch2_done"]
+    - if: "ch2_done !at_eld"
+      pages: [["Still here? South-east of this square, the Waygate. Inside, the one lit gate. Eldwood's on the other side of it."]]
     - if: "ch2_done"
-      any: ["The map will keep. So will I, for a while.", "Two marks. Eleven to go. Don't count out loud near strangers."]
+      any: ["The map will keep. So will I, for a while.", "Two marks. Eleven to go. Don't count out loud near strangers.", "When the map lets you rest, see the great market at Kingsfell, under the mountain. Anything you can carry, somebody there will buy."]
     - if: "!shard1"
       any: ["I keep the stone. The stone keeps the road. Come back when you've a reason."]
   durra:
-    - if: "to_kingsfell !purse"
+    - if: "!durra_met"
       pages:
-        - ["Bram sent you? Then you're honest or foolish. Either way."]
-        - ["Diamonds. Not promises, not songs. Well. Sometimes songs. Stalls are open. A stall of your own comes later."]
-      do: ["givemat:DIAMOND*8", "flag:purse", "cmd:lp user {uuid} permission set essentials.warps.kingsfell-market true", "cmd:lp user {uuid} permission set essentials.warps.kingsfell true", "cmd:lp user {uuid} permission set essentials.warps.kingsfell-hideseek true"]
-    - if: "purse"
+        - ["New face. Welcome to Kingsfell market. Diamonds here. Not promises, not songs. Well. Sometimes songs."]
+        - ["Stalls are open. A stall of your own comes later. You can warp back here now you've found us."]
+      do: ["flag:durra_met", "cmd:lp user {uuid} permission set essentials.warps.kingsfell-market true", "cmd:lp user {uuid} permission set essentials.warps.kingsfell true", "cmd:lp user {uuid} permission set essentials.warps.kingsfell-hideseek true"]
+    - if: "durra_met"
       any: ["Spend it slowly. Or don't. I get it either way."]
     - any: ["Buying or looking? Looking is free. For now."]
 
