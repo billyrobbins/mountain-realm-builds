@@ -505,9 +505,9 @@ public final class RealmStory extends JavaPlugin implements Listener {
     private void placeWp(Player p, PD d) {
         if (d.wp != null && d.wp.isValid() && d.wpAt == d.goalAt) return;
         dropWp(d);
-        World w = p.getWorld(); Location at = new Location(w, d.goalAt[0], d.goalAt[1] + 1, d.goalAt[2]);
+        World w = p.getWorld(); Location at = new Location(w, d.goalAt[0] + 0.5, d.goalAt[1] - 0.9, d.goalAt[2] + 0.5); // inside the floor block: an invisible entity sends no dot, so it is tiny and buried instead
         w.addPluginChunkTicket(at.getBlockX() >> 4, at.getBlockZ() >> 4, this);
-        ArmorStand st = w.spawn(at, ArmorStand.class, e -> { e.setPersistent(false); e.setVisibleByDefault(false); e.setInvisible(true); e.setMarker(true); e.setGravity(false); e.setSilent(true); e.setInvulnerable(true); e.addScoreboardTag("story_wp"); });
+        ArmorStand st = w.spawn(at, ArmorStand.class, e -> { e.setPersistent(false); e.setVisibleByDefault(false); e.setMarker(true); e.setSmall(true); e.setBasePlate(false); AttributeInstance sc = e.getAttribute(Attribute.SCALE); if (sc != null) sc.setBaseValue(0.0625); e.setGravity(false); e.setSilent(true); e.setInvulnerable(true); e.addScoreboardTag("story_wp"); });
         p.showEntity(this, st);
         AttributeInstance ai = st.getAttribute(Attribute.WAYPOINT_TRANSMIT_RANGE); if (ai != null) ai.setBaseValue(60000000);
         String col = getConfig().getString("hint-locator-colour", "yellow");
