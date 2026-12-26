@@ -289,7 +289,7 @@ public final class StoryWalk {
         if (reachedEnd && reachedChapter >= manifest.size()) add(OK, "A new player can get from the first step to the end of chapter " + reachedChapter + ".");
         else add(reachedChapter >= manifest.size() ? WARN : OK, "The story as installed carries a new player through chapter " + reachedChapter + " of " + manifest.size() + ". It stops at the goal: \"" + lastGoal + "\"");
     }
-    private void scanCond(String cond) { if (cond == null) return; for (String t : cond.trim().split("\\s+")) { if (t.isEmpty() || t.startsWith("!") || t.equals("nether")) continue;   // "nether" = the plugin's own word for being in the Nether if (t.contains(":")) { if (t.startsWith("has:")) checkItem(t.substring(4).split("\\*")[0], cond); continue; } usedPos.add(t); } }
+    private void scanCond(String cond) { if (cond == null) return; for (String t : cond.trim().split("\\s+")) { if (t.isEmpty() || t.startsWith("!") || t.equals("nether")) continue; /* "nether" is the story plugin's own word for being in the Nether */ if (t.contains(":")) { if (t.startsWith("has:")) checkItem(t.substring(4).split("\\*")[0], cond); continue; } usedPos.add(t); } }
 
     /** Flags and console commands a player would have collected by the time `flag` is set (for the test jump). */
     public List<String> flagsUpTo(String flag) { List<String> r = new ArrayList<>(); Integer st = flagStep.get(flag); if (st == null) return r; for (String f : flagOrder) if (flagStep.get(f) <= st) r.add(f); return r; }
