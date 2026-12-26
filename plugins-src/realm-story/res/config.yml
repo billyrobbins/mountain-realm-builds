@@ -463,6 +463,8 @@ talk:
       pages: [["Sleep well? You look like you didn't. Corrie's at the stable, just east of here. Tell her Hob sent you."]]
     - any: ["Mind the step.", "Stew's on. It's always on."]
   corrie:
+    - if: "sent !slept !at_crossway"
+      pages: [["For Crossway? You'll want a pony for that road. Sleep first, at the inn next door. I don't lend to tired riders."]]
     - if: "slept !corrie !at_crossway"
       pages:
         - ["Tansy sent word you've a long road. Take Biscuit as far as Crossway."]
