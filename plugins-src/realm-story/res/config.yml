@@ -1116,6 +1116,10 @@ talk-mark: HAPPY_VILLAGER
 # by day a bed still counts as a rest when the story is waiting for the player to sleep
 rest-by-day: true
 rest-line: "You lie down and rest a while."
+# horse ferries: ride onto the pier head (box) and rider and horse are carried to the other side
+ferries:
+  - {box: [-3475, -2404, -3472, -2400], to: [-3445.5, 64, -2401.5, -90], line: "The ferryman takes you and your horse across."}
+  - {box: [-3449, -2404, -3446, -2400], to: [-3476.5, 64, -2401.5, 90], line: "The ferryman takes you and your horse across."}
 # boats kept waiting in the water; a new one appears when one is taken
 moor:
   - {at: [-4236.5, 62.6, -2510.5, 90], type: OAK_BOAT}

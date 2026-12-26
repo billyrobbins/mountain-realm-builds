@@ -327,6 +327,36 @@ public final class RealmStory extends JavaPlugin implements Listener {
         }
     }
     @EventHandler(priority = EventPriority.LOWEST) public void onStallClick(PlayerInteractEntityEvent e) { if (e.getRightClicked().getScoreboardTags().contains("story_stall")) e.setCancelled(true); }
+    /** ferries: ride a horse onto a pier (box [x1,z1,x2,z2]) and rider and horse are carried to `to` [x,y,z,yaw] after a short dark moment */
+    private final Map<UUID, Long> ferryAt = new HashMap<>();
+    private void ferries() {
+        List<Map<?, ?>> fs = getConfig().getMapList("ferries"); if (fs.isEmpty()) return; long now = System.currentTimeMillis();
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (!p.getWorld().getName().equals(worldName) || !(p.getVehicle() instanceof AbstractHorse h)) continue;
+            Long last = ferryAt.get(p.getUniqueId()); Location l = h.getLocation();
+            if (last != null) { // carried once: not again until the rider has left every pier head
+                if (now - last < 6000L) continue; boolean in = false;
+                for (Map<?, ?> m : fs) if (m.get("box") instanceof List<?> bx && bx.size() >= 4 && l.getX() >= Math.min(num(bx.get(0)), num(bx.get(2))) && l.getX() < Math.max(num(bx.get(0)), num(bx.get(2))) + 1 && l.getZ() >= Math.min(num(bx.get(1)), num(bx.get(3))) && l.getZ() < Math.max(num(bx.get(1)), num(bx.get(3))) + 1) in = true;
+                if (in) continue; ferryAt.remove(p.getUniqueId());
+            }
+            for (Map<?, ?> m : fs) {
+                if (!(m.get("box") instanceof List<?> bx) || bx.size() < 4 || !(m.get("to") instanceof List<?> to) || to.size() < 3) continue;
+                double x1 = Math.min(num(bx.get(0)), num(bx.get(2))), x2 = Math.max(num(bx.get(0)), num(bx.get(2))) + 1, z1 = Math.min(num(bx.get(1)), num(bx.get(3))), z2 = Math.max(num(bx.get(1)), num(bx.get(3))) + 1;
+                if (l.getX() < x1 || l.getX() >= x2 || l.getZ() < z1 || l.getZ() >= z2) continue;
+                ferryAt.put(p.getUniqueId(), now);
+                Location dest = new Location(p.getWorld(), num(to.get(0)), num(to.get(1)), num(to.get(2)), to.size() > 3 ? (float) num(to.get(3)) : l.getYaw(), 0f);
+                try { p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.BLINDNESS, 80, 0, false, false, false)); } catch (Throwable ignored) { }
+                p.sendActionBar(Component.text(m.get("line") != null ? str(m.get("line")) : "The ferry takes you and your horse across.", NamedTextColor.GRAY));
+                try { p.playSound(p.getLocation(), Sound.ENTITY_BOAT_PADDLE_WATER, 1f, 0.8f); } catch (Throwable ignored) { }
+                Bukkit.getScheduler().runTaskLater(this, () -> {
+                    if (!p.isOnline() || !h.isValid() || p.getVehicle() != h) return;
+                    dest.getChunk().load(); h.eject(); h.teleport(dest); p.teleport(dest);
+                    Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline() && h.isValid()) h.addPassenger(p); }, 3L);
+                }, 40L);
+                break;
+            }
+        }
+    }
     private void pony(Player p) {
         Horse old = ponies.remove(p.getUniqueId()); if (old != null) { old.eject(); old.remove(); }
         ConfigurationSection c = getConfig().getConfigurationSection("pony");
@@ -677,6 +707,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         holdEffects();
         if (tickN % 4 == 0) { try { hideNames(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("names: " + ex); } }
         lookNames();
+        try { ferries(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("ferry: " + ex); }
         if (tickN % 4 == 0) { try { stall(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("stall: " + ex); } }
         if (tickN % 10 == 0) { try { moorings(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("moor: " + ex); } }
         if (tickN % 2 == 0) { try { goalHints(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("hints: " + ex); } }
