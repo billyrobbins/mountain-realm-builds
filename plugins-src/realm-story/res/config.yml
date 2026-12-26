@@ -292,8 +292,8 @@ goals:
   - {if: "!at_crossway hamlet !slept", text: "Sleep in a bed upstairs at the inn", at: [-4032, 74, -2376]}
   - {if: "!at_crossway", text: "Take the parcel and map to Bram at Crossway"}
   - {if: "!trial", text: "Find the map-drawer: Waystone, mid-town", at: bram}
-  - {if: "!touched", text: "Put your hand on the Waystone.", at: [-185, 71, 225]}
-  - {if: "!went", text: "Type /warp hollowmere."}
+  - {if: "!touched", text: "Right-click the Waystone beside Bram.", at: [-185, 71, 225]}
+  - {if: "!went", text: "Open chat and type /warp hollowmere"}
   - {if: "!trial_done", text: "Come home again: type /warp crossway."}
   - {if: "!to_kingsfell", text: "Talk to Bram.", at: bram}
   - {if: "!purse", text: "Waygate to Kingsfell: find the market master"}
@@ -790,8 +790,12 @@ talk:
         - ["That's not a map of roads. That's a map of hiding places."]
         - ["Before I read it to you, show me you can come home again. Put your hand on the stone."]
       do: ["flag:at_crossway", "flag:trial"]
-    - if: "trial !trial_done"
-      pages: [["Before I read it to you, show me you can come home again. Put your hand on the stone."]]
+    - if: "trial !touched"
+      pages: [["Before I read it to you, show me you can come home again. Put your hand on the stone. Right-click it."]]
+    - if: "touched !went"
+      pages: [["The stone knows you now. Go home the quick way. Open chat and type /warp hollowmere."]]
+    - if: "went !trial_done"
+      pages: [["Now come back the same way. Type /warp crossway."]]
     - if: "trial_done !shard2"
       pages:
         - ["Good. Walk to a place once and you can warp there forever. Not before."]
@@ -887,7 +891,7 @@ triggers:
   - {type: region, box: [-300, 77, -70, 380], if: "sent !slept !at_crossway has:parcel", do: ["flag:slept", "take:parcel", "tell:You reach for the parcel. It is not in your bag."]}
   - {type: region, box: [-300, 77, -70, 380], if: "sent !at_crossway", do: ["flag:at_crossway", "flag:slept"]}
   # the Waystone
-  - {type: click, box: [-186, 69, 224, -184, 74, 226], if: "trial !touched", do: ["flag:touched", "sound:BLOCK_AMETHYST_BLOCK_CHIME", "cmd:lp user {uuid} permission set essentials.warps.crossway true", "cmd:lp user {uuid} permission set essentials.warps.hollowmere true", "cmd:lp user {uuid} permission set essentials.warps.crossway-lake true"]}
+  - {type: click, box: [-186, 69, 224, -184, 74, 226], if: "trial !touched", do: ["flag:touched", "sound:BLOCK_AMETHYST_BLOCK_CHIME", "tell:The Waystone hums under your hand. It knows the places you have walked to. Open chat and type /warp hollowmere.", "cmd:lp user {uuid} permission set essentials.warps.crossway true", "cmd:lp user {uuid} permission set essentials.warps.hollowmere true", "cmd:lp user {uuid} permission set essentials.warps.crossway-lake true"]}
   - {type: teleport, box: [-4900, -2900, -4090, -2100], if: "touched !went", do: ["flag:went"]}
   - {type: teleport, box: [-300, 77, -70, 380], if: "went !trial_done", do: ["flag:trial_done"]}
 
