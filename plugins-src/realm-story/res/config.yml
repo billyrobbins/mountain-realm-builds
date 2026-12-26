@@ -472,7 +472,11 @@ talk:
       pages:
         - ["Tansy sent word you've a long road. Take Biscuit as far as Crossway."]
         - ["She knows her own way home, so don't bother bringing her back. Right-click to get up. She likes the road and hates the trees."]
-      do: ["flag:corrie", "pony", "flag:pony_out"]
+        - ["And take these. A blade, torches, bread. The road's friendly by day. After dark it isn't, and Biscuit can't outrun everything."]
+      do: ["flag:corrie", "pony", "flag:pony_out", "givemat:STONE_SWORD*1", "givemat:TORCH*32", "givemat:BREAD*8", "flag:roadkit"]
+    - if: "corrie !roadkit !at_crossway"
+      pages: [["Hold on. You went off with nothing in your hands. A blade, torches, bread. The road isn't friendly after dark."]]
+      do: ["givemat:STONE_SWORD*1", "givemat:TORCH*32", "givemat:BREAD*8", "flag:roadkit"]
     - if: "corrie !pony_out !at_crossway"
       pages: [["Lost her? She's back in her stall, laughing at you."]]
       do: ["pony", "flag:pony_out"]
