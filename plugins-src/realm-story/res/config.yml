@@ -304,8 +304,12 @@ goals:
   - {if: "nether !at_eld", text: "Eldwood gate: second on your left", at: [-35, 82, 56]}
   - {if: "!at_eld", text: "Waygate, south-east of the Waystone: Eldwood", at: [-139, 70, 268]}
   - {if: "!isavel", text: "Find Isavel: the Library, north up the valley", at: isavel}
-  - {if: "!book5", text: "Follow the books. Each one names the next.", at: isavel}
-  - {if: "!shard3", text: "Find the book that is on no shelf.", at: isavel}
+  - {if: "!book1", text: "Read the book on the Library's third shelf", at: [-1270, 63, -2464]}
+  - {if: "!book2", text: "Reading desk on the bridge: the king's copy", at: [-1283, 59, -2368]}
+  - {if: "!book3", text: "Read the stone under the falls", at: [-1266, 55, -2529]}
+  - {if: "!book4", text: "Watch book: the pavilion on the west rim", at: [-1456, 141, -2475]}
+  - {if: "!book5", text: "Last book: the archive under the Library", at: [-1271, 54, -2466]}
+  - {if: "!shard3", text: "Find the book that is on no shelf.", at: [-1274, 54, -2465]}
   - {if: "!ch3_done", text: "Talk to Isavel in the Library.", at: isavel}
   - {if: "nether !at_dun", text: "Dunmarrow gate: third on your left", at: [-35, 82, 40]}
   - {if: "!at_dun", text: "/warp crossway, then the Waygate: Dunmarrow", at: [-139, 70, 268]}
