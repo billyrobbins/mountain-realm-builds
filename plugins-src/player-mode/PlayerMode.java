@@ -131,7 +131,7 @@ public final class PlayerMode extends JavaPlugin implements Listener {
     // ---------- lifecycle ----------
     @Override public void onLoad() {
         root = getDataFolder().getAbsoluteFile().getParentFile().getParentFile();
-        base = getDataFolder(); base.mkdirs();
+        base = getDataFolder().getAbsoluteFile(); base.mkdirs();
         pending = new File(base, "pending.yml"); phase2 = new File(base, "phase2.yml");
         if (!pending.exists()) return;
         try {
