@@ -1,0 +1,14 @@
+name: RealmCheck
+main: realmcheck.RealmCheck
+version: 1.0.2
+api-version: '1.21'
+softdepend: [LuckPerms, RealmStory, Chronicle, CrownHub, Essentials, WorldGuard]
+description: Read-only health check of the whole realm. Plugins, warps, zones, hub, story spots and the campaign chain, red or green.
+commands:
+  realmcheck:
+    description: Checks that every piece of the realm is in place and connected
+    usage: /realmcheck [last|story|goto|baseline]
+    permission: realmcheck.admin
+permissions:
+  realmcheck.admin:
+    default: op
