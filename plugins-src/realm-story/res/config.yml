@@ -67,6 +67,9 @@ characters:
     skin: burrowfolk_7
     scale: 0.62
     hand: WHEAT
+  # the Hedge Gate: two keepers who warn travellers off the forest (they never say what is in it)
+  wilmot: {name: "Wilmot Gorsey", at: [-2791.5, 69, -2334.5, -59], skin: burrowfolk_4, scale: 0.62, hand: LANTERN}
+  dody: {name: "Old Dody Marlow", at: [-2789.5, 69, -2331.5, 171], skin: burrowfolk_3, scale: 0.62, pose: sit, hand: BREAD}
   barnaby:
     name: "Old Barnaby Hum"
     at: [-2660.5, 69, -2412.5, 0]
@@ -476,6 +479,24 @@ talk:
     - if: "corrie at_crossway"
       any: ["Biscuit came home fat. What did you feed her?"]
     - any: ["Mind her feet.", "Keep to the road. There's a gate in the high hedge past Hedgeholt and Biscuit won't go near it. Sensible animal."]
+  wilmot:
+    - if: "!wilmot"
+      pages: [["That's the Hedge Gate. We keep it shut and we keep it watched. Not to keep you out. To keep that in.", "The road to Crossway runs round the forest. Take the road. The trees don't like to be walked under."]]
+      do: ["flag:wilmot"]
+    - any:
+        - "Folk go in whistling. The ones who come out again don't whistle."
+        - "The paths in there move. I've stood here thirty years and never seen the same one twice."
+        - "I'll open it if you ask. I'm a gatekeeper, not your mother. But I'll not come looking."
+        - "Hear that? No? Exactly. Not a bird in there since before my grandfather."
+  dody:
+    - if: "!dody"
+      pages: [["Don't mind Wilmot. He's never been through it. I have. Once.", "There's something old in there that sleeps by the water, and something older that doesn't sleep at all. One of them was kind to me. I'll not say which."]]
+      do: ["flag:dody"]
+    - any:
+        - "I went in after a lost goat. Came out three days later, well fed, and I still can't tell you where I ate."
+        - "If a tree in there seems to lean your way, don't lean back."
+        - "Some nights there's singing over the hedge. Cheerful sort. That's the part that worries Wilmot."
+        - "The forest way is shorter. That's what everyone says, just before."
   barnaby:
     - if: "!whistle"
       pages:
