@@ -409,8 +409,11 @@ public final class RealmStory extends JavaPlugin implements Listener {
         return "";
     }
     /** Where the player's current goal is (config goal `at:` = [x, y, z] or a character id), or null when it has no one place. */
+    @EventHandler public void onWorldChange(org.bukkit.event.player.PlayerChangedWorldEvent e) { Player p = e.getPlayer(); PD d = pd(p); dropWp(d); d.goal = ""; Bukkit.getScheduler().runTaskLater(this, () -> refresh(p), 2L); }
     private double[] goalPlace(Player p) {
         for (Goal g : goals) if (test(p, g.cond)) {
+            boolean inN = p.getWorld().getEnvironment() == World.Environment.NETHER, forN = g.cond != null && (" " + g.cond + " ").contains(" nether ");
+            if (inN != forN) return null;
             if (g.at instanceof List<?> l && l.size() >= 3) return new double[] { Double.parseDouble(String.valueOf(l.get(0))), Double.parseDouble(String.valueOf(l.get(1))), Double.parseDouble(String.valueOf(l.get(2))) };
             if (g.at != null) { Chr c = chars.get(String.valueOf(g.at)); if (c != null) return new double[] { c.x, c.y, c.z }; }
             return null;
@@ -422,7 +425,8 @@ public final class RealmStory extends JavaPlugin implements Listener {
     private void goalHints() {
         long after = getConfig().getLong("hint-after-seconds", 240) * 1000L; if (after < 0) return; long now = System.currentTimeMillis();
         for (Player p : Bukkit.getOnlinePlayers()) {
-            PD d = pd(p); if (d.bar == null || d.goalAt == null || d.goal.isEmpty() || now - d.goalSince < after || !p.getWorld().getName().equals(worldName)) { dropWp(d); continue; }
+            PD d = pd(p); if (d.bar == null || d.goalAt == null || d.goal.isEmpty() || now - d.goalSince < after || !(p.getWorld().getName().equals(worldName) || p.getWorld().getEnvironment() == World.Environment.NETHER) || (d.wp != null && d.wp.getWorld() != p.getWorld())) { dropWp(d); continue; }
+            if (p.getWorld().getEnvironment() == World.Environment.NETHER) { Location pl = p.getLocation(); double gx = d.goalAt[0] + 0.5, gz = d.goalAt[2] + 0.5; if ((pl.getX() - gx) * (pl.getX() - gx) + (pl.getZ() - gz) * (pl.getZ() - gz) < 96 * 96) for (int i = 0; i < 6; i++) p.spawnParticle(Particle.END_ROD, gx, d.goalAt[1] + 0.5 + i * 0.9, gz, 2, 0.35, 0.3, 0.35, 0.0); }
             if (getConfig().getBoolean("hint-locator", true)) { try { placeWp(p, d); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("locator: " + ex); } } else dropWp(d);
             if (!getConfig().getBoolean("hint-text", true)) continue;
             Location l = p.getLocation(); double dx = d.goalAt[0] - l.getX(), dz = d.goalAt[2] - l.getZ(); int dist = (int) Math.round(Math.sqrt(dx * dx + dz * dz));

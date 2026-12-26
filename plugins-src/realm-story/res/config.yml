@@ -301,33 +301,39 @@ goals:
   - {if: "!went", text: "Open chat and type /warp hollowmere"}
   - {if: "!trial_done", text: "Come home again: type /warp crossway."}
   - {if: "!ch2_done", text: "Talk to Bram again about the map", at: bram}
-  - {if: "nether !at_eld", text: "Walk through the lit gate marked Eldwood"}
+  - {if: "nether !at_eld", text: "Eldwood gate: second on your left", at: [-35, 82, 56]}
   - {if: "!at_eld", text: "Waygate, south-east of the Waystone: Eldwood", at: [-139, 70, 268]}
   - {if: "!isavel", text: "Find Isavel: the Library, north up the valley", at: isavel}
   - {if: "!book5", text: "Follow the books. Each one names the next.", at: isavel}
   - {if: "!shard3", text: "Find the book that is on no shelf.", at: isavel}
   - {if: "!ch3_done", text: "Talk to Isavel in the Library.", at: isavel}
+  - {if: "nether !at_dun", text: "Dunmarrow gate: third on your left", at: [-35, 82, 40]}
   - {if: "!at_dun", text: "Find the lamplighter under the mountain.", at: gritta}
   - {if: "!gritta", text: "Find Gritta: top cart station, south of gate", at: gritta}
   - {if: "!dm5", text: "Take the broken road down. Light the lamps.", at: gritta}
   - {if: "!shard4", text: "Something is waiting on the bridge. Cross it.", at: gritta}
   - {if: "!ch4_done", text: "Talk to Gritta at the top cart station.", at: gritta}
+  - {if: "nether !at_aur", text: "Aurelwood gate: fourth on your left", at: [-35, 82, 32]}
   - {if: "!at_aur", text: "The arrow points to Aurelwood", at: [-3095, 70, 11345]}
   - {if: "!wren", text: "Find Wren: up the great tree, to the north", at: wren}
   - {if: "!shard5", text: "Light every lamp in the great tree", at: wren}
   - {if: "!ch5_done", text: "Talk to Wren, up in the great tree.", at: wren}
+  - {if: "nether !at_wh", text: "Watchhill gate: fifth on your left", at: [-35, 82, 16]}
   - {if: "!at_wh", text: "Follow the river to the two stone kings.", at: [5822, 64, 6338]}
   - {if: "!jory", text: "Find Jory: Kingswatch lookout, uphill south", at: jory}
   - {if: "!shard6", text: "Take Jory's boat over the falls", at: jory}
   - {if: "!ch6_done", text: "Talk to Jory at the Kingswatch lookout.", at: jory}
+  - {if: "nether !at_hi", text: "Highmead gate: sixth on your left", at: [-35, 82, 8]}
   - {if: "!at_hi", text: "Highmead has lit its beacons. Ride there.", at: [13188, 71, 170]}
   - {if: "!rhoswen", text: "Find Rhoswen: Golden Hall door, uphill east", at: rhoswen}
   - {if: "!shard7", text: "Ride the Gauntlet. Bring back the luck.", at: rhoswen}
   - {if: "!ch7_done", text: "Talk to Rhoswen at the Golden Hall.", at: rhoswen}
+  - {if: "nether !at_dw", text: "Deepwall gate: last on your right", at: [3, 82, 8]}
   - {if: "!at_dw", text: "Ask Brannoc at Deepwall about sell-swords", at: brannoc}
   - {if: "!brannoc", text: "Find Brannoc Reed, close to where you arrived", at: brannoc}
   - {if: "!shard8", text: "Win the Deepwall tournament.", at: brannoc}
   - {if: "!ch8_done", text: "Talk to Brannoc.", at: brannoc}
+  - {if: "nether !at_ir", text: "Ironspire gate: fifth on your right", at: [3, 82, 16]}
   - {if: "!at_ir", text: "Find Locke at Ironspire.", at: fennick}
   - {if: "!fennick", text: "Find Locke: Great Forge, below ground, north", at: fennick}
   - {if: "!shard9", text: "Open the seven doors of Ironspire.", at: fennick}
@@ -335,6 +341,7 @@ goals:
   - {if: "!ranger", text: "Look for green marks east of Valcrest"}
   - {if: "!shard10", text: "Follow the green marks. Do not be seen."}
   - {if: "!ch10_done", text: "Talk to Sable.", at: sable}
+  - {if: "nether !at_val", text: "Valcrest gate: third on your right", at: [3, 82, 40]}
   - {if: "!at_val", text: "Warn the Marshal at Valcrest.", at: ione}
   - {if: "!ione", text: "Find the Marshal: Crown hall, top tier, north", at: ione}
   - {if: "!shard11", text: "Hold the gate. Fall back when called.", at: ione}
