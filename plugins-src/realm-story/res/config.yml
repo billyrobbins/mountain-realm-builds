@@ -232,7 +232,7 @@ items:
   bn_gate: {material: WHITE_BANNER, name: "Gatekeeper's Banner", lore: ["Earned, not bought."], loose: true, patterns: ["YELLOW stripe_left", "YELLOW stripe_right", "YELLOW stripe_top"]}
   bn_arena: {material: RED_BANNER, name: "Arena Banner", lore: ["Earned, not bought."], loose: true, patterns: ["BLACK cross", "YELLOW border"]}
 
-# where a player's compass needle points: the gate of the next capital in their story. First match wins.
+# old compass list: only used when no rumours are set below (the locator dot guides the campaign now).
 compass:
   - {if: "shard13", at: [7016, 133, 8770]}
   - {if: "shard12", at: [9654, 88, 8900]}
@@ -370,7 +370,7 @@ talk:
       pages: [["Lost it? It turned up in the drawer again. Don't ask."]]
       do: ["give:compass"]
     - if: "sent !compass_given !has:compass"
-      pages: [["And take this. It was in the drawer too. It doesn't point north. I don't know what it points at."]]
+      pages: [["And take this. It was in the drawer too. It doesn't point north. Near as I can tell it points at things you've been told about and haven't found. Gossip with a needle.", "Tell it nothing and it just spins. Like most of Hollowmere."]]
       do: ["give:compass", "flag:compass_given"]
     - if: "!met"
       pages:
@@ -773,6 +773,7 @@ talk:
         - "Beds upstairs, stew downstairs, gossip free."
         - "Heard this one over the bar: Tuck Farrow's down on the lake jetty again, daring people to beat a time he won't tell them."
         - "Heard this one over the bar: old Nan Reedy at the pond past Hollowmere keeps a list of fish nobody's caught. She's waiting for someone to cross one off."
+        - "Heard this one over the bar: there are old mounds off the road to Hollowmere where the grass won't grow. There's a blade buried in one, and something buried on top of it."
         - "Heard this one over the bar: there's a market under the mountain at Kingsfell where a diamond goes further than it does here. Durra won't thank me for saying so."
         - "Heard this one over the bar: the round doors in Hollowmere are selling again. A door of your own, and you wake up there instead of in a ditch."
         - "Heard this one over the bar: out at Highmead they ride at a line of straw monsters with bows, for a place on a board. The Riders' Gauntlet, they call it. Sounds like a good way to fall off a horse."
@@ -1038,6 +1039,7 @@ record-titles:
   - {id: "fast_{key}", name: "Fastest on {title}", each: "RealmRaces/config.yml:courses", file: "RealmRaces/records.yml", path: "best.{key}", field: "ms", lowest: true}
 
 watch:
+  - {file: "OldWillow/records.yml", path: "players.{uuid}.relic", flag: willow_relic}
   # honours: what the games record, turned into flags the titles read
   - {file: "DunmarrowTrials/records.yml", path: "players.{uuid}.done", min: 6, flag: dm6}
   - {file: "DunmarrowTrials/records.yml", path: "players.{uuid}.done", min: 7, flag: dm7}
@@ -1094,6 +1096,8 @@ watch:
 
 # flags set from outside with `quest flag <player> <flag>` (other plugins' finish commands) run these once
 on-flag:
+  # the willow keeps its own record, so its relic counts as a first relic too
+  willow_relic: {do: ["flag:relic1"]}
   # admin help: `quest flag <player> givepony` brings the lent pony to where the player stands
   givepony: {do: ["pony", "flag:pony_out", "unflag:givepony", "tell:Biscuit trots up the road behind you, looking pleased with herself."]}
   # the first relic a player holds, from anywhere (set by first-relic-flag)
@@ -1170,6 +1174,13 @@ asides:
   dusk1: {line: "On clear nights you can see the mountain burning. We don't look. The Three look. They never stop looking."}
   dusk2: {line: "They say there's a harbour in the far west with white ships, waiting for something to be over. I'd like to see anything white."}
   bram-camp: {line: "I've drawn the thirteenth mark at last. Do you know what's past it on every old map? Nothing. They just stopped drawing.", if: "shard12"}
+# the rumour compass: a line that holds one of the "hear" parts tunes the needle to that place until "found" is true.
+# The needle seeks the nearest place heard of and not found; with none it turns idly. Veilfall is never listed.
+rumour-line: "Your compass stirs."
+rumours:
+  - {id: willow, at: [-2902, 64, -2398], found: "willow_relic", hear: ["a willow in the old forest bigger than my house"]}
+  - {id: cottage, at: [-2660, 69, -2412], found: "whistle", hear: ["heard singing in that forest", "sends for my honey cakes by carter", "something old in there that sleeps by the water"]}
+  - {id: barrows, at: [-3260, 66, -2205], found: "relic:barrowblade", hear: ["old mounds off the road to Hollowmere"]}
 # flag set the moment a player holds their first relic (see on-flag)
 first-relic-flag: relic1
 # sparkles over a story character who has something new to say to you (only you see them); empty = off

@@ -212,6 +212,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
                 int need = Integer.parseInt(t.substring(9)); v = rs != null && hr != null && !rs.getKeys(false).isEmpty();
                 if (v) for (String r : rs.getKeys(false)) if (hr.getInt("archery.lit." + r + "." + p.getUniqueId() + ".score", 0) < need) { v = false; break; }
             }
+            else if (t.startsWith("relic:")) v = hasRelic(p, t.substring(6));
             else if (t.equals("nether")) v = p.getWorld().getEnvironment() == World.Environment.NETHER;
             else if (t.equals("relics:half")) { int[] rc = chronCount(p, false); v = rc[1] > 0 && rc[0] * 2 >= rc[1]; }
             else if (t.equals("relics:all")) { int[] rc = chronCount(p, false); v = rc[1] > 0 && rc[0] >= rc[1]; }
@@ -294,8 +295,49 @@ public final class RealmStory extends JavaPlugin implements Listener {
         p.sendMessage(Component.text(text, NamedTextColor.YELLOW, TextDecoration.ITALIC));
         p.sendMessage(Component.empty());
     }
+    @SuppressWarnings("unchecked")
+    private boolean hasRelic(Player p, String id) {
+        org.bukkit.plugin.Plugin ch = Bukkit.getPluginManager().getPlugin("Chronicle"); if (ch == null) return false;
+        try {
+            java.lang.reflect.Method list = ch.getClass().getDeclaredMethod("cfgList", String.class); list.setAccessible(true);
+            java.lang.reflect.Method has = ch.getClass().getDeclaredMethod("relicFound", UUID.class, Map.class); has.setAccessible(true);
+            for (Map<String, Object> m : (List<Map<String, Object>>) list.invoke(ch, "relics")) if (id.equals(String.valueOf(m.get("id")))) return (Boolean) has.invoke(ch, p.getUniqueId(), m);
+        } catch (Throwable ex) { /* Chronicle changed or missing */ }
+        return false;
+    }
+    /** rumours: [{id, at: [x,y,z], found: cond, hear: [parts of lines]}]. A line that holds one of the parts tunes the compass to that place. */
+    private void hear(Player p, String line) {
+        for (Map<?, ?> m : getConfig().getMapList("rumours")) {
+            String id = str(m.get("id")); if (id == null || !(m.get("hear") instanceof List<?> hs)) continue;
+            PD d = pd(p); if (d.flags.contains("heard_" + id)) continue;
+            for (Object h : hs) if (line.contains(String.valueOf(h))) {
+                if (test(p, str(m.get("found")))) break;
+                d.flags.add("heard_" + id); d.dirty = true;
+                String st = getConfig().getString("rumour-line", "Your compass stirs.");
+                Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline()) { p.sendActionBar(Component.text(st, NamedTextColor.AQUA)); p.playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.7f, 1.4f); } }, 30L);
+                break;
+            }
+        }
+    }
+    private int spin = 0;
+    /** The rumour compass: the needle seeks the nearest place the player has heard of and not found; with none it turns idly. */
+    private void rumourCompass() {
+        List<Map<?, ?>> rs = getConfig().getMapList("rumours"); if (rs.isEmpty()) return; spin++;
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (!p.getWorld().getName().equals(worldName)) continue; PD d = pd(p); Location l = p.getLocation(); double best = Double.MAX_VALUE; Location to = null;
+            for (Map<?, ?> m : rs) {
+                String id = str(m.get("id")); if (id == null || !d.flags.contains("heard_" + id) || !(m.get("at") instanceof List<?> at) || at.size() < 3) continue;
+                if (spin % 10 == 0 && test(p, str(m.get("found")))) { d.flags.remove("heard_" + id); d.flags.add("found_r_" + id); d.dirty = true; continue; }
+                double dx = num(at.get(0)) - l.getX(), dz = num(at.get(2)) - l.getZ(), q = dx * dx + dz * dz;
+                if (q < best) { best = q; to = new Location(p.getWorld(), num(at.get(0)), num(at.get(1)), num(at.get(2))); }
+            }
+            if (to == null) { double a = (spin % 8) / 8.0 * Math.PI * 2; to = l.clone().add(Math.cos(a) * 200, 0, Math.sin(a) * 200); }
+            p.setCompassTarget(to);
+        }
+    }
     private void speak(Player p, Chr c, String line) {
         Component msg = Component.text(c.name, NamedTextColor.GOLD).append(Component.text(": ", NamedTextColor.GRAY)).append(Component.text(line, NamedTextColor.WHITE));
+        try { hear(p, line); } catch (Throwable ignored) { }
         Set<Player> to = new LinkedHashSet<>(); to.add(p);
         World w = p.getWorld(); if (w.getName().equals(worldName)) { Location l = new Location(w, c.x, c.y, c.z); for (Player o : w.getPlayers()) if (o.getLocation().distanceSquared(l) <= talkRange * talkRange) to.add(o); }
         for (Player o : to) o.sendMessage(msg);
@@ -483,10 +525,10 @@ public final class RealmStory extends JavaPlugin implements Listener {
     private void refresh(Player p) {
         if (!p.isOnline()) return;
         PD d = pd(p); String g = goalOf(p); boolean last = g.startsWith("\u0001"); if (last) g = g.substring(1);
-        for (Map<?, ?> m : getConfig().getMapList("compass")) if (test(p, str(m.get("if"))) && m.get("at") instanceof List<?> at && at.size() >= 3 && p.getWorld().getName().equals(worldName)) {
+        if (getConfig().getMapList("rumours").isEmpty()) for (Map<?, ?> m : getConfig().getMapList("compass")) if (test(p, str(m.get("if"))) && m.get("at") instanceof List<?> at && at.size() >= 3 && p.getWorld().getName().equals(worldName)) {
             p.setCompassTarget(new Location(p.getWorld(), num(at.get(0)), num(at.get(1)), num(at.get(2)))); break;
         }
-        if (getConfig().getBoolean("compass-follows-goal", true) && p.getWorld().getName().equals(worldName)) { double[] ga = goalPlace(p); if (ga != null) p.setCompassTarget(new Location(p.getWorld(), ga[0], ga[1], ga[2])); }
+        if (getConfig().getMapList("rumours").isEmpty() && getConfig().getBoolean("compass-follows-goal", true) && p.getWorld().getName().equals(worldName)) { double[] ga = goalPlace(p); if (ga != null) p.setCompassTarget(new Location(p.getWorld(), ga[0], ga[1], ga[2])); }
         if (g.equals(d.goal) && d.bar != null) return;
         boolean changed = !g.equals(d.goal) && !d.goal.isEmpty(); d.goal = g;
         d.goalSince = System.currentTimeMillis(); d.goalAt = goalPlace(p); dropWp(d);
@@ -714,6 +756,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         if (tickN % 4 == 0) { try { hideNames(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("names: " + ex); } }
         lookNames();
         if (tickN % 20 == 7) { try { String rf = getConfig().getString("first-relic-flag", ""); if (!rf.isEmpty()) for (Player p : Bukkit.getOnlinePlayers()) if (!pd(p).flags.contains(rf) && chronCount(p, false)[0] > 0) setFlag(p, rf); } catch (Throwable ex) { if (tickN % 1200 == 7) getLogger().warning("relic: " + ex); } }
+        try { rumourCompass(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("compass: " + ex); }
         try { ferries(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("ferry: " + ex); }
         if (tickN % 4 == 0) { try { stall(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("stall: " + ex); } }
         if (tickN % 10 == 0) { try { moorings(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("moor: " + ex); } }
