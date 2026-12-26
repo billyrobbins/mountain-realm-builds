@@ -469,11 +469,6 @@ public final class RealmStory extends JavaPlugin implements Listener {
         for (Player p : Bukkit.getOnlinePlayers()) {
             PD d = pd(p); if (d.bar == null || d.goalAt == null || d.goal.isEmpty() || now - d.goalSince < after || !(p.getWorld().getName().equals(worldName) || p.getWorld().getEnvironment() == World.Environment.NETHER) || (d.wp != null && d.wp.getWorld() != p.getWorld())) { dropWp(d); continue; }
             if (p.getWorld().getEnvironment() == World.Environment.NETHER) { Location pl = p.getLocation(); double gx = d.goalAt[0] + 0.5, gz = d.goalAt[2] + 0.5; if ((pl.getX() - gx) * (pl.getX() - gx) + (pl.getZ() - gz) * (pl.getZ() - gz) < 96 * 96) for (int i = 0; i < 6; i++) p.spawnParticle(Particle.END_ROD, gx, d.goalAt[1] + 0.5 + i * 0.9, gz, 2, 0.35, 0.3, 0.35, 0.0); }
-            if (getConfig().getBoolean("hint-turn", true)) { // the locator bar only shows a dot that lies ahead of the player: say so when it lies to the side or behind
-                Location tl = p.getLocation(); double tx = d.goalAt[0] + 0.5 - tl.getX(), tz = d.goalAt[2] + 0.5 - tl.getZ();
-                if (tx * tx + tz * tz > 36) { double bearing = Math.toDegrees(Math.atan2(-tx, tz)), diff = ((bearing - tl.getYaw()) % 360 + 540) % 360 - 180; Long lastT = turnAt.get(p.getUniqueId());
-                    if (Math.abs(diff) > 60 && (lastT == null || now - lastT > 6000L)) { turnAt.put(p.getUniqueId(), now); p.sendActionBar(Component.text(Math.abs(diff) > 120 ? "Your goal is behind you." : diff > 0 ? "Your goal is to your right." : "Your goal is to your left.", NamedTextColor.YELLOW)); } }
-            }
             if (getConfig().getBoolean("hint-locator", true)) { try { placeWp(p, d); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("locator: " + ex); } } else dropWp(d);
             if (!getConfig().getBoolean("hint-text", true)) continue;
             Location l = p.getLocation(); double dx = d.goalAt[0] - l.getX(), dz = d.goalAt[2] - l.getZ(); int dist = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
@@ -583,7 +578,6 @@ public final class RealmStory extends JavaPlugin implements Listener {
     private Chr chrOf(Entity e) { if (e == null) return null; String id = e.getPersistentDataContainer().get(KEY, PersistentDataType.STRING); return id == null ? null : chars.get(id); }
 
     private int tickN = 0;
-    private final Map<UUID, Long> turnAt = new HashMap<>();
     private final Map<String, Long> watchMod = new HashMap<>();
     private final Map<String, YamlConfiguration> watchYml = new HashMap<>();
     /** Another plugin's yml file, re-read only when it changes. */
