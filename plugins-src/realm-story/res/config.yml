@@ -281,6 +281,7 @@ goals:
   - {if: "!key_shown", text: "Go back to Tam on the jetty at the mere, south-east of the green.", at: tam}
   - {if: "!drawer_open", text: "Go back to Tansy at the post room, at the north-east corner of the green.", at: tansy}
   - {if: "!shard1", text: "Search the dead-letter drawer.", at: [-4291, 65, -2666]}
+  - {if: "!at_crossway !hamlet !slept !corrie", text: "Take the east road to the hamlet by the lake. A bed at the inn and a pony for the long road are waiting there.", at: corrie}
   - {if: "!at_crossway slept !corrie", text: "Ask at the hamlet stable about the road east.", at: corrie}
   - {if: "!at_crossway hamlet !slept", text: "Take the parcel and the map to Bram at Crossway. It is a long road. Sleep before the forest."}
   - {if: "!at_crossway", text: "Take the parcel and the map to Bram at Crossway."}
