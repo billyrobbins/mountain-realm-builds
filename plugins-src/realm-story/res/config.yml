@@ -368,7 +368,7 @@ talk:
     - if: "met !drawer_open"
       pages: [["Start with Old Ned. He's on the bench by the well, out on the green."]]
     - if: "sent !at_crossway"
-      pages: [["Old Bram at Crossway draws maps. He'll know. The parcel's for him anyway. East road, follow the river. Take Tam's boat for the lake."]]
+      pages: [["Old Bram at Crossway draws maps. He'll know. The parcel's for him anyway. East road, follow the river. It's a long way, so stop at the hamlet by the lake. There's a bed at the inn, and Corrie at the stable will lend you a pony."]]
     - if: "at_crossway"
       any: ["Still here? The post doesn't walk itself. Well. Some of it does, lately.", "If you find anything else in that drawer, I don't want to know."]
   dunstan:
@@ -820,7 +820,7 @@ containers:
           - "wait:70"
           - "say:tansy:Well, that's not post. I've never seen that. Is that silver?"
           - "wait:70"
-          - "say:tansy:Old Bram at Crossway draws maps. He'll know. The parcel's for him anyway. East road, follow the river. Take Tam's boat for the lake."
+          - "say:tansy:Old Bram at Crossway draws maps. He'll know. The parcel's for him anyway. East road, follow the river. It's a long way, so stop at the hamlet by the lake. There's a bed at the inn, and Corrie at the stable will lend you a pony."
           - "wait:80"
           - "say:tansy:And take this. It was in the drawer too. It doesn't point north. I don't know what it points at."
           - "giveifnone:compass"
