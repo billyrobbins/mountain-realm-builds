@@ -385,7 +385,7 @@ talk:
       do: ["flag:w_pin"]
     - if: "!ret_scoop"
       any: ["Mind the wheel. It doesn't mind you."]
-    - any: ["Scoop's on its hook. I check it twice a day now."]
+    - any: ["Scoop's on its hook. I check it twice a day now.", "My grandfather took the forest way to Crossway once. Got there a day late and never would say why."]
   ned:
     - if: "!met"
       any: ["Is that you, Posy? No? Well, sit anyway."]
@@ -395,7 +395,7 @@ talk:
     - if: "!ret_specs"
       pages: [["My spectacles. I had them on at Marn's counter this morning, buying a bun. After that, the village went soft.", "Ask Marn. The bakery, off the north-west corner of the green."]]
       do: ["flag:o_specs"]
-    - any: ["I can see the hill again. It's still there. Good."]
+    - any: ["I can see the hill again. It's still there. Good.", "There's a willow in the old forest bigger than my house. I saw it as a boy. I'd swear it saw me first."]
   posy:
     - if: "!met"
       any: ["Slow hands near the hives."]
@@ -428,7 +428,7 @@ talk:
     - if: "key_shown !mat:OAK_BOAT"
       any: ["Going east? Here, a boat for your pack. You'll want it for the lake. Bring it back with a story."]
       do: ["giveifnone:OAK_BOAT"]
-    - any: ["Keep the boat as long as you like. Bring it back with a story."]
+    - any: ["Keep the boat as long as you like. Bring it back with a story.", "The stream past the lake comes out of the old forest. Fish from up there taste like rain. Don't ask how I know."]
   marn:
     - if: "!met"
       any: ["Hot trays. Don't lean."]
@@ -454,14 +454,14 @@ talk:
     - if: "diamond_given !spent"
       pages: [["One diamond. That's all the money there is in this realm. Nine make a block. Go and spend it on the green."]]
     - if: "spent"
-      any: ["Come back hungry. Not in here, mind. Nobody's hungry in here."]
+      any: ["Come back hungry. Not in here, mind. Nobody's hungry in here.", "Somebody deep in the old forest sends for my honey cakes by carter. Pays in river flowers. Never once come in himself."]
   innkeep:
     - if: "sent !slept !at_crossway"
       pages: [["You'll be Tansy's runner. She sent word ahead.", "Bed's upstairs. Take any that's empty. Day or night, nobody here minds a traveller sleeping.", "When you're up, see Corrie at the stable. Out the door and east along the road, past the last houses, on your right. It's a long road to Crossway and you'll not want to walk it."]]
       do: ["flag:inn"]
     - if: "slept !corrie !at_crossway"
       pages: [["Sleep well? You look like you didn't. Corrie's at the stable. East along the road, past the last houses, on your right. Tell her Hob sent you."]]
-    - any: ["Mind the step.", "Stew's on. It's always on."]
+    - any: ["Mind the step.", "Stew's on. It's always on.", "Some young fools cut through the old forest past Hedgeholt. Quicker, if it lets you out.", "A carter swore he heard singing in that forest. He'd had four of my ales. Still."]
   corrie:
     - if: "sent !slept !at_crossway"
       pages: [["For Crossway? You'll want a pony for that road. Sleep first, at the inn back down the road. I don't lend to tired riders."]]
@@ -475,7 +475,7 @@ talk:
       do: ["pony", "flag:pony_out"]
     - if: "corrie at_crossway"
       any: ["Biscuit came home fat. What did you feed her?"]
-    - any: ["Mind her feet."]
+    - any: ["Mind her feet.", "Keep to the road. There's a gate in the high hedge past Hedgeholt and Biscuit won't go near it. Sensible animal."]
   barnaby:
     - if: "!whistle"
       pages:
