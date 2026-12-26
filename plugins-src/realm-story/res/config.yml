@@ -301,6 +301,7 @@ goals:
   - {if: "!went", text: "Open chat and type /warp hollowmere"}
   - {if: "!trial_done", text: "Come home again: type /warp crossway."}
   - {if: "!to_kingsfell", text: "Talk to Bram.", at: bram}
+  - {if: "nether !found_kingsfell !purse", text: "Far end of the hall: boat down the lit lane"}
   - {if: "!found_kingsfell !purse", text: "Take the Waygate, south-east of the Waystone", at: [-139, 70, 268]}
   - {if: "!purse", text: "Find Durra, the market master of Kingsfell", at: durra}
   - {if: "!ch2_done", text: "Warp back to Crossway."}
@@ -817,11 +818,12 @@ talk:
     - if: "shard2 !to_kingsfell"
       pages:
         - ["Thirteen marks. You've two. The rest are out there, and I doubt anyone remembers where."]
-        - ["You'll want coin. The Waygate stands south-east of this square, a short walk. Step through it and take the lit lane to Kingsfell."]
+        - ["You'll want coin. The Waygate stands south-east of this square, a short walk. Step through into the hall of gates."]
+        - ["Ignore the side gates. Walk to the far end of the hall and take a boat down the lit lane. That one goes to Kingsfell."]
         - ["Find Durra Stonepurse in the market there, and tell her I sent you."]
       do: ["flag:to_kingsfell"]
     - if: "to_kingsfell !purse"
-      pages: [["Still here? South-east of this square, the Waygate. Through it, the lit lane to Kingsfell, then Durra in the market. She's expecting you."]]
+      pages: [["Still here? South-east of this square, the Waygate. Through it, the boat lane at the far end of the hall, then Durra in the Kingsfell market. She's expecting you."]]
     - if: "purse !ch2_done"
       pages:
         - ["'Where the water keeps the books.' That's Eldwood. Ask for the loremaster. The gate's lit for you now."]

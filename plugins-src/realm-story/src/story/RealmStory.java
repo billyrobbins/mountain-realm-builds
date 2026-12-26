@@ -212,6 +212,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
                 int need = Integer.parseInt(t.substring(9)); v = rs != null && hr != null && !rs.getKeys(false).isEmpty();
                 if (v) for (String r : rs.getKeys(false)) if (hr.getInt("archery.lit." + r + "." + p.getUniqueId() + ".score", 0) < need) { v = false; break; }
             }
+            else if (t.equals("nether")) v = p.getWorld().getEnvironment() == World.Environment.NETHER;
             else if (t.equals("relics:half")) { int[] rc = chronCount(p, false); v = rc[1] > 0 && rc[0] * 2 >= rc[1]; }
             else if (t.equals("relics:all")) { int[] rc = chronCount(p, false); v = rc[1] > 0 && rc[0] >= rc[1]; }
             else v = d.flags.contains(t);
