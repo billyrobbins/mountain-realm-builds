@@ -44,7 +44,7 @@ public final class RealmRaces extends JavaPlugin implements Listener {
     final class Racer {
         final UUID id; final String name; Entity mount;
         Location prev; long boostUntil; final Map<Integer, Long> cd = new HashMap<>(); int gateMask;
-        int next = 0, lap = 1; Location last; long finishMs = -1; double penalty = 0;
+        int snaps = 0; int next = 0, lap = 1; Location last; long finishMs = -1; double penalty = 0;
         Racer(Player p) { id = p.getUniqueId(); name = p.getName(); }
     }
 
@@ -176,6 +176,7 @@ public final class RealmRaces extends JavaPlugin implements Listener {
                 if (l.getX() >= d[0] && l.getX() < d[3] && l.getY() >= d[1] - 1 && l.getY() < d[4] && l.getZ() >= d[2] && l.getZ() < d[5]) { hit = c; mode = (int) d[6]; }
             if (hit == null) { padLatch.remove(u); continue; }
             if (padLatch.contains(u)) continue;
+            if (!p.isSneaking()) { if (tickNo % 40 == 0 && !byPlayer.containsKey(u)) p.sendActionBar(ChatColor.YELLOW + "Crouch (sneak) on the pad to start " + hit.title); continue; }
             padLatch.add(u);
             if (byPlayer.containsKey(u) || p.getVehicle() != null) continue;
             join(p, hit.id, mode == 1);
@@ -314,9 +315,10 @@ public final class RealmRaces extends JavaPlugin implements Listener {
             long el = now - r.startMs + (long) (rc.penalty * 1000);
             if (el > maxMs) { fail(r, rc, p, "Out of time."); continue; }
             anyLeft = true;
+            if (rc.mount != null && rc.mount.getPassengers().contains(p)) rc.snaps = 0;
             // keep rider on the mount
             if (rc.mount == null || !rc.mount.isValid() || rc.mount.isDead()) { mountUp(r.c, rc, p, rc.last); rc.penalty += 3; }
-            else if (!rc.mount.getPassengers().contains(p) && tickNo % 10 == 0) { snapBack(r, rc, p, 3); }
+            else if (!rc.mount.getPassengers().contains(p)) { if (tickNo % 10 == 0) { if (++rc.snaps >= 4) { fail(r, rc, p, "You lost your mount."); continue; } snapBack(r, rc, p, 3); } }
             else if (p.getLocation().getY() < r.c.sy - 40) { snapBack(r, rc, p, getConfig().getDouble("reset-penalty-seconds", 5)); }
             double[] cp = r.c.cps.get(rc.next);
             Location pl = p.getLocation();
@@ -404,8 +406,11 @@ public final class RealmRaces extends JavaPlugin implements Listener {
     void snapBack(Run r, Racer rc, Player p, double pen) {
         rc.penalty += pen;
         Location at = rc.last;
-        if (rc.mount != null) { rc.mount.eject(); rc.mount.teleport(at); }
-        p.teleport(at, PlayerTeleportEvent.TeleportCause.PLUGIN);
+        internalTp = true;
+        try {
+            if (rc.mount != null) { rc.mount.eject(); rc.mount.teleport(at); }
+            p.teleport(at, PlayerTeleportEvent.TeleportCause.PLUGIN);
+        } finally { internalTp = false; }
         final Entity m = rc.mount;
         Bukkit.getScheduler().runTaskLater(this, () -> { if (m != null && m.isValid() && p.isOnline()) m.addPassenger(p); }, 2);
         p.sendMessage(P + "Back to your last checkpoint (+" + (int) pen + "s).");
@@ -414,8 +419,11 @@ public final class RealmRaces extends JavaPlugin implements Listener {
     void fail(Run r, Racer rc, Player p, String why) {
         rc.finishMs = Long.MAX_VALUE / 4;
         p.sendMessage(P + ChatColor.RED + why + " Run over.");
-        if (rc.mount != null) { rc.mount.eject(); rc.mount.remove(); }
-        p.teleport(exitLoc(r.c), PlayerTeleportEvent.TeleportCause.PLUGIN);
+        internalTp = true;
+        try {
+            if (rc.mount != null) { rc.mount.eject(); rc.mount.remove(); }
+            p.teleport(exitLoc(r.c), PlayerTeleportEvent.TeleportCause.PLUGIN);
+        } finally { internalTp = false; }
     }
 
     void finish(Run r, Racer rc, Player p, long ms) {
@@ -517,7 +525,9 @@ public final class RealmRaces extends JavaPlugin implements Listener {
         if (rc != null && rc.mount != null) { rc.mount.eject(); rc.mount.remove(); }
         if (r.racers.isEmpty()) runs.remove(r);
     }
+    boolean internalTp = false;
     @EventHandler public void onTp(PlayerTeleportEvent e) {
+        if (internalTp) return;
         if (!byPlayer.containsKey(e.getPlayer().getUniqueId())) return;
         PlayerTeleportEvent.TeleportCause c = e.getCause();
         if (c == PlayerTeleportEvent.TeleportCause.PLUGIN || c == PlayerTeleportEvent.TeleportCause.UNKNOWN) return;
