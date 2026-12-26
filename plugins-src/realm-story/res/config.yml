@@ -1075,6 +1075,8 @@ watch:
 
 # flags set from outside with `quest flag <player> <flag>` (other plugins' finish commands) run these once
 on-flag:
+  # admin help: `quest flag <player> givepony` brings the lent pony to where the player stands
+  givepony: {do: ["pony", "flag:pony_out", "unflag:givepony", "tell:Biscuit trots up the road behind you, looking pleased with herself."]}
   # the first relic a player holds, from anywhere (set by first-relic-flag)
   relic1: {do: ["wait:80", "tell:You have found a relic. Old things like it are hidden all over the realm, and nobody will point the way.", "wait:80", "tell:Type /chronicle to see the relics you hold and how many are still out there.", "wait:80", "tell:A relic can be set on a Relic Stand, for anyone who visits to see."]}
   # chapter 13: AshmarRaid runs `quest flag <player> shard13` when the crown is broken
