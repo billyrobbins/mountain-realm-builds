@@ -94,7 +94,7 @@ public final class StoryWalk {
         for (String fl : ext) { if (settable.contains(fl)) continue; Rule r = new Rule(); r.key = "outside:" + fl; r.external = true;
             r.label = external.containsKey(fl) ? "win the game (" + external.get(fl) + " reports " + fl + ")" : "an outside game reports " + fl;
             String oc = of == null ? null : of.getString(fl + ".if"); r.cond = ((oc == null ? "" : oc + " ") + "!" + fl).trim(); r.acts.add("flag:" + fl); if (of != null) r.acts.addAll(of.getStringList(fl + ".do"));
-            simple.add(r); allRules.add(r); if (!external.containsKey(fl)) add(FAIL, "The story waits for \"" + fl + "\" from a game, but no installed plugin is set to report it (quest flag <player> " + fl + ")."); }
+            simple.add(r); allRules.add(r); if (!external.containsKey(fl) && usedPos.contains(fl)) add(FAIL, "The story waits for \"" + fl + "\" from a game, but no installed plugin is set to report it (quest flag <player> " + fl + ")."); }
         collectSettable();
     }
     private static String negate(String cond) { String[] t = cond.trim().split("\\s+"); return t.length == 1 ? (t[0].startsWith("!") ? t[0].substring(1) : "!" + t[0]) : ""; }
@@ -133,7 +133,7 @@ public final class StoryWalk {
     /** Could this condition hold at some moment? Only the things it needs are looked at, not the things it forbids. */
     private boolean possible(String cond, Set<String> flags, Set<String> items, Set<String> counters) {
         if (cond == null || cond.isBlank()) return true;
-        for (String t : cond.trim().split("\\s+")) { if (t.startsWith("!") || t.startsWith("mat:") || t.startsWith("newday:")) continue;
+        for (String t : cond.trim().split("\\s+")) { if (t.startsWith("!") || t.startsWith("mat:") || t.startsWith("newday:") || t.equals("nether")) continue;
             if (t.startsWith("has:")) { if (!items.contains(t.substring(4).split("\\*")[0])) return false; }
             else if (t.startsWith("n:")) { String e = t.substring(2); if (e.contains("<")) continue; String name = e.split(">=|=")[0]; if (!counters.contains(name)) return false; }
             else if (!flags.contains(t)) return false; }
@@ -289,7 +289,7 @@ public final class StoryWalk {
         if (reachedEnd && reachedChapter >= manifest.size()) add(OK, "A new player can get from the first step to the end of chapter " + reachedChapter + ".");
         else add(reachedChapter >= manifest.size() ? WARN : OK, "The story as installed carries a new player through chapter " + reachedChapter + " of " + manifest.size() + ". It stops at the goal: \"" + lastGoal + "\"");
     }
-    private void scanCond(String cond) { if (cond == null) return; for (String t : cond.trim().split("\\s+")) { if (t.isEmpty() || t.startsWith("!")) continue; if (t.contains(":")) { if (t.startsWith("has:")) checkItem(t.substring(4).split("\\*")[0], cond); continue; } usedPos.add(t); } }
+    private void scanCond(String cond) { if (cond == null) return; for (String t : cond.trim().split("\\s+")) { if (t.isEmpty() || t.startsWith("!") || t.equals("nether")) continue;   // "nether" = the plugin's own word for being in the Nether if (t.contains(":")) { if (t.startsWith("has:")) checkItem(t.substring(4).split("\\*")[0], cond); continue; } usedPos.add(t); } }
 
     /** Flags and console commands a player would have collected by the time `flag` is set (for the test jump). */
     public List<String> flagsUpTo(String flag) { List<String> r = new ArrayList<>(); Integer st = flagStep.get(flag); if (st == null) return r; for (String f : flagOrder) if (flagStep.get(f) <= st) r.add(f); return r; }
