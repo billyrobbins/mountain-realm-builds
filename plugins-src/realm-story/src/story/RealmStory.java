@@ -707,6 +707,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         holdEffects();
         if (tickN % 4 == 0) { try { hideNames(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("names: " + ex); } }
         lookNames();
+        if (tickN % 20 == 7) { try { String rf = getConfig().getString("first-relic-flag", ""); if (!rf.isEmpty()) for (Player p : Bukkit.getOnlinePlayers()) if (!pd(p).flags.contains(rf) && chronCount(p, false)[0] > 0) setFlag(p, rf); } catch (Throwable ex) { if (tickN % 1200 == 7) getLogger().warning("relic: " + ex); } }
         try { ferries(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("ferry: " + ex); }
         if (tickN % 4 == 0) { try { stall(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("stall: " + ex); } }
         if (tickN % 10 == 0) { try { moorings(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("moor: " + ex); } }

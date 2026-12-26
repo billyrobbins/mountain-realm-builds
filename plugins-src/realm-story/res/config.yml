@@ -481,8 +481,9 @@ talk:
       pages:
         - ["Hush now, hear it? The wood's in tune today. Old Hum keeps it humming, and the humming keeps the way."]
         - ["Sit, sit. Boots off. The floor's older than your king and it has opinions."]
-        - ["It doesn't work. That's why I like it."]
-      do: ["flag:whistle", "cmd:chronicle admin relic {player} whistle", "sound:ENTITY_PLAYER_LEVELUP"]
+        - ["Root goes down and reed grows tall, river hums beneath it all.", "Hum it low and hum it long, the wood won't keep you from a song."]
+        - ["Well? It's a two-person tune. I've only the one of me."]
+      do: ["choice:hum"]
     - if: "slept !shadow"
       pages: [["Your shadow's at my hedge again. He never will come in. He used to like the cakes."]]
       do: ["flag:shadow"]
@@ -1049,6 +1050,8 @@ watch:
 
 # flags set from outside with `quest flag <player> <flag>` (other plugins' finish commands) run these once
 on-flag:
+  # the first relic a player holds, from anywhere (set by first-relic-flag)
+  relic1: {do: ["wait:80", "tell:You have found a relic. Old things like it are hidden all over the realm, and nobody will point the way.", "wait:80", "tell:Type /chronicle to see the relics you hold and how many are still out there.", "wait:80", "tell:A relic can be set on a Relic Stand, for anyone who visits to see."]}
   # chapter 13: AshmarRaid runs `quest flag <player> shard13` when the crown is broken
   shard13: {do: ["wait:100", "telling:ashmar"]}
   luck:
@@ -1057,6 +1060,16 @@ on-flag:
 
 # clickable choices in chat
 choices:
+  hum:
+    seconds: 30
+    default: listen
+    options:
+      hum:
+        text: "Hum along"
+        do: ["say:barnaby:There! Flat as a millpond, and the wood liked it anyway.", "wait:60", "say:barnaby:Take this for the tune. It doesn't work. That's why I like it.", "flag:whistle", "cmd:chronicle admin relic {player} whistle", "sound:ENTITY_PLAYER_LEVELUP"]
+      listen:
+        text: "Just listen"
+        do: ["say:barnaby:A listener! Rarer than a singer, and better company.", "wait:60", "say:barnaby:Take this for stopping by. It doesn't work. That's why I like it.", "flag:whistle", "cmd:chronicle admin relic {player} whistle", "sound:ENTITY_PLAYER_LEVELUP"]
   pool:
     seconds: 30
     default: shoot
@@ -1111,6 +1124,8 @@ asides:
   dusk1: {line: "On clear nights you can see the mountain burning. We don't look. The Three look. They never stop looking."}
   dusk2: {line: "They say there's a harbour in the far west with white ships, waiting for something to be over. I'd like to see anything white."}
   bram-camp: {line: "I've drawn the thirteenth mark at last. Do you know what's past it on every old map? Nothing. They just stopped drawing.", if: "shard12"}
+# flag set the moment a player holds their first relic (see on-flag)
+first-relic-flag: relic1
 # sparkles over a story character who has something new to say to you (only you see them); empty = off
 talk-mark: HAPPY_VILLAGER
 # by day a bed still counts as a rest when the story is waiting for the player to sleep
