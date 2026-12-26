@@ -1099,6 +1099,9 @@ asides:
   dusk1: {line: "On clear nights you can see the mountain burning. We don't look. The Three look. They never stop looking."}
   dusk2: {line: "They say there's a harbour in the far west with white ships, waiting for something to be over. I'd like to see anything white."}
   bram-camp: {line: "I've drawn the thirteenth mark at last. Do you know what's past it on every old map? Nothing. They just stopped drawing.", if: "shard12"}
+# by day a bed still counts as a rest when the story is waiting for the player to sleep
+rest-by-day: true
+rest-line: "You lie down and rest a while."
 # boats kept waiting in the water; a new one appears when one is taken
 moor:
   - {at: [-4236.5, 62.6, -2510.5, 90], type: OAK_BOAT}

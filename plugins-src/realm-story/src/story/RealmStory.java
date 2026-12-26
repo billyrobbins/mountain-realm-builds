@@ -53,7 +53,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
     static final class PD {
         final Set<String> flags = new LinkedHashSet<>(); final Map<String, Integer> n = new HashMap<>(); final List<String> tellings = new ArrayList<>();
         final Map<String, int[]> talking = new HashMap<>(); final Map<String, Long> lastClick = new HashMap<>();
-        final Set<Integer> inside = new HashSet<>(); BossBar bar; String goal = ""; long hideBarAt = 0, tpAt = 0, goalSince = 0; double[] goalAt, wpAt; ArmorStand wp; boolean dirty, bedOk;
+        final Set<Integer> inside = new HashSet<>(); BossBar bar; String goal = ""; long hideBarAt = 0, tpAt = 0, goalSince = 0, restAt = 0; double[] goalAt, wpAt; ArmorStand wp; boolean dirty, bedOk;
         final Map<String, ItemStack> bag = new LinkedHashMap<>();
     }
     static final class BagHolder implements InventoryHolder { Inventory inv; int page; @Override public Inventory getInventory() { return inv; } }
@@ -999,7 +999,19 @@ public final class RealmStory extends JavaPlugin implements Listener {
             });
         }
     }
-    @EventHandler(priority = EventPriority.MONITOR) public void onBedEnter(PlayerBedEnterEvent e) { pd(e.getPlayer()).bedOk = e.getBedEnterResult() == PlayerBedEnterEvent.BedEnterResult.OK && !e.isCancelled(); }
+    @EventHandler(priority = EventPriority.MONITOR) public void onBedEnter(PlayerBedEnterEvent e) {
+        Player p = e.getPlayer(); PD d = pd(p);
+        d.bedOk = e.getBedEnterResult() == PlayerBedEnterEvent.BedEnterResult.OK && !e.isCancelled();
+        if (d.bedOk || e.getBedEnterResult() != PlayerBedEnterEvent.BedEnterResult.NOT_POSSIBLE_NOW || !getConfig().getBoolean("rest-by-day", true)) return;
+        // by day a bed still counts as a rest when the story is waiting for one: the screen goes dark for a moment and the wake triggers run
+        long now = System.currentTimeMillis(); if (now < d.restAt) return;
+        List<Trig> due = new ArrayList<>(); for (Trig t : trigs) if ("wake".equals(t.type) && test(p, t.cond)) due.add(t);
+        if (due.isEmpty()) return;
+        d.restAt = now + 8000L;
+        try { p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.BLINDNESS, 70, 0, false, false, false)); } catch (Throwable ignored) { }
+        p.sendActionBar(Component.text(getConfig().getString("rest-line", "You lie down and rest a while."), NamedTextColor.GRAY));
+        Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline()) for (Trig t : due) if (test(p, t.cond)) run(p, t.acts, 0); }, 60L);
+    }
     @EventHandler public void onBedLeave(PlayerBedLeaveEvent e) {
         Player p = e.getPlayer(); PD d = pd(p); if (!d.bedOk) return; d.bedOk = false;
         long time = p.getWorld().getTime(); if (!(time < 2000 || p.getSleepTicks() >= 100)) return;   // must really have slept
