@@ -94,6 +94,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
     @Override public void onDisable() {
         for (String id : new ArrayList<>(live.keySet())) despawn(id);
         for (PD d : pds.values()) dropWp(d);
+        if (stallPony != null) try { stallPony.remove(); } catch (Exception ignored) { }
         for (Horse h : ponies.values()) try { h.remove(); } catch (Exception ignored) { }
         ponies.clear();
         for (Horse h : steeds.values()) try { h.remove(); } catch (Exception ignored) { }
@@ -300,12 +301,39 @@ public final class RealmStory extends JavaPlugin implements Listener {
     }
 
     // ---------- the borrowed pony ----------
+    /** pony.stall: where the pony waits. A pony that cannot be taken stands there for everyone who has not been lent one; the lent pony starts from the same spot. */
+    private Location stallLoc() {
+        List<?> st = getConfig().getList("pony.stall"); World w = Bukkit.getWorld(worldName); if (st == null || st.size() < 3 || w == null) return null;
+        return new Location(w, num(st.get(0)), num(st.get(1)), num(st.get(2)), st.size() > 3 ? (float) num(st.get(3)) : 0f, 0f);
+    }
+    private Horse stallPony;
+    private void stall() {
+        Location l = stallLoc(); if (l == null) return;
+        if (!l.getWorld().isChunkLoaded(l.getBlockX() >> 4, l.getBlockZ() >> 4)) { stallPony = null; return; }
+        if (stallPony == null || !stallPony.isValid()) {
+            for (Entity e : l.getWorld().getNearbyEntities(l, 6, 4, 6)) if (e.getScoreboardTags().contains("story_stall")) e.remove();
+            ConfigurationSection c = getConfig().getConfigurationSection("pony"); double scale = c == null ? 0.8 : c.getDouble("scale", 0.8);
+            stallPony = l.getWorld().spawn(l, Horse.class, x -> {
+                x.setPersistent(false); x.addScoreboardTag("story_stall"); x.setAdult(); x.setBreed(false); x.setInvulnerable(true); x.setRemoveWhenFarAway(false); x.setSilent(true);
+                x.setColor(Horse.Color.CREAMY); x.setStyle(Horse.Style.NONE); x.setAI(false);
+                AttributeInstance a = x.getAttribute(Attribute.SCALE); if (a != null) a.setBaseValue(scale);
+            });
+            stallPony.setRotation(l.getYaw(), 0f);
+        }
+        for (Player p : l.getWorld().getPlayers()) {
+            if (p.getLocation().distanceSquared(l) > 96 * 96) continue;
+            Horse own = ponies.get(p.getUniqueId());
+            if (own != null && own.isValid()) p.hideEntity(this, stallPony); else p.showEntity(this, stallPony);
+        }
+    }
+    @EventHandler(priority = EventPriority.LOWEST) public void onStallClick(PlayerInteractEntityEvent e) { if (e.getRightClicked().getScoreboardTags().contains("story_stall")) e.setCancelled(true); }
     private void pony(Player p) {
         Horse old = ponies.remove(p.getUniqueId()); if (old != null) { old.eject(); old.remove(); }
         ConfigurationSection c = getConfig().getConfigurationSection("pony");
         String name = c == null ? "Pony" : c.getString("name", "Pony"); double scale = c == null ? 0.8 : c.getDouble("scale", 0.8), speed = c == null ? 0.2 : c.getDouble("speed", 0.2);
         try {
-            Horse h = p.getWorld().spawn(p.getLocation(), Horse.class, x -> {
+            Location at = p.getLocation(); Location st = stallLoc(); if (st != null && st.getWorld() == p.getWorld() && st.distanceSquared(at) < 48 * 48) at = st;
+            Horse h = p.getWorld().spawn(at, Horse.class, x -> {
                 x.setPersistent(false); x.getPersistentDataContainer().set(PONY, PersistentDataType.STRING, p.getUniqueId().toString());
                 x.setAdult(); x.setBreed(false); x.setTamed(true); x.setOwner(p); x.setInvulnerable(true); x.setRemoveWhenFarAway(false);
                 x.setColor(Horse.Color.CREAMY); x.setStyle(Horse.Style.NONE);
@@ -649,6 +677,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         holdEffects();
         if (tickN % 4 == 0) { try { hideNames(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("names: " + ex); } }
         lookNames();
+        if (tickN % 4 == 0) { try { stall(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("stall: " + ex); } }
         if (tickN % 10 == 0) { try { moorings(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("moor: " + ex); } }
         if (tickN % 2 == 0) { try { goalHints(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("hints: " + ex); } }
         if (tickN % 6 == 0) { try { watch(); } catch (Exception ex) { getLogger().warning("watch: " + ex); } }

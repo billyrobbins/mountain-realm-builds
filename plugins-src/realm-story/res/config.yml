@@ -12,7 +12,7 @@ pack-namespace: shardthrone
 talk-range: 8.0
 # players who first joined before this moment (epoch ms) may use /quest skip. 0 = set at first start.
 installed-at: 0
-pony: {name: "Biscuit", scale: 0.8, speed: 0.2}
+pony: {name: "Biscuit", scale: 0.8, speed: 0.2, stall: [-3945.5, 70, -2312.5, 180]}
 first-join: {x: -4309.5, y: 65.0, z: -2464.5, yaw: 180.0, title: "Hollowmere", subtitle: "Nothing ever happens here."}
 
 characters:
@@ -63,7 +63,7 @@ characters:
   innkeep: {name: "Hob Rushlight", at: [-4031.5, 69, -2375.5, 0], skin: burrowfolk_5, scale: 0.62, hand: HONEY_BOTTLE}
   corrie:
     name: "Corrie Stubbs"
-    at: [-4011.5, 69, -2366.5, 90]
+    at: [-3947.5, 70, -2314.5, -90]
     skin: burrowfolk_7
     scale: 0.62
     hand: WHEAT
@@ -284,7 +284,7 @@ goals:
   - {if: "!drawer_open", text: "Back to Tansy: post room, north of the green", at: tansy}
   - {if: "!shard1", text: "Search the dead-letter drawer.", at: [-4291, 65, -2666]}
   - {if: "!at_crossway !hamlet !slept !corrie", text: "East road to the lake hamlet: inn and pony", at: corrie}
-  - {if: "!at_crossway slept !corrie", text: "Ask Corrie at the stable, east of the inn", at: corrie}
+  - {if: "!at_crossway slept !corrie", text: "Ask Corrie at the stable, east along the road", at: corrie}
   - {if: "!at_crossway hamlet !slept !inn", text: "Talk to the innkeeper behind the bar", at: innkeep}
   - {if: "!at_crossway hamlet !slept", text: "Sleep in a bed upstairs at the inn", at: [-4032, 74, -2376]}
   - {if: "!at_crossway", text: "Take the parcel and map to Bram at Crossway"}
@@ -371,7 +371,7 @@ talk:
     - if: "met !drawer_open"
       pages: [["Start with Old Ned. He's on the bench by the well, out on the green."]]
     - if: "sent !at_crossway"
-      pages: [["Old Bram at Crossway draws maps. He'll know. The parcel's for him anyway. East road, follow the river. It's a long way, so stop at the hamlet by the lake. There's a bed at the inn, and Corrie at the stable will lend you a pony."]]
+      pages: [["Old Bram at Crossway draws maps. He'll know. The parcel's for him anyway. East road, follow the river. It's a long way, so stop at the hamlet by the lake. There's a bed at the inn, and Corrie at the stable, a little further along the road, will lend you a pony."]]
     - if: "at_crossway"
       any: ["Still here? The post doesn't walk itself. Well. Some of it does, lately.", "If you find anything else in that drawer, I don't want to know."]
   dunstan:
@@ -457,14 +457,14 @@ talk:
       any: ["Come back hungry. Not in here, mind. Nobody's hungry in here."]
   innkeep:
     - if: "sent !slept !at_crossway"
-      pages: [["You'll be Tansy's runner. She sent word ahead.", "Bed's upstairs. Take any that's empty. Day or night, nobody here minds a traveller sleeping.", "When you're up, see Corrie at the stable, just east of here. It's a long road to Crossway and you'll not want to walk it."]]
+      pages: [["You'll be Tansy's runner. She sent word ahead.", "Bed's upstairs. Take any that's empty. Day or night, nobody here minds a traveller sleeping.", "When you're up, see Corrie at the stable. Out the door and east along the road, past the last houses, on your right. It's a long road to Crossway and you'll not want to walk it."]]
       do: ["flag:inn"]
     - if: "slept !corrie !at_crossway"
-      pages: [["Sleep well? You look like you didn't. Corrie's at the stable, just east of here. Tell her Hob sent you."]]
+      pages: [["Sleep well? You look like you didn't. Corrie's at the stable. East along the road, past the last houses, on your right. Tell her Hob sent you."]]
     - any: ["Mind the step.", "Stew's on. It's always on."]
   corrie:
     - if: "sent !slept !at_crossway"
-      pages: [["For Crossway? You'll want a pony for that road. Sleep first, at the inn next door. I don't lend to tired riders."]]
+      pages: [["For Crossway? You'll want a pony for that road. Sleep first, at the inn back down the road. I don't lend to tired riders."]]
     - if: "slept !corrie !at_crossway"
       pages:
         - ["Tansy sent word you've a long road. Take Biscuit as far as Crossway."]
@@ -832,7 +832,7 @@ containers:
           - "wait:70"
           - "say:tansy:Well, that's not post. I've never seen that. Is that silver?"
           - "wait:70"
-          - "say:tansy:Old Bram at Crossway draws maps. He'll know. The parcel's for him anyway. East road, follow the river. It's a long way, so stop at the hamlet by the lake. There's a bed at the inn, and Corrie at the stable will lend you a pony."
+          - "say:tansy:Old Bram at Crossway draws maps. He'll know. The parcel's for him anyway. East road, follow the river. It's a long way, so stop at the hamlet by the lake. There's a bed at the inn, and Corrie at the stable, a little further along the road, will lend you a pony."
           - "wait:80"
           - "say:tansy:And take this. It was in the drawer too. It doesn't point north. I don't know what it points at."
           - "giveifnone:compass"
