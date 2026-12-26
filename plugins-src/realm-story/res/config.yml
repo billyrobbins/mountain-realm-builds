@@ -308,33 +308,33 @@ goals:
   - {if: "!shard3", text: "Find the book that is on no shelf.", at: isavel}
   - {if: "!ch3_done", text: "Talk to Isavel in the Library.", at: isavel}
   - {if: "nether !at_dun", text: "Dunmarrow gate: third on your left", at: [-35, 82, 40]}
-  - {if: "!at_dun", text: "Find the lamplighter under the mountain.", at: gritta}
+  - {if: "!at_dun", text: "/warp crossway, then the Waygate: Dunmarrow", at: [-139, 70, 268]}
   - {if: "!gritta", text: "Find Gritta: top cart station, south of gate", at: gritta}
   - {if: "!dm5", text: "Take the broken road down. Light the lamps.", at: gritta}
   - {if: "!shard4", text: "Something is waiting on the bridge. Cross it.", at: gritta}
   - {if: "!ch4_done", text: "Talk to Gritta at the top cart station.", at: gritta}
   - {if: "nether !at_aur", text: "Aurelwood gate: fourth on your left", at: [-35, 82, 32]}
-  - {if: "!at_aur", text: "The arrow points to Aurelwood", at: [-3095, 70, 11345]}
+  - {if: "!at_aur", text: "/warp crossway, then the Waygate: Aurelwood", at: [-139, 70, 268]}
   - {if: "!wren", text: "Find Wren: up the great tree, to the north", at: wren}
   - {if: "!shard5", text: "Light every lamp in the great tree", at: wren}
   - {if: "!ch5_done", text: "Talk to Wren, up in the great tree.", at: wren}
   - {if: "nether !at_wh", text: "Watchhill gate: fifth on your left", at: [-35, 82, 16]}
-  - {if: "!at_wh", text: "Follow the river to the two stone kings.", at: [5822, 64, 6338]}
+  - {if: "!at_wh", text: "/warp crossway, then the Waygate: Watchhill", at: [-139, 70, 268]}
   - {if: "!jory", text: "Find Jory: Kingswatch lookout, uphill south", at: jory}
   - {if: "!shard6", text: "Take Jory's boat over the falls", at: jory}
   - {if: "!ch6_done", text: "Talk to Jory at the Kingswatch lookout.", at: jory}
   - {if: "nether !at_hi", text: "Highmead gate: sixth on your left", at: [-35, 82, 8]}
-  - {if: "!at_hi", text: "Highmead has lit its beacons. Ride there.", at: [13188, 71, 170]}
+  - {if: "!at_hi", text: "/warp crossway, then the Waygate: Highmead", at: [-139, 70, 268]}
   - {if: "!rhoswen", text: "Find Rhoswen: Golden Hall door, uphill east", at: rhoswen}
   - {if: "!shard7", text: "Ride the Gauntlet. Bring back the luck.", at: rhoswen}
   - {if: "!ch7_done", text: "Talk to Rhoswen at the Golden Hall.", at: rhoswen}
   - {if: "nether !at_dw", text: "Deepwall gate: last on your right", at: [3, 82, 8]}
-  - {if: "!at_dw", text: "Ask Brannoc at Deepwall about sell-swords", at: brannoc}
+  - {if: "!at_dw", text: "/warp crossway, then the Waygate: Deepwall", at: [-139, 70, 268]}
   - {if: "!brannoc", text: "Find Brannoc Reed, close to where you arrived", at: brannoc}
   - {if: "!shard8", text: "Win the Deepwall tournament.", at: brannoc}
   - {if: "!ch8_done", text: "Talk to Brannoc.", at: brannoc}
   - {if: "nether !at_ir", text: "Ironspire gate: fifth on your right", at: [3, 82, 16]}
-  - {if: "!at_ir", text: "Find Locke at Ironspire.", at: fennick}
+  - {if: "!at_ir", text: "/warp crossway, then the Waygate: Ironspire", at: [-139, 70, 268]}
   - {if: "!fennick", text: "Find Locke: Great Forge, below ground, north", at: fennick}
   - {if: "!shard9", text: "Open the seven doors of Ironspire.", at: fennick}
   - {if: "!ch9_done", text: "Talk to Fennick at the Great Forge.", at: fennick}
@@ -342,7 +342,7 @@ goals:
   - {if: "!shard10", text: "Follow the green marks. Do not be seen."}
   - {if: "!ch10_done", text: "Talk to Sable.", at: sable}
   - {if: "nether !at_val", text: "Valcrest gate: third on your right", at: [3, 82, 40]}
-  - {if: "!at_val", text: "Warn the Marshal at Valcrest.", at: ione}
+  - {if: "!at_val", text: "/warp crossway, then the Waygate: Valcrest", at: [-139, 70, 268]}
   - {if: "!ione", text: "Find the Marshal: Crown hall, top tier, north", at: ione}
   - {if: "!shard11", text: "Hold the gate. Fall back when called.", at: ione}
   - {if: "!ch11_done", text: "Talk to Ione: Crown hall, top tier", at: ione}
@@ -575,7 +575,7 @@ talk:
         - ["Both are in my hand. I only remember writing one. Do not look at me like that."]
         - ["The second book has a bookmark I did not put there. A sketch of a miner's lamp. Ask the lamplighter under the mountain."]
         - ["You are going underground. Take a light that was made for reading. It is used to the dark."]
-      do: ["flag:ch3_done", "cmd:hub unlock {player} dun", "give:lantern", "give:draught", "give:draught", "give:draught", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+      do: ["flag:ch3_done", "cmd:hub unlock {player} dun", "give:lantern", "give:draught", "give:draught", "give:draught", "sound:BLOCK_AMETHYST_BLOCK_CHIME", "wait:80", "say:isavel:Go back to Crossway. Bram's Waygate has a new gate lit for you. Dunmarrow."]
     - if: "ch3_done"
       any: ["I have started a third version. I am leaving the last page blank."]
     - any: ["Hush."]
@@ -600,7 +600,7 @@ talk:
       pages: [["Take what's on the rack by the bridge. My brothers left it there. They won't mind."]]
     - if: "shard4 !ch4_done"
       pages: [["There's an arrow stuck in my vault door. Gold fletching. That's Aurelwood work. Wren would know whose."]]
-      do: ["flag:ch4_done", "cmd:hub unlock {player} aur", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+      do: ["flag:ch4_done", "cmd:hub unlock {player} aur", "sound:BLOCK_AMETHYST_BLOCK_CHIME", "wait:80", "say:gritta:Back to Crossway with you. The Waygate will show you Aurelwood."]
     - if: "ch4_done"
       any: ["Leave that one burning. He's only late."]
   child:
@@ -622,7 +622,7 @@ talk:
       pages:
         - ["That wrapping is ferryman's oilcloth. Follow the river to the two stone kings and ask for Jory."]
         - ["It pulls a little left. So do I. You'll get used to each other."]
-      do: ["flag:ch5_done", "cmd:hub unlock {player} watch", "give:listener", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+      do: ["flag:ch5_done", "cmd:hub unlock {player} watch", "give:listener", "sound:BLOCK_AMETHYST_BLOCK_CHIME", "wait:80", "say:wren:Return to Crossway. The gate to Watchhill is lit for you now."]
     - if: "ch5_done"
       any: ["You breathe out before you loose. Good. Most people hold it."]
   fisherman:
@@ -643,7 +643,7 @@ talk:
       pages:
         - ["Highmead's lit its beacons. That means trouble. They'll want anyone who can ride."]
         - ["Great-great-grandad's. He went over twice. Second time on purpose."]
-      do: ["flag:ch6_done", "cmd:hub unlock {player} high", "give:ferryboots", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+      do: ["flag:ch6_done", "cmd:hub unlock {player} high", "give:ferryboots", "sound:BLOCK_AMETHYST_BLOCK_CHIME", "wait:80", "say:jory:Crossway first. The Waygate there opens on Highmead now."]
     - if: "ch6_done"
       any: ["Right king wants to know what you saw. I told him it's none of his business."]
   stableboy:
@@ -662,7 +662,7 @@ talk:
     - if: "shard7 !ch7_done"
       pages:
         - ["Those raiders wore arena colours. Sell-swords from the Deepwall pits. Ask Brannoc who hires them.", "She's yours. Name her yourself. I named the last one and regretted it."]
-      do: ["flag:ch7_done", "give:saddle", "cmd:hub unlock {player} deep", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+      do: ["flag:ch7_done", "give:saddle", "cmd:hub unlock {player} deep", "sound:BLOCK_AMETHYST_BLOCK_CHIME", "wait:80", "say:rhoswen:Ride for Crossway. The Waygate will take you to Deepwall."]
     - if: "ch7_done"
       any: ["Late is a word other people use about us."]
   regular:
@@ -682,7 +682,7 @@ talk:
       pages:
         - ["The belt buckle has a maker's stamp. Tower and key. That's Locke. Ironspire."]
         - ["It's dented. Leave the dents. They're the good part."]
-      do: ["flag:ch8_done", "tell:A captain's banner, never flown since. Stitched on the back in a child's hand: HE SAT DOWN.", "wait:80", "telling:deepwall", "cmd:hub unlock {player} iron", "give:champshield", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+      do: ["flag:ch8_done", "tell:A captain's banner, never flown since. Stitched on the back in a child's hand: HE SAT DOWN.", "wait:80", "telling:deepwall", "cmd:hub unlock {player} iron", "give:champshield", "sound:BLOCK_AMETHYST_BLOCK_CHIME", "wait:80", "say:brannoc:Back to Crossway. The Ironspire gate is lit."]
     - if: "ch8_done"
       any: ["Winning's easy. Staying is the hard part. He stayed."]
   apprentice:
@@ -702,7 +702,7 @@ talk:
     - if: "shard9 !ch9_done"
       pages:
         - ["There's a green mark scratched on the top sill. Rangers leave those. I've seen the same on the old road east of Valcrest.", "It opens for you and nobody else. I have checked. Repeatedly."]
-      do: ["flag:ch9_done", "give:strongbox", "cmd:hub unlock {player} val", "sound:BLOCK_AMETHYST_BLOCK_CHIME"]
+      do: ["flag:ch9_done", "give:strongbox", "cmd:hub unlock {player} val", "sound:BLOCK_AMETHYST_BLOCK_CHIME", "wait:80", "say:fennick:Go back to Crossway. The Waygate opens on Valcrest now."]
     - if: "ch9_done"
       any: ["I liked it better when it was a story."]
   ranger:
