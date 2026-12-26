@@ -159,6 +159,11 @@ characters:
     scale: 0.8
     hand: DIAMOND
 
+  harl:
+    name: "Harl the carter"
+    at: [-2495.5, 66, -1478.5, -90]
+    skin: townsfolk_1
+    hand: LEAD
 items:
   scoop: {material: WOODEN_SHOVEL, name: "Grain scoop"}
   pin: {material: STICK, name: "Rolling pin"}
@@ -342,6 +347,13 @@ goals:
   - {if: "ch13_done", text: "The Silverhaven gate is open.", last: true}
 
 talk:
+  harl:
+    - if: "pony_out"
+      pages: [["Crossway? It's a long road yet, and a wet one. Climb up, I'll take you past the worst of it."], ["Hold tight."]]
+      do: ["unpony", "unflag:pony_out", "cmd:minecraft:tp {uuid} -451.5 65 16.5 -48 0", "say:harl:Down you get. Follow the road, you'll see the gate soon enough."]
+    - if: "!pony_out"
+      pages: [["Crossway? It's a long road yet, and a wet one. Climb up, I'll take you past the worst of it."], ["Hold tight."]]
+      do: ["cmd:minecraft:tp {uuid} -451.5 65 16.5 -48 0", "say:harl:Down you get. Follow the road, you'll see the gate soon enough."]
   hal:
     - if: "!hal !met"
       pages: [["Morning! Came in off the road, did you? Nobody comes to Hollowmere on purpose.", "Nothing's happened here since the High King's crown was broken, and that was far away and long ago. We like it that way.", "If it's work and a bed you want, see Tansy Quillfoot at the post room. The lane from this gate runs north, straight to the green. She's at the far corner. Tell her Hal sent you."]]
