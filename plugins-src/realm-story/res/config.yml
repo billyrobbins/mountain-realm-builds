@@ -308,8 +308,8 @@ goals:
   - {if: "!book2", text: "Reading desk on the bridge: the king's copy", at: [-1283, 59, -2368]}
   - {if: "!book3", text: "Read the stone under the falls", at: [-1266, 55, -2529]}
   - {if: "!book4", text: "Watch book: the pavilion on the west rim", at: [-1456, 141, -2475]}
-  - {if: "!book5", text: "Last book: the archive under the Library", at: [-1271, 54, -2466]}
-  - {if: "!shard3", text: "Find the book that is on no shelf.", at: [-1274, 54, -2465]}
+  - {if: "!book5", text: "Walk through the west falls, south end", at: [-1352, 56, -2563]}
+  - {if: "!shard3", text: "The barred archive under the Library", at: [-1274, 54, -2465]}
   - {if: "!ch3_done", text: "Talk to Isavel in the Library.", at: isavel}
   - {if: "nether !at_dun", text: "Dunmarrow gate: third on your left", at: [-35, 82, 40]}
   - {if: "!at_dun", text: "/warp crossway, then the Waygate: Dunmarrow", at: [-139, 70, 268]}
@@ -928,8 +928,8 @@ triggers:
   - {type: click, box: [-1270, 63, -2464, -1270, 63, -2464], if: "isavel", do: ["flag:book1", "sound:ITEM_BOOK_PAGE_TURN", "tell:Register of Counsel. Counsel given to the High King before the war. For the copy he read, see the reading desk on the bridge."]}
   - {type: click, box: [-1283, 59, -2368, -1283, 59, -2368], if: "book1", do: ["flag:book2", "sound:ITEM_BOOK_PAGE_TURN", "tell:We advised against the war. His answer was cut in stone. See the stone under the falls."]}
   - {type: click, box: [-1266, 55, -2529, -1266, 55, -2529], if: "book2", do: ["flag:book3", "sound:ITEM_BOOK_PAGE_TURN", "tell:He thanked us and marched. The watch kept count of the days. See the watch book in the pavilion on the west rim."]}
-  - {type: click, box: [-1456, 141, -2475, -1456, 141, -2475], if: "book3", do: ["flag:book4", "sound:ITEM_BOOK_PAGE_TURN", "tell:Fire in the east, nine nights. For the last day, see the archive under the Library."]}
-  - {type: click, box: [-1271, 54, -2466, -1271, 54, -2466], if: "book4", do: ["flag:book5", "sound:ITEM_BOOK_PAGE_TURN", "tell:The Last Day. One entry. Shelf mark: none. This book is not on any shelf."]}
+  - {type: click, box: [-1456, 141, -2475, -1456, 141, -2475], if: "book3", do: ["flag:book4", "sound:ITEM_BOOK_PAGE_TURN", "tell:Fire in the east, nine nights. The last day was written down and hidden where the valley is loudest. The west falls keep it. Walk through the water at their south end."]}
+  - {type: click, box: [-1352, 56, -2563, -1352, 56, -2563], if: "book4", do: ["flag:book5", "sound:ITEM_BOOK_PAGE_TURN", "tell:The Last Day. One entry. Shelf mark: none. This book is not on any shelf. The readers who hid it left this well for whoever came looking. Use it."]}
   # the barred vault under the Library
   - {type: click, box: [-1274, 54, -2466, -1274, 56, -2464], if: "book5 invault", do: ["unflag:invault", "tp:-1271.5,54,-2464.5,90", "sound:BLOCK_IRON_DOOR_CLOSE"]}
   - {type: click, box: [-1274, 54, -2466, -1274, 56, -2464], if: "book5", do: ["flag:invault", "tp:-1276.5,54,-2464.5,90", "sound:BLOCK_IRON_DOOR_OPEN", "tell:The bars swing in."]}
