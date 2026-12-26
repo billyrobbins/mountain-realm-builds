@@ -561,11 +561,19 @@ talk:
         - "The river told me you were coming. It tells me everything. It is a dreadful gossip."
         - "Sleep here if you like. Nothing crosses this hedge that I haven't asked in."
   gardener:
-    - if: "ch2_done !shard3"
+    - if: "ch2_done !shard3 !gardener_told"
       pages: [["Books? Top of the falls stair. Mind the spray, it gets in the bindings."]]
+      do: ["flag:gardener_told"]
+    - any:
+        - "Folk with houses here spend their evenings at the Fallwell, by the west waterfall. Go down a novice, come up knowing things. I don't ask how."
+        - "Books? Top of the falls stair. Mind the spray, it gets in the bindings."
   scribe:
-    - if: "ch2_done !shard3"
+    - if: "ch2_done !shard3 !scribe_told"
       pages: [["She's cross today. Someone has been in the third shelf. Nothing was taken. Something was put back."]]
+      do: ["flag:scribe_told"]
+    - any:
+        - "Half the valley bought a house just to live near the Fallwell. West waterfall, follow the noise. Bring a sword and leave wiser."
+        - "Mind the third shelf. She notices."
   isavel:
     - if: "ch2_done !isavel"
       pages:
