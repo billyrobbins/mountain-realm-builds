@@ -59,6 +59,8 @@ characters:
     skin: burrowfolk_1
     scale: 0.62
     hand: FISHING_ROD
+  # the keeper of the hamlet inn, behind his bar: tells the runner where the bed and the pony are
+  innkeep: {name: "Hob Rushlight", at: [-4031.5, 69, -2375.5, 0], skin: burrowfolk_5, scale: 0.62, hand: HONEY_BOTTLE}
   corrie:
     name: "Corrie Stubbs"
     at: [-4011.5, 69, -2366.5, 90]
@@ -282,8 +284,9 @@ goals:
   - {if: "!drawer_open", text: "Back to Tansy: post room, north of the green", at: tansy}
   - {if: "!shard1", text: "Search the dead-letter drawer.", at: [-4291, 65, -2666]}
   - {if: "!at_crossway !hamlet !slept !corrie", text: "East road to the lake hamlet: inn and pony", at: corrie}
-  - {if: "!at_crossway slept !corrie", text: "Ask at the hamlet stable about the road east.", at: corrie}
-  - {if: "!at_crossway hamlet !slept", text: "Sleep at the hamlet inn, then ask for a pony"}
+  - {if: "!at_crossway slept !corrie", text: "Ask Corrie at the stable, east of the inn", at: corrie}
+  - {if: "!at_crossway hamlet !slept !inn", text: "Talk to the innkeeper behind the bar", at: innkeep}
+  - {if: "!at_crossway hamlet !slept", text: "Sleep in a bed upstairs at the inn", at: [-4032, 74, -2376]}
   - {if: "!at_crossway", text: "Take the parcel and map to Bram at Crossway"}
   - {if: "!trial", text: "Find the map-drawer: Waystone, mid-town", at: bram}
   - {if: "!touched", text: "Put your hand on the Waystone.", at: [-185, 71, 225]}
@@ -452,6 +455,13 @@ talk:
       pages: [["One diamond. That's all the money there is in this realm. Nine make a block. Go and spend it on the green."]]
     - if: "spent"
       any: ["Come back hungry. Not in here, mind. Nobody's hungry in here."]
+  innkeep:
+    - if: "sent !slept !at_crossway"
+      pages: [["You'll be Tansy's runner. She sent word ahead.", "Bed's upstairs. Take any that's empty. Day or night, nobody here minds a traveller sleeping.", "When you're up, see Corrie at the stable, just east of here. It's a long road to Crossway and you'll not want to walk it."]]
+      do: ["flag:inn"]
+    - if: "slept !corrie !at_crossway"
+      pages: [["Sleep well? You look like you didn't. Corrie's at the stable, just east of here. Tell her Hob sent you."]]
+    - any: ["Mind the step.", "Stew's on. It's always on."]
   corrie:
     - if: "slept !corrie !at_crossway"
       pages:
@@ -1099,6 +1109,8 @@ asides:
   dusk1: {line: "On clear nights you can see the mountain burning. We don't look. The Three look. They never stop looking."}
   dusk2: {line: "They say there's a harbour in the far west with white ships, waiting for something to be over. I'd like to see anything white."}
   bram-camp: {line: "I've drawn the thirteenth mark at last. Do you know what's past it on every old map? Nothing. They just stopped drawing.", if: "shard12"}
+# sparkles over a story character who has something new to say to you (only you see them); empty = off
+talk-mark: HAPPY_VILLAGER
 # by day a bed still counts as a rest when the story is waiting for the player to sleep
 rest-by-day: true
 rest-line: "You lie down and rest a while."

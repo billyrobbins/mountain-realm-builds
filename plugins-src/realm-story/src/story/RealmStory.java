@@ -544,6 +544,23 @@ public final class RealmStory extends JavaPlugin implements Listener {
         }
     }
     private String trailOf(Player p) { for (String fl : pd(p).flags) if (fl.startsWith("trail_")) return fl.substring(6); return null; }
+    /** talk-mark: a few sparkles over any story character who has something new to say to this player (seen by that player only) */
+    private void talkMarks() {
+        String pn = getConfig().getString("talk-mark", "HAPPY_VILLAGER"); if (pn == null || pn.isEmpty()) return;
+        Particle part; try { part = Particle.valueOf(pn.toUpperCase(Locale.ROOT)); } catch (Exception ex) { return; }
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (!p.getWorld().getName().equals(worldName)) continue; Location pl = p.getLocation();
+            for (Live lv : live.values()) {
+                Chr c = lv.c; if (lv.m == null || !lv.m.isValid()) continue;
+                double dx = c.x - pl.getX(), dz = c.z - pl.getZ(); if (dx * dx + dz * dz > 32 * 32) continue;
+                if (c.show != null && !c.show.isEmpty() && !test(p, c.show)) continue;
+                List<Rule> rules = talk.get(c.talkAs); if (rules == null) continue;
+                Rule hit = null; for (Rule r : rules) if (test(p, r.cond)) { hit = r; break; }
+                if (hit == null || hit.pages.isEmpty()) continue;
+                p.spawnParticle(part, c.x, c.y + 2.05 * Math.max(0.5, c.scale) + 0.25, c.z, 2, 0.18, 0.08, 0.18, 0);
+            }
+        }
+    }
     private void trails() {
         ConfigurationSection ts = getConfig().getConfigurationSection("trails"); if (ts == null) return;
         for (Player p : Bukkit.getOnlinePlayers()) {
@@ -636,6 +653,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         if (tickN % 2 == 0) { try { goalHints(); } catch (Throwable ex) { if (tickN % 1200 == 0) getLogger().warning("hints: " + ex); } }
         if (tickN % 6 == 0) { try { watch(); } catch (Exception ex) { getLogger().warning("watch: " + ex); } }
         try { trails(); } catch (Exception ex) { /* a bad particle name must not stop the story */ }
+        if (tickN % 2 == 0) try { talkMarks(); } catch (Throwable ex) { /* never stop the story for a sparkle */ }
         if (tickN % 10 == 3) { try { honours(); } catch (Exception ex) { getLogger().warning("honours: " + ex); } }
         long now = System.currentTimeMillis();
         for (Live l : live.values()) {
