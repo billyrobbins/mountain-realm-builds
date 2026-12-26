@@ -481,6 +481,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         for (Map<?, ?> m : getConfig().getMapList("compass")) if (test(p, str(m.get("if"))) && m.get("at") instanceof List<?> at && at.size() >= 3 && p.getWorld().getName().equals(worldName)) {
             p.setCompassTarget(new Location(p.getWorld(), num(at.get(0)), num(at.get(1)), num(at.get(2)))); break;
         }
+        if (getConfig().getBoolean("compass-follows-goal", true) && p.getWorld().getName().equals(worldName)) { double[] ga = goalPlace(p); if (ga != null) p.setCompassTarget(new Location(p.getWorld(), ga[0], ga[1], ga[2])); }
         if (g.equals(d.goal) && d.bar != null) return;
         boolean changed = !g.equals(d.goal) && !d.goal.isEmpty(); d.goal = g;
         d.goalSince = System.currentTimeMillis(); d.goalAt = goalPlace(p); dropWp(d);
