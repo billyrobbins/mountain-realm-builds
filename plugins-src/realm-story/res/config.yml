@@ -887,7 +887,7 @@ triggers:
   # the forest edge
   - {type: region, box: [-2960, -2480, -2590, -2195], if: "sent !voice", do: ["flag:voice", "sound:AMBIENT_CAVE", "voice:Not for heads. Never for heads again."]}
   # Crossway
-  - {type: region, box: [-300, 77, -70, 380], if: "pony_out", do: ["unpony", "unflag:pony_out", "tell:Biscuit turns for home without being asked."]}
+  - {type: region, box: [-300, 106, -70, 380], if: "pony_out", do: ["unpony", "unflag:pony_out", "tell:Biscuit turns for home without being asked."]}
   - {type: region, box: [-300, 77, -70, 380], if: "sent !slept !at_crossway has:parcel", do: ["flag:slept", "take:parcel", "tell:You reach for the parcel. It is not in your bag."]}
   - {type: region, box: [-300, 77, -70, 380], if: "sent !at_crossway", do: ["flag:at_crossway", "flag:slept"]}
   # the Waystone
