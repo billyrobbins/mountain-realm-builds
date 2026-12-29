@@ -145,6 +145,11 @@ public final class PlayerMode extends JavaPlugin implements Listener {
                 List<String> rep = stash(uuid, new File(bdir, "original"), false);
                 Map<String, Object> mf = new LinkedHashMap<>(); mf.put("name", name); mf.put("uuid", uuid); mf.put("time", new Date().toString()); writeYaml(new File(bdir, "manifest.yml"), mf);
                 for (String r : rep) log("  " + r);
+                if (pe.get("resume") != null) {
+                    File rs = new File(String.valueOf(pe.get("resume")));
+                    for (String r : unstash(rs)) log("  resume: " + r);
+                    File sf = new File(rs, "subtrees.yml"); if (sf.exists()) Files.move(sf.toPath(), new File(rs, "subtrees.used.yml").toPath(), StandardCopyOption.REPLACE_EXISTING);
+                }
             } else if (action.equals("leave")) {
                 if (!new File(bdir, "original").exists() && !new File(bdir, "manifest.yml").exists()) throw new IllegalStateException("no backup for " + name + ". Nothing changed.");
                 String ts = String.valueOf(System.currentTimeMillis() / 1000);
@@ -257,7 +262,15 @@ public final class PlayerMode extends JavaPlugin implements Listener {
                     Map<String, Object> st = readMap(new File(base, "state.yml"));
                     if (enter && st.containsKey(name)) { s.sendMessage(name + " is already in player mode."); return true; }
                     if (!enter && !st.containsKey(name)) { s.sendMessage(name + " is not in player mode."); return true; }
-                    Map<String, Object> pe = new LinkedHashMap<>(); pe.put("action", sub); pe.put("name", name); pe.put("uuid", u.toString()); writeYaml(pending, pe);
+                    Map<String, Object> pe = new LinkedHashMap<>(); pe.put("action", sub); pe.put("name", name); pe.put("uuid", u.toString());
+                    if (enter && a.length > 2 && a[2].equalsIgnoreCase("resume")) {
+                        File[] ar = new File(base, "archive").listFiles((d, n) -> n.startsWith(name + "-")); File best = null;
+                        if (ar != null) for (File x : ar) if (best == null || x.getName().compareTo(best.getName()) > 0) best = x;
+                        File[] pr = best == null ? null : best.listFiles((d, n) -> n.startsWith("player-run-"));
+                        if (pr == null || pr.length == 0) { s.sendMessage("No archived player run to resume."); return true; }
+                        pe.put("resume", pr[0].getAbsolutePath());
+                    }
+                    writeYaml(pending, pe);
                     log("Staged '" + sub + "' for " + name + " by " + s.getName());
                     long others = Bukkit.getOnlinePlayers().stream().filter(p -> !p.getUniqueId().equals(u)).count();
                     if (others == 0) {
