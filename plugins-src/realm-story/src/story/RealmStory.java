@@ -53,7 +53,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
     static final class PD {
         final Set<String> flags = new LinkedHashSet<>(); final Map<String, Integer> n = new HashMap<>(); final List<String> tellings = new ArrayList<>();
         final Map<String, int[]> talking = new HashMap<>(); final Map<String, Long> lastClick = new HashMap<>();
-        final Set<Integer> inside = new HashSet<>(); BossBar bar; String goal = ""; long hideBarAt = 0, tpAt = 0, goalSince = 0, restAt = 0; double[] goalAt, wpAt; ArmorStand wp; boolean dirty, bedOk;
+        final Set<Integer> inside = new HashSet<>(); BossBar bar; String goal = ""; long hideBarAt = 0, tpAt = 0, goalSince = 0, restAt = 0; double[] goalAt, wpAt; ArmorStand wp; boolean dirty, bedOk; final List<ItemStack> owed = new ArrayList<>(); int fullTold;
         final Map<String, ItemStack> bag = new LinkedHashMap<>();
     }
     static final class BagHolder implements InventoryHolder { Inventory inv; int page; @Override public Inventory getInventory() { return inv; } }
@@ -165,6 +165,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
                 YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
                 d.flags.addAll(y.getStringList("flags")); d.tellings.addAll(y.getStringList("tellings"));
                 ConfigurationSection bg = y.getConfigurationSection("bag"); if (bg != null) for (String s : bg.getKeys(false)) { ItemStack it = bg.getItemStack(s); if (it != null) d.bag.put(s, it); }
+                List<?> ow = y.getList("owed"); if (ow != null) for (Object o : ow) if (o instanceof ItemStack it) d.owed.add(it);
                 ConfigurationSection c = y.getConfigurationSection("counters"); if (c != null) for (String s : c.getKeys(false)) d.n.put(s, c.getInt(s));
             }
             return d;
@@ -177,6 +178,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         y.set("flags", new ArrayList<>(d.flags)); y.set("tellings", d.tellings);
         for (Map.Entry<String, Integer> e : d.n.entrySet()) y.set("counters." + e.getKey(), e.getValue());
         for (Map.Entry<String, ItemStack> e : d.bag.entrySet()) y.set("bag." + e.getKey(), e.getValue());
+        if (!d.owed.isEmpty()) y.set("owed", new ArrayList<>(d.owed));
         try { File f = pfile(u); f.getParentFile().mkdirs(); y.save(f); d.dirty = false; } catch (Exception ex) { getLogger().warning("Could not save " + u + ": " + ex); }
     }
     private void saveDirty() { for (Map.Entry<UUID, PD> e : pds.entrySet()) save(e.getKey(), e.getValue()); }
@@ -233,7 +235,26 @@ public final class RealmStory extends JavaPlugin implements Listener {
         ItemStack[] c = p.getInventory().getContents();
         for (int i = 0; i < c.length && amt > 0; i++) if (c[i] != null && c[i].getType() == m && itemId(c[i]) == null) { int k = Math.min(amt, c[i].getAmount()); amt -= k; if (c[i].getAmount() == k) p.getInventory().setItem(i, null); else c[i].setAmount(c[i].getAmount() - k); }
     }
-    private void giveStack(Player p, ItemStack s) { for (ItemStack left : p.getInventory().addItem(s).values()) p.getWorld().dropItem(p.getLocation(), left); }
+    // nothing handed over by the story may fall on the floor: what does not fit goes into the Post Bag (bag items) or is kept until there is room
+    private void giveStack(Player p, ItemStack s) {
+        PD d = pd(p);
+        for (ItemStack left : p.getInventory().addItem(s).values()) {
+            String id = itemId(left);
+            if (id != null && bagSlot(id) >= 0 && !d.bag.containsKey(id)) {
+                d.bag.put(id, left.clone()); d.flags.add("own_" + id); d.dirty = true;
+                if (d.fullTold != 1) { d.fullTold = 1; p.sendMessage(Component.text(getConfig().getString("full-bag-line", "Your pack is full. The rest is in your Post Bag."), NamedTextColor.YELLOW)); }
+            } else {
+                d.owed.add(left.clone()); d.dirty = true;
+                if (d.fullTold != 2) { d.fullTold = 2; p.sendMessage(Component.text(getConfig().getString("full-owed-line", "Your pack is full. The rest is kept for you until you make room."), NamedTextColor.YELLOW)); }
+            }
+        }
+    }
+    private void payOwed(Player p, PD d) {
+        if (d.owed.isEmpty() || p.getInventory().firstEmpty() < 0) return;
+        List<ItemStack> still = new ArrayList<>();
+        for (ItemStack o : d.owed) still.addAll(p.getInventory().addItem(o).values());
+        d.owed.clear(); d.owed.addAll(still); d.dirty = true; if (still.isEmpty()) d.fullTold = 0;
+    }
     private ItemStack makeItem(String id) {
         ConfigurationSection s = getConfig().getConfigurationSection("items." + id); if (s == null) return null;
         Material m = mat(s.getString("material", "PAPER")); if (m == null) m = Material.PAPER;
@@ -791,6 +812,7 @@ public final class RealmStory extends JavaPlugin implements Listener {
         if (tickN % 4 == 0) for (Player p : Bukkit.getOnlinePlayers()) {
             PD d = pds.get(p.getUniqueId()); if (d == null) continue;
             if (d.bar != null && d.hideBarAt > 0 && now > d.hideBarAt) { p.hideBossBar(d.bar); d.hideBarAt = 0; }
+            payOwed(p, d);
         }
     }
     private static float wrap(float a) { while (a > 180) a -= 360; while (a < -180) a += 360; return a; }

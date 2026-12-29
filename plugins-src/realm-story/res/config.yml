@@ -315,7 +315,7 @@ goals:
   - {if: "!at_dun", text: "/warp crossway, then the Waygate: Dunmarrow", at: [-139, 70, 268]}
   - {if: "!gritta", text: "Find Gritta: top cart station, south of gate", at: gritta}
   - {if: "!dm5", text: "Take the broken road down. Light the lamps.", at: gritta}
-  - {if: "!shard4", text: "Something is waiting on the bridge. Cross it.", at: gritta}
+  - {if: "!shard4", text: "Climb the Shard Stair to the bridge", at: [-9003, 59, 3676]}
   - {if: "!ch4_done", text: "Talk to Gritta at the top cart station.", at: gritta}
   - {if: "nether !at_aur", text: "Aurelwood gate: fourth on your left", at: [-35, 82, 32]}
   - {if: "!at_aur", text: "/warp crossway, then the Waygate: Aurelwood", at: [-139, 70, 268]}
@@ -1111,6 +1111,8 @@ on-flag:
   # the willow keeps its own record, so its relic counts as a first relic too
   willow_relic: {do: ["flag:relic1"]}
   # admin help: `quest flag <player> givepony` brings the lent pony to where the player stands
+  # admin help: `quest flag <player> rekit` hands the Lamplighter's kit again (pieces the player still has are skipped)
+  rekit: {do: ["unflag:rekit", "give:kit_helm", "give:kit_chest", "give:kit_legs", "give:kit_boots", "give:kit_shield", "give:kit_sword", "give:kit_bow", "givemat:ARROW*48", "give:kit_heal", "give:kit_heal", "give:kit_heal", "give:kit_heal", "givemat:GOLDEN_APPLE*2", "givemat:MILK_BUCKET", "sound:ITEM_ARMOR_EQUIP_IRON"]}
   givepony: {do: ["pony", "flag:pony_out", "unflag:givepony", "tell:Biscuit trots up the road behind you, looking pleased with herself."]}
   # the first relic a player holds, from anywhere (set by first-relic-flag)
   relic1: {do: ["wait:80", "tell:You have found a relic. Old things like it are hidden all over the realm, and nobody will point the way.", "wait:80", "tell:Type /chronicle to see the relics you hold and how many are still out there.", "wait:80", "tell:A relic can be set on a Relic Stand, for anyone who visits to see."]}
