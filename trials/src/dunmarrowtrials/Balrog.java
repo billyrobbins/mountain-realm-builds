@@ -215,6 +215,7 @@ public class Balrog implements Listener {
         w = Bukkit.getWorld(world);
         active = true; phase = 1; age = 0; stunUntil = 0; busyUntil = 0; nextAttack = 100; startMs = System.currentTimeMillis();
         in.clear(); all.clear(); fallen.clear();
+        pl.getLogger().info("[Bane] fight started");
         maxHp = baseHealth;
         bar = BossBar.bossBar(txt("\u00a74\u00a7lDunmar's Bane"), 1f, BossBar.Color.RED, BossBar.Overlay.PROGRESS);
         Location sp = onSpan(brinkZ); sp.setYaw(0f);
@@ -254,6 +255,7 @@ public class Balrog implements Listener {
         if (w != null) for (org.bukkit.entity.Entity en : w.getEntitiesByClass(WitherSkeleton.class)) if (en.getScoreboardTags().contains(TAG)) en.remove();
     }
     void reset(String msg) {
+        if (active) pl.getLogger().info("[Bane] fight ended without a kill: phase " + phase + ", " + ((System.currentTimeMillis() - startMs) / 1000) + " s in, players " + all.size() + ", reason: " + msg);
         for (Player p : players()) { leave(p, true, msg); }
         for (UUID id : new ArrayList<>(all)) { Player p = player(id); if (p != null) { resetKb(p); if (bar != null) p.hideBossBar(bar); } }
         removeBoss(); restoreBridge();
@@ -284,7 +286,7 @@ public class Balrog implements Listener {
         }
         // phases
         double r = ratio();
-        if (phase == 1 && r <= 0.70) { phase = 2; bar.color(BossBar.Color.PURPLE); titleAll("\u00a76The deep stirs", "\u00a77Flame rolls along the bridge"); soundAll(Sound.ENTITY_ENDER_DRAGON_GROWL, 2f, 0.6f); boss.setVisualFire(true); }
+        if (phase == 1 && r <= 0.70) { phase = 2; pl.getLogger().info("[Bane] phase 2 at " + ((System.currentTimeMillis() - startMs) / 1000) + " s"); bar.color(BossBar.Color.PURPLE); titleAll("\u00a76The deep stirs", "\u00a77Flame rolls along the bridge"); soundAll(Sound.ENTITY_ENDER_DRAGON_GROWL, 2f, 0.6f); boss.setVisualFire(true); }
         if (phase == 2 && r <= 0.40) { stun(); return; }
         if (phase == 3 && r <= 0.15) { finale(); return; }
         boolean stunned = age < stunUntil;
@@ -439,12 +441,12 @@ public class Balrog implements Listener {
 
     // ---------- the "You shall not pass" moment ----------
     void stun() {
-        phase = 3; stunUntil = age + 170; bar.color(BossBar.Color.WHITE);
+        pl.getLogger().info("[Bane] phase 3 (stun) at " + ((System.currentTimeMillis() - startMs) / 1000) + " s"); phase = 3; stunUntil = age + 170; bar.color(BossBar.Color.WHITE);
         boss.setAI(false); if (skin != null) skin.glow(true); else boss.setGlowing(true); boss.setTarget(null);
         Location from = boss.getLocation();
         Location back = onSpan(Math.max(brinkZ - 2, from.getZ() - 8)); back.setYaw(0f);
         boss.teleport(back);
-        titleAll("\u00a76\u00a7lYOU SHALL NOT PASS!", "\u00a7eIt reels back. Strike now!");
+        titleAll("\u00a76\u00a7lTHE BANE REELS", "\u00a7eIt reels back. Strike now!");
         soundAll(Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 2f, 1f);
         soundAll(Sound.BLOCK_BEACON_ACTIVATE, 2f, 1.3f);
         for (Player p : players()) {
@@ -525,6 +527,7 @@ public class Balrog implements Listener {
         long ms = System.currentTimeMillis() - startMs;
         List<Player> winners = players();
         String names = "";
+        pl.getLogger().info("[Bane] killed in " + DunmarrowTrials.fmt(ms) + " by " + winners.stream().map(Player::getName).toList() + ", fell during the fight: " + fallen.size());
         for (Player p : winners) {
             String base = "players." + p.getUniqueId();
             pl.rec.set(base + ".name", p.getName());
@@ -538,7 +541,7 @@ public class Balrog implements Listener {
                 pl.rec.set(base + ".shard", true);
                 for (String c : pl.getConfig().getStringList("rewards.balrog")) Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("%player%", p.getName()));
             }
-            p.showTitle(Title.title(txt("\u00a76\u00a7lDUNMAR'S BANE HAS FALLEN"), txt(firstShard ? "\u00a7bYou earned the Dunmarrow Shard" : "\u00a7e" + DunmarrowTrials.fmt(ms)), Title.Times.times(java.time.Duration.ofMillis(300), java.time.Duration.ofSeconds(6), java.time.Duration.ofSeconds(1))));
+            p.showTitle(Title.title(txt("\u00a76\u00a7lVICTORY"), txt(firstShard ? "\u00a7bThe Bane has fallen. The Shard is yours." : "\u00a77The Bane has fallen  " + "\u00a7e" + DunmarrowTrials.fmt(ms)), Title.Times.times(java.time.Duration.ofMillis(300), java.time.Duration.ofSeconds(6), java.time.Duration.ofSeconds(1))));
             p.sendMessage(BPRE + "The beast falls into the deep. Time \u00a7e" + DunmarrowTrials.fmt(ms) + (pb && old > 0 ? " \u00a7anew best" : "") + (firstShard ? "\u00a7f. You hold the \u00a7bDunmarrow Shard\u00a7f." : ""));
             names += (names.isEmpty() ? "" : ", ") + p.getName();
             p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
