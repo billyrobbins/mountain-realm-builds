@@ -50,10 +50,12 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
 
     final Map<Integer, Stage> stages = new TreeMap<>();
     final Map<UUID, Run> runs = new HashMap<>();
+    long fallPenaltyMs = 5000L;                         // added to the run time for every lava fall
     final Set<UUID> ownTeleport = new HashSet<>();
     final List<Board> boards = new ArrayList<>();
     String worldName = "world"; Location lobby; int missionStage = 5; boolean actionBar = true;
     File recFile; YamlConfiguration rec;
+    Balrog balrog;
 
     // ---------- setup ----------
     @Override public void onEnable() {
@@ -63,9 +65,10 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
         Bukkit.getScheduler().runTaskTimer(this, this::tickBars, 20L, 2L);
         Bukkit.getScheduler().runTaskTimer(this, this::tickBoards, 60L, 100L);
         Bukkit.getScheduler().runTaskTimer(this, this::tickTrails, 40L, 3L);
+        balrog = new Balrog(this); balrog.enable();
         getLogger().info("Loaded " + stages.size() + " stages, " + boards.size() + " boards.");
     }
-    @Override public void onDisable() { restorePlanks(); removeBoards(); saveRec(); }
+    @Override public void onDisable() { if (balrog != null) balrog.disable(); restorePlanks(); removeBoards(); saveRec(); }
 
     // ---------- crumbling planks ----------
     final Set<Long> gone = new HashSet<>(), shaking = new HashSet<>();
@@ -99,6 +102,7 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
         worldName = getConfig().getString("world", "world");
         missionStage = getConfig().getInt("mission-stage", 5);
         actionBar = getConfig().getBoolean("action-bar", true);
+        fallPenaltyMs = Math.max(0, getConfig().getInt("fall-penalty-seconds", 5)) * 1000L;
         World w = Bukkit.getWorld(worldName);
         lobby = loc(w, getConfig().getString("lobby", "0,64,0,0"));
         ConfigurationSection ss = getConfig().getConfigurationSection("stages");
@@ -141,6 +145,14 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
     int done(UUID id) { return rec.getInt("players." + id + ".done", 0); }
     long best(UUID id, int n) { return rec.getLong("players." + id + ".best." + n, 0L); }
     String nameOf(String id) { return rec.getString("players." + id + ".name", "?"); }
+    /** falls in the best run of a stage (what > 0) or added up over the stages of a total; -1 = not recorded (older runs). */
+    int bestFalls(String id, int what) {
+        if (what == -2) return -1;
+        int last = what == 0 ? missionStage : stages.size(), sum = 0;
+        for (int n = what > 0 ? what : 1; n <= (what > 0 ? what : last); n++) { int f = rec.getInt("players." + id + ".bfalls." + n, -1); if (f < 0) return -1; sum += f; }
+        return sum;
+    }
+    String fallsTag(String id, int what) { int f = bestFalls(id, what); return f < 0 ? "" : "\u00a77, " + f + (f == 1 ? " fall" : " falls"); }
     static String fmt(long ms) { long m = ms / 60000, s = (ms / 1000) % 60, h = (ms % 1000) / 10; return m + ":" + (s < 10 ? "0" : "") + s + "." + (h < 10 ? "0" : "") + h; }
 
     /** top list: what = stage number, or 0 = mission total (stages 1..mission), -1 = legend total (all stages). Returns [uuid, ms] sorted. */
@@ -151,7 +163,8 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
         int last = what == 0 ? missionStage : stages.size();
         for (String id : ps.getKeys(false)) {
             long t = 0;
-            if (what > 0) t = ps.getLong(id + ".best." + what, 0L);
+            if (what == -2) t = ps.getLong(id + ".balrog", 0L);
+            else if (what > 0) t = ps.getLong(id + ".best." + what, 0L);
             else { for (int n = 1; n <= last; n++) { long b = ps.getLong(id + ".best." + n, 0L); if (b <= 0) { t = 0; break; } t += b; } }
             if (t > 0) out.add(new Object[] { id, t });
         }
@@ -264,27 +277,26 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
         runs.remove(id);
         String b = boosted(p);
         if (b != null) { p.sendMessage(PRE + "\u00a7cThat run does not count: " + b + " is not allowed."); return; }
-        long ms = Math.max(50, System.currentTimeMillis() - r.startMs);
+        long ms = Math.max(50, System.currentTimeMillis() - r.startMs) + r.falls * fallPenaltyMs;
         String base = "players." + id;
         long old = best(id, s.n); int d = done(id);
         boolean first = d < s.n, pb = old <= 0 || ms < old;
         List<Object[]> before = top(s.n);
         long record = before.isEmpty() ? 0 : (Long) before.get(0)[1];
         rec.set(base + ".name", p.getName());
-        if (pb) rec.set(base + ".best." + s.n, ms);
+        if (pb) { rec.set(base + ".best." + s.n, ms); rec.set(base + ".bfalls." + s.n, r.falls); }
         if (first) { rec.set(base + ".done", s.n); rec.set(base + ".first." + s.n, System.currentTimeMillis()); }
         rec.set(base + ".runs." + s.n, rec.getInt(base + ".runs." + s.n, 0) + 1);
         int rank = 1; for (Object[] o : top(s.n)) { if (o[0].equals(id.toString())) break; rank++; }
         p.sendTitle("\u00a7aStage " + s.n + " complete", "\u00a7e" + fmt(ms) + (pb && old > 0 ? " \u00a7anew best" : ""), 5, 60, 15);
         p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, 1f);
-        p.sendMessage(PRE + "\u00a7aStage " + s.n + " complete\u00a7f in \u00a7e" + fmt(ms) + "\u00a7f with " + r.falls + (r.falls == 1 ? " fall" : " falls") + ". "
+        p.sendMessage(PRE + "\u00a7aStage " + s.n + " complete\u00a7f in \u00a7e" + fmt(ms) + "\u00a7f with " + r.falls + (r.falls == 1 ? " fall" : " falls") + (r.falls > 0 && fallPenaltyMs > 0 ? " (" + (r.falls * fallPenaltyMs / 1000) + " s added)" : "") + ". "
             + (pb ? (old > 0 ? "New best, was " + fmt(old) + ". " : "") : "Your best is " + fmt(old) + ". ") + "You are \u00a7e#" + rank + "\u00a7f on this stage.");
         if (pb && (record <= 0 || ms < record) ) Bukkit.broadcastMessage(PRE + "\u00a7e" + p.getName() + "\u00a7f set a new record on stage " + s.n + ", " + s.name + ": \u00a7e" + fmt(ms));
         if (first) {
             if (s.n == missionStage) {
-                rec.set(base + ".shard", true);
-                Bukkit.broadcastMessage(PRE + "\u00a7e" + p.getName() + "\u00a7f has beaten the Trials of Dunmarrow and earned the \u00a7bDunmarrow Shard\u00a7f.");
-                p.sendMessage(PRE + "Climb the Shard Stair ahead to the vault. \u00a77Stages 6 and 7 lie beyond, for those who want more.");
+                Bukkit.broadcastMessage(PRE + "\u00a7e" + p.getName() + "\u00a7f has conquered the Trials of Dunmarrow and may now face \u00a74Dunmar's Bane\u00a7f.");
+                p.sendMessage(PRE + "Stage 5 is your checkpoint. Climb the Shard Stair to the vault and on to King's Landing: only the beast stands between you and the Dunmarrow Shard. \u00a77Stages 6 and 7 lie beyond, for those who want more.");
             } else if (s.n == missionStage + 1) {
                 rec.set(base + ".trail", "ember");
                 Bukkit.broadcastMessage(PRE + "\u00a7e" + p.getName() + "\u00a7f survived \u00a7c" + s.name + "\u00a7f and wears the \u00a76Ember Trail\u00a7f.");
@@ -345,7 +357,7 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
             if (p == null || s == null) continue;
             if (now - r.lastFall < 1500 && r.falls > 0 && !r.running) continue;
             p.sendActionBar(Component.text(r.running
-                ? "\u00a76Stage " + s.n + " \u00a7e" + fmt(now - r.startMs) + (r.falls > 0 ? " \u00a77falls " + r.falls : "")
+                ? "\u00a76Stage " + s.n + " \u00a7e" + fmt(now - r.startMs + r.falls * fallPenaltyMs) + (r.falls > 0 ? " \u00a77falls " + r.falls + (fallPenaltyMs > 0 ? " (+" + (r.falls * fallPenaltyMs / 1000) + " s)" : "") : "")
                 : "\u00a76Stage " + s.n + " \u00a77step off the ledge to start the clock"));
         }
     }
@@ -362,17 +374,18 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
     String boardText(Board b) {
         StringBuilder sb = new StringBuilder();
         if (b.what.equals("help")) {
-            sb.append("\u00a76\u00a7lThe Trials of Dunmarrow\n\u00a7fSeven stages. Each one opens the next.\n\u00a7fThe clock starts when you step off the first ledge.\n\u00a7fFall in the lava and you go back to your last checkpoint.\n\u00a7fFrom stage 4 on, three falls send you back to the start.\n\u00a7eBeat stage ").append(missionStage)
-              .append(" to earn the Dunmarrow Shard.\n\u00a7cThe stages after it have no checkpoints.\n\u00a77/trials shows your times. /trials top <stage> shows the best.");
+            sb.append("\u00a76\u00a7lThe Trials of Dunmarrow\n\u00a7fSeven stages. Each one opens the next.\n\u00a7fThe clock starts when you step off the first ledge.\n\u00a7fFall in the lava and you go back to your last checkpoint.\n\u00a7fEvery fall adds 5 seconds to your time.\n\u00a7eBeat stage ").append(missionStage)
+              .append(" to unlock the beast, who guards the Dunmarrow Shard.\n\u00a7cThe stages after it have no checkpoints.\n\u00a77/trials shows your times. /trials top <stage> shows the best.");
             return sb.toString();
         }
         int what; int rows;
         if (b.what.equals("stage")) { Stage s = stages.get(b.stage); what = b.stage; rows = 5; sb.append("\u00a76\u00a7lStage ").append(b.stage).append("\n\u00a7e").append(s == null ? "" : s.name).append("\n"); }
+        else if (b.what.equals("balrog")) { what = -2; rows = 10; sb.append("\u00a74\u00a7lSlayers of Dunmar's Bane\n\u00a77fastest kills\n"); }
         else if (b.what.equals("legend")) { what = -1; rows = 10; sb.append("\u00a76\u00a7lLegends of Dunmarrow\n\u00a77all ").append(stages.size()).append(" stages, best times added up\n"); }
         else { what = 0; rows = 10; sb.append("\u00a76\u00a7lThe Trials of Dunmarrow\n\u00a77stages 1 to ").append(missionStage).append(", best times added up\n"); }
         List<Object[]> t = top(what);
         if (t.isEmpty()) sb.append("\u00a78no times yet");
-        for (int i = 0; i < Math.min(rows, t.size()); i++) sb.append(i == 0 ? "\u00a7e" : "\u00a7f").append(i + 1).append(". ").append(nameOf((String) t.get(i)[0])).append("  \u00a7e").append(fmt((Long) t.get(i)[1])).append(i + 1 < Math.min(rows, t.size()) ? "\n" : "");
+        for (int i = 0; i < Math.min(rows, t.size()); i++) sb.append(i == 0 ? "\u00a7e" : "\u00a7f").append(i + 1).append(". ").append(nameOf((String) t.get(i)[0])).append("  \u00a7e").append(fmt((Long) t.get(i)[1])).append(fallsTag((String) t.get(i)[0], what)).append(i + 1 < Math.min(rows, t.size()) ? "\n" : "");
         return sb.toString();
     }
 
@@ -401,23 +414,24 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
         return null;
     }
     @Override public boolean onCommand(CommandSender sender, Command cmd, String label, String[] a) {
+        if (cmd.getName().equalsIgnoreCase("dunmar")) return balrog.command(sender, a);
         String sub = a.length == 0 ? "" : a[0].toLowerCase();
         boolean admin = sender.hasPermission("dunmarrowtrials.admin");
         switch (sub) {
             case "" -> {
                 if (!(sender instanceof Player p)) { sender.sendMessage("Players: /trials. Console: /trials top <stage|mission|legend>, reset <player>, setdone <player> <n>, reload."); return true; }
                 UUID id = p.getUniqueId(); int d = done(id);
-                p.sendMessage(PRE + "You have beaten \u00a7e" + d + "\u00a7f of " + stages.size() + " stages." + (rec.getBoolean("players." + id + ".shard", false) ? " \u00a7bYou hold the Dunmarrow Shard." : ""));
-                for (Stage s : stages.values()) { long b = best(id, s.n); p.sendMessage(" \u00a76" + s.n + ". \u00a7f" + s.name + "  " + (b > 0 ? "\u00a7e" + fmt(b) : s.n <= d + 1 ? "\u00a77open" : "\u00a78locked")); }
+                p.sendMessage(PRE + "You have beaten \u00a7e" + d + "\u00a7f of " + stages.size() + " stages." + (rec.getBoolean("players." + id + ".shard", false) ? " \u00a7bYou hold the Dunmarrow Shard." : d >= missionStage ? " \u00a74Dunmar's Bane awaits on the Narrow Span." : ""));
+                for (Stage s : stages.values()) { long b = best(id, s.n); p.sendMessage(" \u00a76" + s.n + ". \u00a7f" + s.name + "  " + (b > 0 ? "\u00a7e" + fmt(b) + fallsTag(id.toString(), s.n) : s.n <= d + 1 ? "\u00a77open" : "\u00a78locked")); }
                 p.sendMessage(" \u00a77/trials top <stage|mission|legend>, /trials quit, /trials trail <ember|soul|off>");
             }
             case "top" -> {
                 String w = a.length > 1 ? a[1].toLowerCase() : "mission"; int what;
-                if (w.equals("mission")) what = 0; else if (w.equals("legend")) what = -1; else { try { what = Integer.parseInt(w); } catch (Exception e) { what = 0; } if (!stages.containsKey(what)) what = 0; }
+                if (w.equals("mission")) what = 0; else if (w.equals("legend")) what = -1; else if (w.equals("bane")) what = -2; else { try { what = Integer.parseInt(w); } catch (Exception e) { what = 0; } if (!stages.containsKey(what)) what = 0; }
                 List<Object[]> t = top(what);
-                sender.sendMessage(PRE + "\u00a76Best times: " + (what > 0 ? "stage " + what + ", " + stages.get(what).name : what == 0 ? "stages 1 to " + missionStage + " added up" : "all stages added up"));
+                sender.sendMessage(PRE + "\u00a76Best times: " + (what == -2 ? "fastest kills of Dunmar's Bane" : what > 0 ? "stage " + what + ", " + stages.get(what).name : what == 0 ? "stages 1 to " + missionStage + " added up" : "all stages added up"));
                 if (t.isEmpty()) sender.sendMessage(" \u00a78no times yet");
-                for (int i = 0; i < Math.min(10, t.size()); i++) sender.sendMessage(" \u00a7f" + (i + 1) + ". " + nameOf((String) t.get(i)[0]) + "  \u00a7e" + fmt((Long) t.get(i)[1]));
+                for (int i = 0; i < Math.min(10, t.size()); i++) sender.sendMessage(" \u00a7f" + (i + 1) + ". " + nameOf((String) t.get(i)[0]) + "  \u00a7e" + fmt((Long) t.get(i)[1]) + fallsTag((String) t.get(i)[0], what));
             }
             case "quit", "leave" -> { if (sender instanceof Player p) { if (runs.containsKey(p.getUniqueId())) stop(p, "Run stopped."); else p.sendMessage(PRE + "You are not in a run."); } }
             case "trail" -> {
@@ -451,7 +465,7 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
     }
     @Override public List<String> onTabComplete(CommandSender s, Command c, String l, String[] a) {
         if (a.length == 1) return List.of("top", "quit", "trail");
-        if (a.length == 2 && a[0].equalsIgnoreCase("top")) return List.of("mission", "legend", "1", "2", "3", "4", "5", "6", "7");
+        if (a.length == 2 && a[0].equalsIgnoreCase("top")) return List.of("mission", "legend", "bane", "1", "2", "3", "4", "5", "6", "7");
         if (a.length == 2 && a[0].equalsIgnoreCase("trail")) return List.of("ember", "soul", "off");
         return List.of();
     }
