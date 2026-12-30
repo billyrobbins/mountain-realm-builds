@@ -284,7 +284,9 @@ public final class RealmStory extends JavaPlugin implements Listener {
                     case "flag" -> { d.flags.add(v); d.dirty = true; }
                     case "unflag" -> { d.flags.remove(v); d.dirty = true; }
                     case "inc" -> { d.n.merge(v, 1, Integer::sum); d.dirty = true; }
-                    case "give" -> { if (bagSlot(v) >= 0) { d.flags.add("own_" + v); d.dirty = true; if (countItem(p, v) > 0) break; } ItemStack s = makeItem(v); if (s != null) giveStack(p, s); }
+                    case "give" -> { if (stowOf(v) != null) { d.flags.add("own_" + v); d.dirty = true; if (d.bag.containsKey(v) || countItem(p, v) > 0) break; ItemStack s = makeItem(v); if (s == null) break; d.bag.put(v, s);
+                            p.sendMessage(Component.text(getConfig().getString("stow-line", "{item} is in your Post Bag.").replace("{item}", getConfig().getString("items." + v + ".name", v)), NamedTextColor.YELLOW)); break; }
+                        if (bagSlot(v) >= 0) { d.flags.add("own_" + v); d.dirty = true; if (countItem(p, v) > 0) break; } ItemStack s = makeItem(v); if (s != null) giveStack(p, s); }
                     case "take" -> takeItem(p, v, 64);
                     case "steal" -> { takeItem(p, v, 64); d.bag.remove(v); d.dirty = true; }
                     case "givemat" -> { String[] x = v.split("\\*"); Material m = mat(x[0]); if (m != null) giveStack(p, new ItemStack(m, x.length > 1 ? Integer.parseInt(x[1]) : 1)); }
@@ -926,8 +928,26 @@ public final class RealmStory extends JavaPlugin implements Listener {
         im.displayName(Component.text(name, NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false));
         im.lore(List.of(Component.text(lore, NamedTextColor.DARK_GRAY).decoration(TextDecoration.ITALIC, true))); it.setItemMeta(im); return it;
     }
-    private static final String[] TABS = { "Keepsakes", "Relics", "Crown shards" };
-    private static final Material[] TAB_ICON = { Material.LEATHER, Material.AMETHYST_SHARD, Material.PRISMARINE_SHARD };
+    private static final String[] TABS = { "Keepsakes", "Relics", "Crown shards", "Banners", "Hats" };
+    private static final Material[] TAB_ICON = { Material.LEATHER, Material.AMETHYST_SHARD, Material.PRISMARINE_SHARD, Material.WHITE_BANNER, Material.LEATHER_HELMET };
+    private static final String[] STOW = { null, null, null, "banners", "hats" };
+    /** Items with `stow: banners|hats` live on their own bag page instead of the pack. */
+    private String stowOf(String id) { return id == null ? null : getConfig().getString("items." + id + ".stow"); }
+    private List<String> stowIds(String tab) {
+        List<String> out = new ArrayList<>(); ConfigurationSection items = getConfig().getConfigurationSection("items");
+        if (items != null && tab != null) for (String id : items.getKeys(false)) if (tab.equals(items.getString(id + ".stow"))) out.add(id);
+        return out;
+    }
+    private void renderStow(Player p, Inventory inv, String tab) {
+        PD d = pd(p); int slot = 0;
+        for (String id : stowIds(tab)) {
+            if (slot >= 21) break;
+            ItemStack st = d.bag.get(id);
+            if (st != null) inv.setItem(slot++, st.clone());
+            else if (d.flags.contains("own_" + id) || d.flags.contains("gift_" + id) || countItem(p, id) > 0) inv.setItem(slot++, pane(Material.LIGHT_GRAY_STAINED_GLASS_PANE, getConfig().getString("items." + id + ".name", id), "Out of the bag. Click it in your pack to put it back."));
+        }
+        if (slot == 0) inv.setItem(10, pane(Material.GRAY_STAINED_GLASS_PANE, "Nothing here yet", "Earned with titles."));
+    }
     /** Relics and shards are kept by the Chronicle plugin; the bag only shows them. */
     @SuppressWarnings("unchecked")
     private void renderChronicle(Player p, Inventory inv, boolean shards) {
@@ -959,15 +979,17 @@ public final class RealmStory extends JavaPlugin implements Listener {
             if (i == page) { try { tm.setEnchantmentGlintOverride(true); } catch (Throwable ignored) { } }
             tab.setItemMeta(tm); inv.setItem(21 + i, tab);
         }
-        if (page > 0) { renderChronicle(p, inv, page == 2); return; }
         // buttons: things the bag hands out through another plugin (config bag-buttons: slot, material, name, lore, cmd)
         for (Map<?, ?> b : getConfig().getMapList("bag-buttons")) {
+            if ((b.get("page") == null ? 0 : num(b.get("page"))) != page) continue;
             int bs = b.get("slot") == null ? -1 : num(b.get("slot")); Material bm = mat(str(b.get("material"))); if (bs < 0 || bs >= inv.getSize() || bm == null) continue;
             ItemStack it = new ItemStack(bm); ItemMeta im = it.getItemMeta();
             im.displayName(Component.text(String.valueOf(b.get("name")), NamedTextColor.GOLD).decoration(TextDecoration.ITALIC, false));
             List<Component> lore = new ArrayList<>(); for (String ln : strs(b.get("lore"))) lore.add(Component.text(ln, NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false));
             im.lore(lore); it.setItemMeta(im); inv.setItem(bs, it);
         }
+        if (page >= 3) { renderStow(p, inv, STOW[page]); return; }
+        if (page > 0) { renderChronicle(p, inv, page == 2); return; }
         ConfigurationSection items = getConfig().getConfigurationSection("items"); if (items == null) return;
         for (String id : items.getKeys(false)) {
             int slot = bagSlot(id); if (slot < 0 || slot >= inv.getSize()) continue;
@@ -989,12 +1011,17 @@ public final class RealmStory extends JavaPlugin implements Listener {
         e.setCancelled(true); PD d = pd(p);
         if (e.getClickedInventory() == null) return;
         if (e.getClickedInventory() == h.inv && e.getSlot() >= 21 && e.getSlot() < 21 + TABS.length) { h.page = e.getSlot() - 21; p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.8f, 1f); renderBag(p, h.inv); return; }
-        if (h.page != 0) return;
+        if (e.getClickedInventory() == h.inv && h.page >= 3) {
+            ItemStack cur = e.getCurrentItem(); String id = itemId(cur); if (id == null || !d.bag.containsKey(id) || p.getInventory().firstEmpty() < 0) return;
+            p.getInventory().addItem(d.bag.remove(id)); d.dirty = true; save(p.getUniqueId(), d);
+            p.playSound(p.getLocation(), Sound.ITEM_BUNDLE_REMOVE_ONE, 0.8f, 1f); renderBag(p, h.inv); return;
+        }
         if (e.getClickedInventory() == h.inv) {
-            for (Map<?, ?> b : getConfig().getMapList("bag-buttons")) if (b.get("slot") != null && num(b.get("slot")) == e.getSlot() && b.get("cmd") != null) {
+            for (Map<?, ?> b : getConfig().getMapList("bag-buttons")) if (b.get("slot") != null && num(b.get("slot")) == e.getSlot() && b.get("cmd") != null && (b.get("page") == null ? 0 : num(b.get("page"))) == h.page) {
                 String c = String.valueOf(b.get("cmd")).replace("{player}", p.getName()).replace("{uuid}", p.getUniqueId().toString());
                 p.closeInventory(); Bukkit.getScheduler().runTask(this, () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c)); return;
             }
+            if (h.page != 0) return;
             String id = idAtBagSlot(e.getSlot()); if (id == null) return;
             ItemStack st = d.bag.get(id);
             if (st != null) { if (p.getInventory().firstEmpty() < 0) return; d.bag.remove(id); p.getInventory().addItem(st); }
@@ -1004,8 +1031,11 @@ public final class RealmStory extends JavaPlugin implements Listener {
                 if (!found) return;
             }
         } else {
-            ItemStack cur = e.getCurrentItem(); String id = itemId(cur); if (id == null || bagSlot(id) < 0 || d.bag.containsKey(id)) return;
-            d.bag.put(id, cur.clone()); e.getClickedInventory().setItem(e.getSlot(), null);
+            ItemStack cur = e.getCurrentItem(); String id = itemId(cur); String tab = stowOf(id); if (id == null || (bagSlot(id) < 0 && tab == null) || d.bag.containsKey(id)) return;
+            if (tab == null && h.page != 0) return;
+            ItemStack one = cur.clone(); one.setAmount(1); d.bag.put(id, one);
+            if (cur.getAmount() > 1) cur.setAmount(cur.getAmount() - 1); else e.getClickedInventory().setItem(e.getSlot(), null);
+            if (tab != null) for (int i = 0; i < STOW.length; i++) if (tab.equals(STOW[i])) h.page = i;
         }
         d.flags.addAll(d.bag.keySet().stream().map(k -> "own_" + k).toList()); d.dirty = true; save(p.getUniqueId(), d);
         p.playSound(p.getLocation(), Sound.ITEM_BUNDLE_INSERT, 0.8f, 1f); renderBag(p, h.inv);

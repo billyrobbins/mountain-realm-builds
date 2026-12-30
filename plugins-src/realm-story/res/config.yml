@@ -201,36 +201,36 @@ items:
   trophy: {material: NETHER_STAR, name: "Dawnsilver Trophy", lore: ["For the one who broke the crown."], bag-slot: 26, keeper: "Ione Castellan"}
   seal: {material: GOLD_NUGGET, name: "Wayfarer's Seal", glint: true, bag-slot: 2, keeper: "Bram Holloway"}
   # banners that come with a title: ordinary banners, yours to place or put on a shield
-  bn_hollowmere: {material: LIME_BANNER, name: "Banner of Hollowmere", lore: ["Earned, not bought."], loose: true, patterns: ["YELLOW circle"]}
-  bn_crossway: {material: BROWN_BANNER, name: "Banner of Crossway", lore: ["Earned, not bought."], loose: true, patterns: ["WHITE straight_cross"]}
-  bn_eldwood: {material: BLUE_BANNER, name: "Banner of Eldwood", lore: ["Earned, not bought."], loose: true, patterns: ["LIGHT_GRAY cross", "LIGHT_GRAY straight_cross"]}
-  bn_dunmarrow: {material: BLACK_BANNER, name: "Banner of Dunmarrow", lore: ["Earned, not bought."], loose: true, patterns: ["ORANGE gradient_up", "ORANGE triangle_bottom"]}
-  bn_aurelwood: {material: GREEN_BANNER, name: "Banner of Aurelwood", lore: ["Earned, not bought."], loose: true, patterns: ["YELLOW rhombus"]}
-  bn_watchhill: {material: GRAY_BANNER, name: "Banner of Watchhill", lore: ["Earned, not bought."], loose: true, patterns: ["BLUE stripe_left", "BLUE stripe_right"]}
-  bn_highmead: {material: GREEN_BANNER, name: "Banner of Highmead", lore: ["Earned, not bought."], loose: true, patterns: ["WHITE stripe_center", "WHITE triangles_top"]}
-  bn_deepwall: {material: GRAY_BANNER, name: "Banner of Deepwall", lore: ["Earned, not bought."], loose: true, patterns: ["RED bricks"]}
-  bn_ironspire: {material: BLACK_BANNER, name: "Banner of Ironspire", lore: ["Earned, not bought."], loose: true, patterns: ["WHITE stripe_center"]}
-  bn_veilfall: {material: GREEN_BANNER, name: "Banner of Veilfall", lore: ["Earned, not bought."], loose: true, patterns: ["WHITE gradient", "WHITE stripe_center"]}
-  bn_valcrest: {material: WHITE_BANNER, name: "Banner of Valcrest", lore: ["Earned, not bought."], loose: true, patterns: ["BLACK stripe_left", "BLACK stripe_right", "BLACK stripe_top"]}
-  bn_duskspire: {material: CYAN_BANNER, name: "Banner of Duskspire", lore: ["Earned, not bought."], loose: true, patterns: ["WHITE circle"]}
-  bn_ashmar: {material: RED_BANNER, name: "Banner of Ashmar", lore: ["Earned, not bought."], loose: true, patterns: ["YELLOW stripe_bottom", "YELLOW triangles_bottom", "RED stripe_downleft"]}
-  bn_throne: {material: BLACK_BANNER, name: "Banner of the Shardthrone", lore: ["Earned, not bought."], loose: true, patterns: ["RED gradient", "YELLOW stripe_bottom", "YELLOW triangles_bottom", "YELLOW border"]}
-  bn_lava: {material: BLACK_BANNER, name: "Lavawalker's Banner", lore: ["Earned, not bought."], loose: true, patterns: ["ORANGE triangle_bottom", "YELLOW border"]}
-  bn_tuck: {material: WHITE_BANNER, name: "Tuck's Pennant", lore: ["Earned, not bought."], loose: true, patterns: ["LIGHT_BLUE diagonal_left", "RED border"]}
-  bn_gloom: {material: BLACK_BANNER, name: "Gloomwalker's Banner", lore: ["Earned, not bought."], loose: true, patterns: ["WHITE skull", "GREEN border"]}
+  bn_hollowmere: {material: LIME_BANNER, stow: banners, name: "Banner of Hollowmere", lore: ["Earned, not bought."], loose: true, patterns: ["YELLOW circle"]}
+  bn_crossway: {material: BROWN_BANNER, stow: banners, name: "Banner of Crossway", lore: ["Earned, not bought."], loose: true, patterns: ["WHITE straight_cross"]}
+  bn_eldwood: {material: BLUE_BANNER, stow: banners, name: "Banner of Eldwood", lore: ["Earned, not bought."], loose: true, patterns: ["LIGHT_GRAY cross", "LIGHT_GRAY straight_cross"]}
+  bn_dunmarrow: {material: BLACK_BANNER, stow: banners, name: "Banner of Dunmarrow", lore: ["Earned, not bought."], loose: true, patterns: ["ORANGE gradient_up", "ORANGE triangle_bottom"]}
+  bn_aurelwood: {material: GREEN_BANNER, stow: banners, name: "Banner of Aurelwood", lore: ["Earned, not bought."], loose: true, patterns: ["YELLOW rhombus"]}
+  bn_watchhill: {material: GRAY_BANNER, stow: banners, name: "Banner of Watchhill", lore: ["Earned, not bought."], loose: true, patterns: ["BLUE stripe_left", "BLUE stripe_right"]}
+  bn_highmead: {material: GREEN_BANNER, stow: banners, name: "Banner of Highmead", lore: ["Earned, not bought."], loose: true, patterns: ["WHITE stripe_center", "WHITE triangles_top"]}
+  bn_deepwall: {material: GRAY_BANNER, stow: banners, name: "Banner of Deepwall", lore: ["Earned, not bought."], loose: true, patterns: ["RED bricks"]}
+  bn_ironspire: {material: BLACK_BANNER, stow: banners, name: "Banner of Ironspire", lore: ["Earned, not bought."], loose: true, patterns: ["WHITE stripe_center"]}
+  bn_veilfall: {material: GREEN_BANNER, stow: banners, name: "Banner of Veilfall", lore: ["Earned, not bought."], loose: true, patterns: ["WHITE gradient", "WHITE stripe_center"]}
+  bn_valcrest: {material: WHITE_BANNER, stow: banners, name: "Banner of Valcrest", lore: ["Earned, not bought."], loose: true, patterns: ["BLACK stripe_left", "BLACK stripe_right", "BLACK stripe_top"]}
+  bn_duskspire: {material: CYAN_BANNER, stow: banners, name: "Banner of Duskspire", lore: ["Earned, not bought."], loose: true, patterns: ["WHITE circle"]}
+  bn_ashmar: {material: RED_BANNER, stow: banners, name: "Banner of Ashmar", lore: ["Earned, not bought."], loose: true, patterns: ["YELLOW stripe_bottom", "YELLOW triangles_bottom", "RED stripe_downleft"]}
+  bn_throne: {material: BLACK_BANNER, stow: banners, name: "Banner of the Shardthrone", lore: ["Earned, not bought."], loose: true, patterns: ["RED gradient", "YELLOW stripe_bottom", "YELLOW triangles_bottom", "YELLOW border"]}
+  bn_lava: {material: BLACK_BANNER, stow: banners, name: "Lavawalker's Banner", lore: ["Earned, not bought."], loose: true, patterns: ["ORANGE triangle_bottom", "YELLOW border"]}
+  bn_tuck: {material: WHITE_BANNER, stow: banners, name: "Tuck's Pennant", lore: ["Earned, not bought."], loose: true, patterns: ["LIGHT_BLUE diagonal_left", "RED border"]}
+  bn_gloom: {material: BLACK_BANNER, stow: banners, name: "Gloomwalker's Banner", lore: ["Earned, not bought."], loose: true, patterns: ["WHITE skull", "GREEN border"]}
   # hats that come with a title: worn like a helmet, give no armour, never wear out
-  hat_ferry: {material: LEATHER_HELMET, name: "Ferryman's Hat", lore: ["Looks only."], looks-only: true, color: "5b4a3a"}
-  hat_reed: {material: LEATHER_HELMET, name: "Reed Fishing Hat", lore: ["Looks only."], looks-only: true, color: "d9c36a"}
-  hat_fletcher: {material: LEATHER_HELMET, name: "Fletcher's Cap", lore: ["Looks only."], looks-only: true, color: "3f6b35"}
-  hat_dented: {material: CHAINMAIL_HELMET, name: "Dented Helm", lore: ["Looks only."], looks-only: true}
-  hat_garland: {material: LEATHER_HELMET, name: "Festival Garland", lore: ["Looks only."], looks-only: true, color: "e58fb0"}
-  hat_hum: {material: LEATHER_HELMET, name: "Hum's Feathered Hat", lore: ["Looks only."], looks-only: true, color: "3b6ea5"}
-  hat_arena: {material: GOLDEN_HELMET, name: "Gold-trimmed Helm", lore: ["Looks only."], looks-only: true}
-  hat_plume: {material: LEATHER_HELMET, name: "Champion's Plume", lore: ["Looks only."], looks-only: true, color: "b3261e"}
-  hat_circlet: {material: IRON_HELMET, name: "Silver Circlet", lore: ["Looks only."], looks-only: true}
-  hat_crown: {material: GOLDEN_HELMET, name: "Small Gold Crown", lore: ["Looks only. The rarest thing in the realm."], looks-only: true, glint: true}
-  bn_gate: {material: WHITE_BANNER, name: "Gatekeeper's Banner", lore: ["Earned, not bought."], loose: true, patterns: ["YELLOW stripe_left", "YELLOW stripe_right", "YELLOW stripe_top"]}
-  bn_arena: {material: RED_BANNER, name: "Arena Banner", lore: ["Earned, not bought."], loose: true, patterns: ["BLACK cross", "YELLOW border"]}
+  hat_ferry: {material: LEATHER_HELMET, stow: hats, name: "Ferryman's Hat", lore: ["Looks only."], looks-only: true, color: "5b4a3a"}
+  hat_reed: {material: LEATHER_HELMET, stow: hats, name: "Reed Fishing Hat", lore: ["Looks only."], looks-only: true, color: "d9c36a"}
+  hat_fletcher: {material: LEATHER_HELMET, stow: hats, name: "Fletcher's Cap", lore: ["Looks only."], looks-only: true, color: "3f6b35"}
+  hat_dented: {material: CHAINMAIL_HELMET, stow: hats, name: "Dented Helm", lore: ["Looks only."], looks-only: true}
+  hat_garland: {material: LEATHER_HELMET, stow: hats, name: "Festival Garland", lore: ["Looks only."], looks-only: true, color: "e58fb0"}
+  hat_hum: {material: LEATHER_HELMET, stow: hats, name: "Hum's Feathered Hat", lore: ["Looks only."], looks-only: true, color: "3b6ea5"}
+  hat_arena: {material: GOLDEN_HELMET, stow: hats, name: "Gold-trimmed Helm", lore: ["Looks only."], looks-only: true}
+  hat_plume: {material: LEATHER_HELMET, stow: hats, name: "Champion's Plume", lore: ["Looks only."], looks-only: true, color: "b3261e"}
+  hat_circlet: {material: IRON_HELMET, stow: hats, name: "Silver Circlet", lore: ["Looks only."], looks-only: true}
+  hat_crown: {material: GOLDEN_HELMET, stow: hats, name: "Small Gold Crown", lore: ["Looks only. The rarest thing in the realm."], looks-only: true, glint: true}
+  bn_gate: {material: WHITE_BANNER, stow: banners, name: "Gatekeeper's Banner", lore: ["Earned, not bought."], loose: true, patterns: ["YELLOW stripe_left", "YELLOW stripe_right", "YELLOW stripe_top"]}
+  bn_arena: {material: RED_BANNER, stow: banners, name: "Arena Banner", lore: ["Earned, not bought."], loose: true, patterns: ["BLACK cross", "YELLOW border"]}
 
 # old compass list: only used when no rumours are set below (the locator dot guides the campaign now).
 compass:
@@ -1113,6 +1113,8 @@ on-flag:
   # admin help: `quest flag <player> givepony` brings the lent pony to where the player stands
   # admin help: `quest flag <player> rekit` hands the Lamplighter's kit again (pieces the player still has are skipped)
   rekit: {do: ["unflag:rekit", "give:kit_helm", "give:kit_chest", "give:kit_legs", "give:kit_boots", "give:kit_shield", "give:kit_sword", "give:kit_bow", "givemat:ARROW*48", "give:kit_heal", "give:kit_heal", "give:kit_heal", "give:kit_heal", "givemat:GOLDEN_APPLE*2", "givemat:MILK_BUCKET", "sound:ITEM_ARMOR_EQUIP_IRON"]}
+  # admin help: `quest flag <player> recoat` hands the Lamplighter's Coat again if the player has none
+  recoat: {do: ["unflag:recoat", "give:kit_chest"]}
   givepony: {do: ["pony", "flag:pony_out", "unflag:givepony", "tell:Biscuit trots up the road behind you, looking pleased with herself."]}
   # the first relic a player holds, from anywhere (set by first-relic-flag)
   relic1: {do: ["wait:80", "tell:You have found a relic. Old things like it are hidden all over the realm, and nobody will point the way.", "wait:80", "tell:Type /chronicle to see the relics you hold and how many are still out there.", "wait:80", "tell:A relic can be set on a Relic Stand, for anyone who visits to see."]}
@@ -1149,8 +1151,8 @@ choices:
 # no floating names over any plugin-made figure or creature; a story character's name shows above the hotbar when looked at within this many blocks (0 = never)
 # extra things in the bag that another plugin hands out when clicked
 bag-buttons:
-  - {slot: 24, material: LECTERN, name: "Relic Stand", lore: ["For your home. Click to take it out.", "If you lose it, take it out again here."], cmd: "chronicle admin givestands {player}"}
-  - {slot: 25, material: DARK_OAK_SIGN, name: "Fish Plaque", lore: ["For your home. Click to take it out.", "If you lose it, take it out again here."], cmd: "chronicle admin givestands {player}"}
+  - {page: 1, slot: 19, material: LECTERN, name: "Relic Stand", lore: ["For your home. Click to take it out.", "If you lose it, take it out again here."], cmd: "chronicle admin givestands {player}"}
+  - {page: 1, slot: 20, material: DARK_OAK_SIGN, name: "Fish Plaque", lore: ["For your home. Click to take it out.", "If you lose it, take it out again here."], cmd: "chronicle admin givestands {player}"}
 # a goal that has stood this many seconds without progress adds which way and how far to its place (goal `at:`); -1 = never
 # ripe crops a player may cut inside a box although the zone is protected: one item to the player, the crop is replanted and stands ripe again after regrow-seconds
 # one extra line per character, said once after whatever they had to say; `if` holds it back (keepers: until their chapter is done)
