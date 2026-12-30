@@ -120,7 +120,7 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
             if (s.board != null) { Board b = new Board(); b.loc = s.board; b.what = "stage"; b.stage = s.n; boards.add(b); }
         }
         for (String line : getConfig().getStringList("boards")) {
-            String[] p = line.split(",");
+            String[] p = line.split(",", 4);
             if (p.length < 4) continue;
             Board b = new Board(); b.loc = new Location(w, Double.parseDouble(p[0].trim()), Double.parseDouble(p[1].trim()), Double.parseDouble(p[2].trim())); b.what = p[3].trim(); boards.add(b);
         }
@@ -235,6 +235,10 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
         if (!eligible(p)) return;                        // builders and flyers walk about freely, they are just not timed
         UUID id = p.getUniqueId();
         int d = done(id);
+        if (s.n > missionStage && d >= missionStage && !rec.getBoolean("players." + id + ".shard", false)) {   // bonus stages open only after the beast
+            p.sendActionBar(Component.text("\u00a7cThis trial opens when Dunmar's Bane has fallen. \u00a7fClimb the Shard Stair to the bridge."));
+            return;
+        }
         if (s.n > d + 1) {
             p.sendMessage(PRE + "\u00a7cStage " + s.n + " is locked. \u00a7fBeat stage " + (d + 1) + " first.");
             tp(p, lobby);
@@ -373,13 +377,14 @@ public class DunmarrowTrials extends JavaPlugin implements Listener {
 
     String boardText(Board b) {
         StringBuilder sb = new StringBuilder();
+        if (b.what.startsWith("text:")) return b.what.substring(5).replace("|", "\n").replace('&', '\u00a7');
         if (b.what.equals("help")) {
             sb.append("\u00a76\u00a7lThe Trials of Dunmarrow\n\u00a7fSeven stages. Each one opens the next.\n\u00a7fThe clock starts when you step off the first ledge.\n\u00a7fFall in the lava and you go back to your last checkpoint.\n\u00a7fEvery fall adds 5 seconds to your time.\n\u00a7eBeat stage ").append(missionStage)
               .append(" to unlock the beast, who guards the Dunmarrow Shard.\n\u00a7cThe stages after it have no checkpoints.\n\u00a77/trials shows your times. /trials top <stage> shows the best.");
             return sb.toString();
         }
         int what; int rows;
-        if (b.what.equals("stage")) { Stage s = stages.get(b.stage); what = b.stage; rows = 5; sb.append("\u00a76\u00a7lStage ").append(b.stage).append("\n\u00a7e").append(s == null ? "" : s.name).append("\n"); }
+        if (b.what.equals("stage")) { Stage s = stages.get(b.stage); what = b.stage; rows = 5; sb.append("\u00a76\u00a7lStage ").append(b.stage).append("\n\u00a7e").append(s == null ? "" : s.name).append("\n"); if (b.stage > missionStage) sb.append("\u00a77bonus trial, opens when Dunmar's Bane falls\n"); }
         else if (b.what.equals("balrog")) { what = -2; rows = 10; sb.append("\u00a74\u00a7lSlayers of Dunmar's Bane\n\u00a77fastest kills\n"); }
         else if (b.what.equals("legend")) { what = -1; rows = 10; sb.append("\u00a76\u00a7lLegends of Dunmarrow\n\u00a77all ").append(stages.size()).append(" stages, best times added up\n"); }
         else { what = 0; rows = 10; sb.append("\u00a76\u00a7lThe Trials of Dunmarrow\n\u00a77stages 1 to ").append(missionStage).append(", best times added up\n"); }
