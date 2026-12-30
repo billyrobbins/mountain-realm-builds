@@ -34,7 +34,7 @@ public final class LampClimb extends JavaPlugin implements Listener {
     static final class Lamp { String name, where; int[] lamp, mark; }
     static final class Run {
         final UUID id; final String name; int idx; long startMs, endAt; boolean done;
-        final List<Display> lit = new ArrayList<>(); Display glow; int cycle;
+        final List<Display> lit = new ArrayList<>(); Display glow, pad; int cycle, padFor = -1;
         Run(Player p) { id = p.getUniqueId(); name = p.getName(); }
     }
 
@@ -139,11 +139,29 @@ public final class LampClimb extends JavaPlugin implements Listener {
         p.showEntity(this, d);
         return d;
     }
+    /** the pad of the run's current lamp: a glowing gold tile that shows through the tree */
+    void padMark(Run r, Player p) {
+        if (r.padFor == r.idx && r.pad != null && r.pad.isValid()) return;
+        if (r.pad != null) r.pad.remove();
+        int[] m = lamps.get(r.idx).mark;
+        BlockDisplay d = world.spawn(new Location(world, m[0], m[1] - 1, m[2]), BlockDisplay.class, x -> {
+            x.setBlock(Material.GOLD_BLOCK.createBlockData());
+            x.setTransformation(new Transformation(new Vector3f(-1.02f, -0.02f, -1.02f), new Quaternionf(), new Vector3f(3.04f, 1.04f, 3.04f), new Quaternionf()));
+            x.setBrightness(new Display.Brightness(15, 15)); x.setViewRange(6f);
+            x.setGlowing(true); x.setGlowColorOverride(Color.YELLOW);
+            x.setPersistent(false); x.addScoreboardTag(TAG); x.setVisibleByDefault(false);
+        });
+        p.showEntity(this, d); r.pad = d; r.padFor = r.idx;
+    }
+    boolean onPad(Location l, int[] m) {
+        double rad = getConfig().getDouble("mark-radius", 2.6);
+        return Math.hypot(l.getX() - (m[0] + .5), l.getZ() - (m[2] + .5)) <= rad && Math.abs(l.getY() - m[1]) <= 2.5;
+    }
     void unglow(Run r) { if (r.glow != null) { r.glow.remove(); r.glow = null; } }
     boolean isTop(Run r) { return r.idx == lamps.size() - 1; }
     /** wake the run's current lamp */
     void wake(Run r, Player p) {
-        unglow(r); r.cycle = 0;
+        unglow(r); r.cycle = 0; padMark(r, p);
         if (!isTop(r)) r.glow = overlay(p, lamps.get(r.idx).lamp, true);
     }
     int lead() { return getConfig().getInt("top-lamp.bell-lead", 20); }
@@ -180,11 +198,11 @@ public final class LampClimb extends JavaPlugin implements Listener {
             if (tickNo % 6 == 0) {
                 if (r.glow != null) p.spawnParticle(Particle.WAX_ON, centre(l.lamp), 6, .6, .6, .6, 0, null, true);
                 Location m = centre(l.mark);
-                if (p.getLocation().distanceSquared(m) > 2.5 * 2.5) for (double y = -.3; y <= 2.2; y += .5) p.spawnParticle(Particle.WAX_ON, m.getX(), m.getY() + y, m.getZ(), 1, .15, .1, .15, 0, null, true);
+                if (!onPad(p.getLocation(), l.mark)) for (double y = -.4; y <= 14; y += .45) p.spawnParticle(Particle.END_ROD, m.getX(), m.getY() + y, m.getZ(), 1, .05, .1, .05, 0, null, true);
             }
             if (tickNo % 10 == 0) {
                 long left = r.startMs == 0 ? limit * 1000L : limit * 1000L - (now - r.startMs);
-                p.sendActionBar(ChatColor.GOLD + "Lamp " + (r.idx + 1) + "/" + lamps.size() + ChatColor.GRAY + "  \u2022  " + (left < 30000 ? ChatColor.RED : ChatColor.AQUA) + fmt(Math.max(0, left)).replaceAll("\\.\\d$", ""));
+                p.sendActionBar(ChatColor.GOLD + "Lamp " + (r.idx + 1) + "/" + lamps.size() + ChatColor.GRAY + "  \u2022  " + (onPad(p.getLocation(), l.mark) ? ChatColor.GREEN + tx("on-pad") : ChatColor.YELLOW + tx("to-pad").replace("%where%", l.where)) + ChatColor.GRAY + "  \u2022  " + (left < 30000 ? ChatColor.RED : ChatColor.AQUA) + fmt(Math.max(0, left)).replaceAll("\\.\\d$", ""));
             }
         }
         if (tickNo % 100 == 0) board(false);
@@ -204,13 +222,14 @@ public final class LampClimb extends JavaPlugin implements Listener {
         if (r.idx >= lamps.size()) { win(r, p); return; }
         title(p, "", tx("lit").replace("%n%", String.valueOf(r.idx)));
         Lamp n = lamps.get(r.idx);
-        if (!n.where.equals(l.where)) p.sendMessage(pre() + tx("next").replace("%where%", n.where));
+        p.sendMessage(pre() + tx(java.util.Arrays.equals(n.mark, l.mark) ? "next-same" : "next").replace("%where%", n.where).replace("%lamp%", Character.toLowerCase(n.name.charAt(0)) + n.name.substring(1)));
         wake(r, p);
     }
 
     void win(Run r, Player p) {
         r.idx = lamps.size() - 1;
         long ms = System.currentTimeMillis() - r.startMs;
+        if (r.pad != null) { r.pad.remove(); r.pad = null; }
         r.done = true; r.endAt = System.currentTimeMillis() + 25000;
         strip(p);
         String base = "players." + r.id;
@@ -248,7 +267,7 @@ public final class LampClimb extends JavaPlugin implements Listener {
 
     void end(Run r, String why, boolean takeBow) {
         runs.remove(r.id);
-        unglow(r); r.lit.forEach(Entity::remove); r.lit.clear();
+        unglow(r); if (r.pad != null) r.pad.remove(); r.lit.forEach(Entity::remove); r.lit.clear();
         Player p = Bukkit.getPlayer(r.id);
         if (p != null) { if (takeBow) strip(p); if (why != null) p.sendMessage(pre() + why); }
     }
@@ -292,8 +311,7 @@ public final class LampClimb extends JavaPlugin implements Listener {
         if (r == null || r.done) { ar.remove(); strip(p); return; }
         if (r.startMs == 0) r.startMs = System.currentTimeMillis();
         int[] m = lamps.get(r.idx).mark; Location l = p.getLocation();
-        double rad = getConfig().getDouble("mark-radius", 2.6);
-        boolean on = Math.hypot(l.getX() - (m[0] + .5), l.getZ() - (m[2] + .5)) <= rad && Math.abs(l.getY() - m[1]) <= 2.5;
+        boolean on = onPad(l, m);
         ar.addScoreboardTag(TAG); ar.addScoreboardTag(on ? "lc_on" : "lc_off"); ar.addScoreboardTag("lc_" + r.idx);
     }
 
@@ -361,8 +379,8 @@ public final class LampClimb extends JavaPlugin implements Listener {
             default -> {
                 if (s instanceof Player p) {
                     Run r = runs.get(p.getUniqueId());
-                    if (r != null && !r.done) p.sendMessage(pre() + "Lamp " + (r.idx + 1) + " of " + lamps.size() + ": " + lamps.get(r.idx).name + ", from the mark on " + lamps.get(r.idx).where + ".  /lamps leave");
-                    else { long ms = rec.getLong("players." + p.getUniqueId() + ".ms", 0); p.sendMessage(pre() + (ms > 0 ? "Your best climb: " + fmt(ms) + ". " : "") + "Right-click the first gold mark under the great tree to shoot.  /lamps top"); }
+                    if (r != null && !r.done) p.sendMessage(pre() + "Lamp " + (r.idx + 1) + " of " + lamps.size() + ": " + lamps.get(r.idx).name + ", from the pad on " + lamps.get(r.idx).where + ".  /lamps leave");
+                    else { long ms = rec.getLong("players." + p.getUniqueId() + ".ms", 0); p.sendMessage(pre() + (ms > 0 ? "Your best climb: " + fmt(ms) + ". " : "") + "Right-click the first gold pad on the first flet of the great tree to shoot.  /lamps top"); }
                 } else s.sendMessage("lamps start|unlock <player>, stop, reload, status, top");
             }
         }
