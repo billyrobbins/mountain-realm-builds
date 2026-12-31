@@ -16,6 +16,21 @@ river:
     - [5837.5, 6404.0]
     - [5837.5, 6448.0]
     - [5837.5, 6476.0]
+    # the lake: narrower gates set left and right of the buoy line (x centre, z, half width)
+    - [5845.5, 6500.0, 4.3]
+    - [5830.5, 6524.0, 4.3]
+    - [5845.5, 6548.0, 4.3]
+    - [5830.5, 6572.0, 4.3]
+    - [5845.5, 6596.0, 4.3]
+    - [5830.5, 6620.0, 4.3]
+    - [5845.5, 6640.0, 4.3]
+  # gates before this number are the river; from here on the current pulls the boat toward the falls
+  lake-from-gate: 5
+  lake-line: "The current has you."
+  current-start: 0.012
+  current-end: 0.03
+  # past this line the boat is at the lip of the great falls: it goes down the Throat too
+  catch-z: 6668.0
   gate-half-width: 8.5
   gate-penalty-seconds: 5
   limit-seconds: 360

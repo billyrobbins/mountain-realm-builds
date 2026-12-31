@@ -49,7 +49,7 @@ public final class WatchhillFalls extends JavaPlugin implements Listener {
     enum St { RIVER, DROP }
 
     static final class Run {
-        final UUID id; St st = St.RIVER; Entity boat; long riverStart, startMs, offSince, lastHit; int gate, penalty, section = 1; boolean timed = true;
+        final UUID id; St st = St.RIVER; Entity boat; long riverStart, startMs, offSince, lastHit; int gate, penalty, section = 1; boolean timed = true, thrown = true;
         Entity wLog, wFig;
         Run(UUID id) { this.id = id; }
     }
@@ -58,13 +58,13 @@ public final class WatchhillFalls extends JavaPlugin implements Listener {
     final Map<UUID, Run> runs = new HashMap<>();
     final Map<UUID, Entity> seated = new HashMap<>();
     File recFile; YamlConfiguration rec;
-    int tickNo;
+    int tickNo, lakeFrom;
 
     // config
     boolean requireAllow;
     double[] boatAt, moorAt, dockAt, throwAt, throwVel, shaft, seatAt;
     double[][] gates, ledges, ledgeBoxes;
-    double gateHalf, mouthZ, mouthX, mouthHalf, poolY, shaftTopY, sec2Y, sec3Y, riverX, riverBendZ;
+    double gateHalf, catchZ, current0, current1, mouthZ, mouthX, mouthHalf, poolY, shaftTopY, sec2Y, sec3Y, riverX, riverBendZ;
     int[] chest, seatBox;
     long limitMs, gatePenaltyMs;
     boolean wretch; double wretchBehind, waterY;
@@ -94,9 +94,10 @@ public final class WatchhillFalls extends JavaPlugin implements Listener {
         requireAllow = c.getBoolean("require-allow", false);
         boatAt = arr(c, "river.boat"); moorAt = arr(c, "river.moored"); dockAt = arr(c, "river.dock");
         gateHalf = c.getDouble("river.gate-half-width", 8.5);
-        gates = arr2(c, "river.gates");
+        gates = arr2(c, "river.gates"); lakeFrom = Math.min(gates.length, c.getInt("river.lake-from-gate", gates.length));
         mouthZ = c.getDouble("river.mouth.z"); mouthX = c.getDouble("river.mouth.x"); mouthHalf = c.getDouble("river.mouth.half-width", 6);
         limitMs = c.getLong("river.limit-seconds", 360) * 1000L; gatePenaltyMs = c.getLong("river.gate-penalty-seconds", 5) * 1000L;
+        catchZ = c.getDouble("river.catch-z", mouthZ + 14); current0 = c.getDouble("river.current-start", 0.012); current1 = c.getDouble("river.current-end", 0.03);
         riverX = c.getDouble("river.centre-x"); riverBendZ = c.getDouble("river.bend-z"); waterY = c.getDouble("river.water-y", 62);
         wretch = c.getBoolean("wretch.enabled", true); wretchBehind = c.getDouble("wretch.behind", 30);
         throwAt = arr(c, "drop.throw"); throwVel = arr(c, "drop.throw-velocity"); shaft = arr(c, "drop.shaft");
@@ -166,15 +167,21 @@ public final class WatchhillFalls extends JavaPlugin implements Listener {
         Location l = r.boat.getLocation();
         while (r.gate < gates.length && l.getZ() >= gates[r.gate][1]) {
             if (r.gate == 0) r.startMs = now;
-            if (Math.abs(l.getX() - gates[r.gate][0]) > gateHalf) {
+            if (Math.abs(l.getX() - gates[r.gate][0]) > (gates[r.gate].length > 2 ? gates[r.gate][2] : gateHalf)) {
                 r.penalty += gatePenaltyMs;
                 p.sendActionBar(ChatColor.RED + "Missed the gate. +" + (gatePenaltyMs / 1000) + " seconds.");
                 p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.6f);
                 r.lastHit = now;
             } else p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.8f, 1f + r.gate * 0.12f);
             r.gate++;
+            if (r.gate == lakeFrom && lakeFrom < gates.length) title(p, "", ChatColor.GRAY + getConfig().getString("river.lake-line", "The current has you."), 5, 40, 15);
         }
-        if (r.gate >= gates.length && l.getZ() >= mouthZ && Math.abs(l.getX() - mouthX) <= mouthHalf) { overTheLip(p, r); return; }
+        // the gate in the crag, the lip of either great fall, or a boat already going over: all roads lead down the Throat
+        if (r.gate >= lakeFrom && ((l.getZ() >= mouthZ && Math.abs(l.getX() - mouthX) <= mouthHalf) || l.getZ() >= catchZ || l.getY() < waterY - 2.5)) { overTheLip(p, r); return; }
+        if (r.gate >= lakeFrom && p.getVehicle() == r.boat && r.boat.isInWater()) {
+            double f = Math.min(1, Math.max(0, (l.getZ() - gates[lakeFrom - 1][1]) / Math.max(1, mouthZ - gates[lakeFrom - 1][1])));
+            r.boat.setVelocity(r.boat.getVelocity().add(new Vector(0, 0, current0 + (current1 - current0) * f)));
+        }
         if (r.startMs != 0 && tickNo % 4 == 0 && now - r.lastHit > 1500)
             p.sendActionBar(ChatColor.AQUA + fmt(now - r.startMs + r.penalty) + ChatColor.GRAY + "   gate " + Math.min(r.gate + 1, gates.length) + "/" + gates.length);
         if (wretch) tickWretch(p, r, l);
@@ -209,11 +216,14 @@ public final class WatchhillFalls extends JavaPlugin implements Listener {
         if (r.boat != null) { r.boat.eject(); r.boat.remove(); r.boat = null; }
         if (r.wLog != null) r.wLog.remove(); if (r.wFig != null) r.wFig.remove();
         r.wLog = r.wFig = null;
-        r.st = St.DROP; r.section = 1; r.lastHit = System.currentTimeMillis();
+        r.st = St.DROP; r.section = 1; r.thrown = false; r.lastHit = System.currentTimeMillis();
+        while (r.gate < gates.length) { r.gate++; r.penalty += gatePenaltyMs; }
+        if (r.startMs == 0) r.startMs = r.lastHit;
         title(p, ChatColor.DARK_AQUA + "The Throat", "", 5, 30, 15);
         Bukkit.getScheduler().runTaskLater(this, () -> {
             if (!p.isOnline() || runs.get(r.id) != r) return;
-            p.setFallDistance(0); p.teleport(loc(throwAt));
+            if (p.getVehicle() != null) p.leaveVehicle();
+            p.setFallDistance(0); p.teleport(loc(throwAt)); r.thrown = true; r.lastHit = System.currentTimeMillis();
             p.setVelocity(new Vector(throwVel[0], throwVel[1], throwVel[2]));
             p.playSound(p.getLocation(), Sound.ENTITY_GENERIC_SPLASH, 1f, 0.6f);
             p.playSound(p.getLocation(), Sound.ITEM_ELYTRA_FLYING, 0.5f, 0.8f);
@@ -228,6 +238,7 @@ public final class WatchhillFalls extends JavaPlugin implements Listener {
     }
 
     void tickDrop(Player p, Run r, long now) {
+        if (!r.thrown) return;
         Location l = p.getLocation();
         if (!inShaft(l, 4) || l.getY() > shaftTopY + 8 || l.getY() < poolY - 12) { end(r); return; }
         if (now - r.lastHit < 400) return;
