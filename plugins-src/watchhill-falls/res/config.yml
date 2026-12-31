@@ -23,9 +23,15 @@ river:
     - [5830.5, 6572.0, 4.3]
     - [5845.5, 6596.0, 4.3]
     - [5830.5, 6620.0, 4.3]
-    - [5845.5, 6640.0, 4.3]
+    # the tall fire-topped gate in front of the stone gate in the crag
+    - [5837.5, 6648.0, 5.0]
   # gates before this number are the river; from here on the current pulls the boat toward the falls
   lake-from-gate: 5
+  # the push toward the falls starts after this many gates
+  current-from-gate: 5
+  # this many missed gates ends the run and puts the player back on the dock (0 = never)
+  max-misses: 0
+  fail-line: "Too many gates missed. Back to the dock."
   lake-line: "The current has you."
   current-start: 0.012
   current-end: 0.03

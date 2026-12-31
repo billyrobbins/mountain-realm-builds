@@ -50,7 +50,7 @@ public final class WatchhillFalls extends JavaPlugin implements Listener {
 
     static final class Run {
         final UUID id; St st = St.RIVER; Entity boat; long riverStart, startMs, offSince, lastHit; int gate, penalty, section = 1; boolean timed = true, thrown = true;
-        Entity wLog, wFig;
+        Entity wLog, wFig; double lastX = Double.NaN, lastZ; int misses;
         Run(UUID id) { this.id = id; }
     }
 
@@ -58,7 +58,7 @@ public final class WatchhillFalls extends JavaPlugin implements Listener {
     final Map<UUID, Run> runs = new HashMap<>();
     final Map<UUID, Entity> seated = new HashMap<>();
     File recFile; YamlConfiguration rec;
-    int tickNo, lakeFrom;
+    int tickNo, lakeFrom, currentFrom, maxMisses;
 
     // config
     boolean requireAllow;
@@ -95,6 +95,7 @@ public final class WatchhillFalls extends JavaPlugin implements Listener {
         boatAt = arr(c, "river.boat"); moorAt = arr(c, "river.moored"); dockAt = arr(c, "river.dock");
         gateHalf = c.getDouble("river.gate-half-width", 8.5);
         gates = arr2(c, "river.gates"); lakeFrom = Math.min(gates.length, c.getInt("river.lake-from-gate", gates.length));
+        currentFrom = c.getInt("river.current-from-gate", lakeFrom); maxMisses = c.getInt("river.max-misses", 0);
         mouthZ = c.getDouble("river.mouth.z"); mouthX = c.getDouble("river.mouth.x"); mouthHalf = c.getDouble("river.mouth.half-width", 6);
         limitMs = c.getLong("river.limit-seconds", 360) * 1000L; gatePenaltyMs = c.getLong("river.gate-penalty-seconds", 5) * 1000L;
         catchZ = c.getDouble("river.catch-z", mouthZ + 14); current0 = c.getDouble("river.current-start", 0.012); current1 = c.getDouble("river.current-end", 0.03);
@@ -168,20 +169,28 @@ public final class WatchhillFalls extends JavaPlugin implements Listener {
         while (r.gate < gates.length && l.getZ() >= gates[r.gate][1]) {
             if (r.gate == 0) r.startMs = now;
             if (Math.abs(l.getX() - gates[r.gate][0]) > (gates[r.gate].length > 2 ? gates[r.gate][2] : gateHalf)) {
-                r.penalty += gatePenaltyMs;
+                r.penalty += gatePenaltyMs; r.misses++;
+                if (maxMisses > 0 && r.misses >= maxMisses) { backToDock(p, r); p.sendActionBar(ChatColor.RED + getConfig().getString("river.fail-line", "Too many gates missed. Back to the dock.")); return; }
                 p.sendActionBar(ChatColor.RED + "Missed the gate. +" + (gatePenaltyMs / 1000) + " seconds.");
                 p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.6f);
                 r.lastHit = now;
             } else p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.8f, 1f + r.gate * 0.12f);
             r.gate++;
-            if (r.gate == lakeFrom && lakeFrom < gates.length) title(p, "", ChatColor.GRAY + getConfig().getString("river.lake-line", "The current has you."), 5, 40, 15);
+            if (r.gate == currentFrom && currentFrom < gates.length && !getConfig().getString("river.lake-line", "").isEmpty()) title(p, "", ChatColor.GRAY + getConfig().getString("river.lake-line", "The current has you."), 5, 40, 15);
         }
         // the gate in the crag, the lip of either great fall, or a boat already going over: all roads lead down the Throat
         if (r.gate >= lakeFrom && ((l.getZ() >= mouthZ && Math.abs(l.getX() - mouthX) <= mouthHalf) || l.getZ() >= catchZ || l.getY() < waterY - 2.5)) { overTheLip(p, r); return; }
-        if (r.gate >= lakeFrom && p.getVehicle() == r.boat && r.boat.isInWater()) {
-            double f = Math.min(1, Math.max(0, (l.getZ() - gates[lakeFrom - 1][1]) / Math.max(1, mouthZ - gates[lakeFrom - 1][1])));
-            r.boat.setVelocity(r.boat.getVelocity().add(new Vector(0, 0, current0 + (current1 - current0) * f)));
+        // the current: a rider's boat is moved by their own client, so the server's stored velocity is stale.
+        // Take the boat's real movement since the last tick and hand it back with a push toward the falls added.
+        if (r.gate >= currentFrom && p.getVehicle() == r.boat && r.boat.isInWater() && !Double.isNaN(r.lastX)) {
+            double dx = l.getX() - r.lastX, dz = l.getZ() - r.lastZ;
+            if (dx * dx + dz * dz < 4) {
+                double z0 = gates[Math.max(0, currentFrom - 1)][1];
+                double f = Math.min(1, Math.max(0, (l.getZ() - z0) / Math.max(1, mouthZ - z0)));
+                r.boat.setVelocity(new Vector(dx, r.boat.getVelocity().getY(), dz + current0 + (current1 - current0) * f));
+            }
         }
+        r.lastX = l.getX(); r.lastZ = l.getZ();
         if (r.startMs != 0 && tickNo % 4 == 0 && now - r.lastHit > 1500)
             p.sendActionBar(ChatColor.AQUA + fmt(now - r.startMs + r.penalty) + ChatColor.GRAY + "   gate " + Math.min(r.gate + 1, gates.length) + "/" + gates.length);
         if (wretch) tickWretch(p, r, l);
