@@ -1,5 +1,5 @@
 name: WatchhillFalls
-version: 1.2.0
+version: 1.2.1
 main: watchhillfalls.WatchhillFalls
 api-version: '1.21'
 description: Watchhill chapter 6 - boat run, the drop, the shard ledge and the seat

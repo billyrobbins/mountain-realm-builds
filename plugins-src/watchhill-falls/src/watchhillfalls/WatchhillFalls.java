@@ -50,7 +50,7 @@ public final class WatchhillFalls extends JavaPlugin implements Listener {
 
     static final class Run {
         final UUID id; St st = St.RIVER; Entity boat; long riverStart, startMs, offSince, lastHit; int gate, penalty, section = 1; boolean timed = true, thrown = true;
-        Entity wLog, wFig; double lastX = Double.NaN, lastZ; int misses;
+        Entity wLog, wFig; double lastX = Double.NaN, lastZ; int misses, reboats;
         Run(UUID id) { this.id = id; }
     }
 
@@ -66,7 +66,7 @@ public final class WatchhillFalls extends JavaPlugin implements Listener {
     double[][] gates, ledges, ledgeBoxes;
     double gateHalf, catchZ, current0, current1, mouthZ, mouthX, mouthHalf, poolY, shaftTopY, sec2Y, sec3Y, riverX, riverBendZ;
     int[] chest, seatBox;
-    long limitMs, gatePenaltyMs;
+    long limitMs, gatePenaltyMs, offBoatMs;
     boolean wretch; double wretchBehind, waterY;
     List<String> shardCmds, visionCmds, finishCmds;
 
@@ -97,7 +97,7 @@ public final class WatchhillFalls extends JavaPlugin implements Listener {
         gates = arr2(c, "river.gates"); lakeFrom = Math.min(gates.length, c.getInt("river.lake-from-gate", gates.length));
         currentFrom = c.getInt("river.current-from-gate", lakeFrom); maxMisses = c.getInt("river.max-misses", 0);
         mouthZ = c.getDouble("river.mouth.z"); mouthX = c.getDouble("river.mouth.x"); mouthHalf = c.getDouble("river.mouth.half-width", 6);
-        limitMs = c.getLong("river.limit-seconds", 360) * 1000L; gatePenaltyMs = c.getLong("river.gate-penalty-seconds", 5) * 1000L;
+        limitMs = c.getLong("river.limit-seconds", 900) * 1000L; offBoatMs = c.getLong("river.off-boat-seconds", 15) * 1000L; gatePenaltyMs = c.getLong("river.gate-penalty-seconds", 5) * 1000L;
         catchZ = c.getDouble("river.catch-z", mouthZ + 14); current0 = c.getDouble("river.current-start", 0.012); current1 = c.getDouble("river.current-end", 0.03);
         riverX = c.getDouble("river.centre-x"); riverBendZ = c.getDouble("river.bend-z"); waterY = c.getDouble("river.water-y", 62);
         wretch = c.getBoolean("wretch.enabled", true); wretchBehind = c.getDouble("wretch.behind", 30);
@@ -153,24 +153,36 @@ public final class WatchhillFalls extends JavaPlugin implements Listener {
         r.wLog = r.wFig = null;
     }
 
-    void backToDock(Player p, Run r) {
+    void backToDock(Player p, Run r) { backToDock(p, r, "unknown"); }
+    void backToDock(Player p, Run r, String why) {
+        getLogger().info(p.getName() + " sent back to the dock: " + why + " (gate " + r.gate + ", at " + p.getLocation().getBlockX() + " " + p.getLocation().getBlockY() + " " + p.getLocation().getBlockZ() + ")");
         end(r);
         p.setFallDistance(0); p.teleport(loc(dockAt));
         p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_SPLASH, 0.8f, 0.8f);
     }
 
     void tickRiver(Player p, Run r, long now) {
-        if (r.boat == null || !r.boat.isValid()) { backToDock(p, r); return; }
+        if (r.boat == null || !r.boat.isValid()) {
+            // the boat is gone (unloaded or removed): give the rider a new one where they are instead of ending the run
+            if (Double.isNaN(r.lastX) || ++r.reboats > 5) { backToDock(p, r, "boat gone"); return; }
+            getLogger().info(p.getName() + ": run boat was gone, respawned at " + r.lastX + " " + r.lastZ);
+            EntityType t; try { t = EntityType.valueOf("OAK_BOAT"); } catch (IllegalArgumentException e) { t = EntityType.valueOf("BOAT"); }
+            Location at = new Location(world, r.lastX, waterY + 0.1, r.lastZ, 0f, 0f);
+            r.boat = world.spawnEntity(at, t); r.boat.setPersistent(false); r.boat.addScoreboardTag(TAG); r.boat.setInvulnerable(true);
+            p.teleport(at.clone().add(0, 0.4, 0)); final Entity nb = r.boat;
+            Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline() && runs.get(r.id) == r && nb.isValid()) nb.addPassenger(p); }, 3);
+            r.offSince = 0; return;
+        }
         if (p.getVehicle() != r.boat) {
-            if (r.offSince == 0) r.offSince = now; else if (now - r.offSince > 4000) { backToDock(p, r); return; }
+            if (r.offSince == 0) r.offSince = now; else if (now - r.offSince > offBoatMs) { backToDock(p, r, "out of the boat " + (offBoatMs / 1000) + " s"); return; }
         } else r.offSince = 0;
-        if (now - r.riverStart > limitMs) { backToDock(p, r); return; }
+        if (now - r.riverStart > limitMs) { backToDock(p, r, "river time limit"); return; }
         Location l = r.boat.getLocation();
         while (r.gate < gates.length && l.getZ() >= gates[r.gate][1]) {
             if (r.gate == 0) r.startMs = now;
             if (Math.abs(l.getX() - gates[r.gate][0]) > (gates[r.gate].length > 2 ? gates[r.gate][2] : gateHalf)) {
                 r.penalty += gatePenaltyMs; r.misses++;
-                if (maxMisses > 0 && r.misses >= maxMisses) { backToDock(p, r); p.sendActionBar(ChatColor.RED + getConfig().getString("river.fail-line", "Too many gates missed. Back to the dock.")); return; }
+                if (maxMisses > 0 && r.misses >= maxMisses) { backToDock(p, r, "missed " + r.misses + " gates"); p.sendActionBar(ChatColor.RED + getConfig().getString("river.fail-line", "Too many gates missed. Back to the dock.")); return; }
                 p.sendActionBar(ChatColor.RED + "Missed the gate. +" + (gatePenaltyMs / 1000) + " seconds.");
                 p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.6f);
                 r.lastHit = now;
@@ -228,7 +240,7 @@ public final class WatchhillFalls extends JavaPlugin implements Listener {
         r.st = St.DROP; r.section = 1; r.thrown = false; r.lastHit = System.currentTimeMillis();
         while (r.gate < gates.length) { r.gate++; r.penalty += gatePenaltyMs; }
         if (r.startMs == 0) r.startMs = r.lastHit;
-        title(p, ChatColor.DARK_AQUA + "The Throat", "", 5, 30, 15);
+        title(p, ChatColor.DARK_AQUA + "The Throat", ChatColor.GRAY + getConfig().getString("drop.hint-line", "Jump. Fall to the pool without touching anything."), 5, 70, 15);
         Bukkit.getScheduler().runTaskLater(this, () -> {
             if (!p.isOnline() || runs.get(r.id) != r) return;
             if (p.getVehicle() != null) p.leaveVehicle();
@@ -257,7 +269,7 @@ public final class WatchhillFalls extends JavaPlugin implements Listener {
         if ((p.isOnGround() || water) && !onLedge(l)) {
             int s = sectionAt(l.getY()); r.section = s; r.lastHit = now;
             p.setFallDistance(0); p.setVelocity(new Vector(0, 0, 0)); p.teleport(loc(ledges[s - 1]));
-            p.sendActionBar(ChatColor.GRAY + "The falls throw you back.");
+            p.sendActionBar(ChatColor.GRAY + getConfig().getString("drop.back-line", "The falls throw you back. Jump again and touch nothing."));
             p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_SPLASH_HIGH_SPEED, 0.8f, 1.2f);
         } else if (r.timed && r.startMs != 0 && tickNo % 4 == 0 && now - r.lastHit > 1500)
             p.sendActionBar(ChatColor.AQUA + fmt(now - r.startMs + r.penalty));
@@ -290,7 +302,7 @@ public final class WatchhillFalls extends JavaPlugin implements Listener {
         long now = System.currentTimeMillis();
         for (Run r : new ArrayList<>(runs.values())) {
             Player p = Bukkit.getPlayer(r.id);
-            if (p == null || !p.isOnline() || p.getWorld() != world || p.isDead()) { end(r); continue; }
+            if (p == null || !p.isOnline() || p.getWorld() != world || p.isDead()) { getLogger().info("run of " + r.id + " ended: offline, dead or left the world"); end(r); continue; }
             if (r.st == St.RIVER) tickRiver(p, r, now); else tickDrop(p, r, now);
         }
         // anyone who ends up falling in the shaft without a run gets the same rules, with no clock

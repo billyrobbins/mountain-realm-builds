@@ -39,9 +39,10 @@ river:
   catch-z: 6668.0
   gate-half-width: 8.5
   gate-penalty-seconds: 5
-  limit-seconds: 360
+  limit-seconds: 900
+  off-boat-seconds: 15
   # the stone gate in the crag: the run goes over the lip here
-  mouth: {x: 5837.5, z: 6654.5, half-width: 6}
+  mouth: {x: 5837.5, z: 6649.5, half-width: 6}
   centre-x: 5837.5
   bend-z: 6386
 
