@@ -325,7 +325,9 @@ goals:
   - {if: "nether !at_wh", text: "Watchhill gate: fifth on your left", at: [-35, 82, 16]}
   - {if: "!at_wh", text: "/warp crossway, then the Waygate: Watchhill", at: [-139, 70, 268]}
   - {if: "!jory", text: "Find Jory: Kingswatch lookout, uphill south", at: jory}
-  - {if: "!shard6", text: "Take Jory's boat over the falls", at: jory}
+  - {if: "!shard6 !wh_drop !wh_chest", text: "Take Jory's boat over the falls", at: jory}
+  - {if: "!shard6 !wh_chest", text: "Open the chest on the ledge by the pool", at: [5828, -13, 6673]}
+  - {if: "!shard6", text: "Climb the Long Stair, sit in the stone seat", at: [5697, 119, 6596]}
   - {if: "!ch6_done", text: "Talk to Jory at the Kingswatch lookout.", at: jory}
   - {if: "nether !at_hi", text: "Highmead gate: sixth on your left", at: [-35, 82, 8]}
   - {if: "!at_hi", text: "/warp crossway, then the Waygate: Highmead", at: [-139, 70, 268]}
@@ -1105,6 +1107,8 @@ watch:
 
   # chapters 5 to 11: each game awards its Chronicle shard; the story hears it here (after the keeper has been spoken to)
   - {file: "Chronicle/data.yml", path: "players.{uuid}.shards.aurelwood", if: "wren", flag: shard5, do: ["wait:60", "telling:aurelwood"]}
+  - {file: "WatchhillFalls/records.yml", path: "players.{uuid}.dropped", min: 1, flag: wh_drop}
+  - {file: "WatchhillFalls/records.yml", path: "players.{uuid}.shard", min: 1, flag: wh_chest}
   - {file: "WatchhillFalls/records.yml", path: "players.{uuid}.seen", min: 1, if: "jory", flag: shard6, do: ["wait:60", "telling:watchhill"]}
   - {file: "Chronicle/data.yml", path: "players.{uuid}.shards.highmead", if: "rhoswen", flag: shard7, do: ["wait:60", "telling:highmead"]}
   - {file: "DeepwallTournament/records.yml", path: "wins.{uuid}", min: 1, if: "brannoc", flag: shard8, do: ["tell:The champion's belt is yours. The stone in it is the shard."]}
