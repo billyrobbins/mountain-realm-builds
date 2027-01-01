@@ -11,18 +11,18 @@ river:
   water-y: 62
   # x centre and z line of each pair of lantern posts, north to south. The clock starts at the first.
   gates:
-    - [5829.5, 6350.0]
-    - [5835.5, 6380.0]
-    - [5837.5, 6404.0]
-    - [5837.5, 6448.0]
-    - [5837.5, 6476.0]
+    - [5825.0, 6350.0, 3.6]
+    - [5840.0, 6380.0, 3.6]
+    - [5833.0, 6404.0, 3.6]
+    - [5842.0, 6448.0, 3.6]
+    - [5833.0, 6476.0, 3.6]
     # the lake: narrower gates set left and right of the buoy line (x centre, z, half width)
-    - [5845.5, 6500.0, 4.3]
-    - [5830.5, 6524.0, 4.3]
-    - [5845.5, 6548.0, 4.3]
-    - [5830.5, 6572.0, 4.3]
-    - [5845.5, 6596.0, 4.3]
-    - [5830.5, 6620.0, 4.3]
+    - [5846.0, 6500.0, 2.9]
+    - [5831.0, 6524.0, 2.9]
+    - [5846.0, 6548.0, 2.9]
+    - [5831.0, 6572.0, 2.9]
+    - [5846.0, 6596.0, 2.9]
+    - [5831.0, 6620.0, 2.9]
     # the tall fire-topped gate in front of the stone gate in the crag
     - [5837.5, 6648.0, 5.0]
   # gates before this number are the river; from here on the current pulls the boat toward the falls
@@ -30,7 +30,7 @@ river:
   # the push toward the falls starts after this many gates
   current-from-gate: 5
   # this many missed gates ends the run and puts the player back on the dock (0 = never)
-  max-misses: 0
+  max-misses: 3
   fail-line: "Too many gates missed. Back to the dock."
   lake-line: "The current has you."
   current-start: 0.012
@@ -42,7 +42,7 @@ river:
   limit-seconds: 900
   off-boat-seconds: 15
   # the stone gate in the crag: the run goes over the lip here
-  mouth: {x: 5837.5, z: 6649.5, half-width: 6}
+  mouth: {x: 5837.5, z: 6656.0, half-width: 6}
   centre-x: 5837.5
   bend-z: 6386
 
@@ -80,11 +80,28 @@ shard:
 seat:
   box: [5696, 119, 6595, 5698, 122, 6597]
   sit: [5697.5, 120.55, 6596.5, -90.0, 0.0]
-  line-seconds: 7
+  line-seconds: 5
   lines:
     - "A burning plain."
-    - "Thirteen armies, standing perfectly still."
-    - "A man alone on a rock lifts the crown from his own head with both hands."
+    - "Thirteen armies,"
+    - "standing perfectly still."
+    - "A man alone on a rock"
+    - "lifts the crown from his own head"
+    - "with both hands."
     - "He brings it down on the stone."
   # run once, after a player's first vision
   commands: []
+
+# white water: spray and a roar, shown and played only to players within range of a line
+spray:
+  enabled: true
+  range: 48
+  roar-volume: 1.0
+  # [x1, y, z1, x2, y, z2, spread]  (y = where the falling water meets the surface)
+  lines:
+    - [5773.0, -13.0, 6685.0, 5797.0, -13.0, 6678.0, 2.5]
+    - [5797.0, -13.0, 6678.0, 5822.0, -13.0, 6685.0, 2.5]
+    - [5851.0, -13.0, 6685.0, 5869.0, -13.0, 6679.0, 2.5]
+    - [5869.0, -13.0, 6679.0, 5894.0, -13.0, 6684.0, 2.5]
+    - [5835.0, 63.0, 6658.0, 5840.0, 63.0, 6658.0, 1.0]
+    - [5836.0, -13.0, 6668.0, 5839.0, -13.0, 6668.0, 1.0]

@@ -94,6 +94,7 @@ public final class WatchhillFalls extends JavaPlugin implements Listener {
         requireAllow = c.getBoolean("require-allow", false);
         boatAt = arr(c, "river.boat"); moorAt = arr(c, "river.moored"); dockAt = arr(c, "river.dock");
         gateHalf = c.getDouble("river.gate-half-width", 8.5);
+        sprayOn = c.getBoolean("spray.enabled", true); sprayLines = arr2(c, "spray.lines"); sprayRange = c.getDouble("spray.range", 48); roarVol = c.getDouble("spray.roar-volume", 1.0);
         gates = arr2(c, "river.gates"); lakeFrom = Math.min(gates.length, c.getInt("river.lake-from-gate", gates.length));
         currentFrom = c.getInt("river.current-from-gate", lakeFrom); maxMisses = c.getInt("river.max-misses", 0);
         mouthZ = c.getDouble("river.mouth.z"); mouthX = c.getDouble("river.mouth.x"); mouthHalf = c.getDouble("river.mouth.half-width", 6);
@@ -296,9 +297,38 @@ public final class WatchhillFalls extends JavaPlugin implements Listener {
     }
 
     // ---------- tick ----------
+    // ---------- white water: spray along the falls and a roar that grows as you come near (only for players close by) ----------
+    boolean sprayOn; double[][] sprayLines = new double[0][]; double sprayRange = 48, roarVol = 1.0;
+    final Random sprayRnd = new Random();
+    void spray() {
+        for (Player p : world.getPlayers()) {
+            Location l = p.getLocation(); double best = Double.MAX_VALUE;
+            for (double[] s : sprayLines) {
+                double dx = s[3] - s[0], dz = s[5] - s[2], len2 = dx * dx + dz * dz;
+                double t = len2 < 1e-6 ? 0 : Math.max(0, Math.min(1, ((l.getX() - s[0]) * dx + (l.getZ() - s[2]) * dz) / len2));
+                double nx = s[0] + dx * t, nz = s[2] + dz * t, d = Math.sqrt((l.getX() - nx) * (l.getX() - nx) + (l.getY() - s[1]) * (l.getY() - s[1]) + (l.getZ() - nz) * (l.getZ() - nz));
+                if (d < best) best = d;
+                if (d > sprayRange) continue;
+                double len = Math.sqrt(len2), spread = s.length > 6 ? s[6] : 2, win = len < 1 ? 0 : Math.min(1, 24 / len);
+                int n = Math.max(2, (int) Math.min(10, len / 3));
+                for (int k = 0; k < n; k++) {
+                    double u = Math.max(0, Math.min(1, t + (sprayRnd.nextDouble() - .5) * 2 * win));
+                    double x = s[0] + dx * u + (sprayRnd.nextDouble() - .5) * spread, z = s[2] + dz * u + (sprayRnd.nextDouble() - .5) * spread * 2;
+                    p.spawnParticle(Particle.CLOUD, x, s[1] + sprayRnd.nextDouble() * 2.2, z, 1, .5, .4, .5, .015);
+                    p.spawnParticle(Particle.SPLASH, x, s[1] + .2, z, 4, .8, .2, .8, 0);
+                }
+            }
+            if (best <= sprayRange && tickNo % 28 == 0) {
+                float v = (float) (roarVol * Math.pow(1 - best / sprayRange, 1.5));
+                if (v > .03f) { p.playSound(l, Sound.WEATHER_RAIN, SoundCategory.AMBIENT, v, .5f); p.playSound(l, Sound.WEATHER_RAIN_ABOVE, SoundCategory.AMBIENT, v * .6f, .6f); }
+            }
+        }
+    }
+
     void tick() {
         tickNo++;
         if (world == null) return;
+        if (sprayOn && tickNo % 4 == 0) spray();
         long now = System.currentTimeMillis();
         for (Run r : new ArrayList<>(runs.values())) {
             Player p = Bukkit.getPlayer(r.id);
