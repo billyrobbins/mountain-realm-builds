@@ -328,7 +328,7 @@ goals:
   - {if: "!shard6 !wh_drop !wh_chest", text: "Take Jory's boat over the falls", at: jory}
   - {if: "!shard6 !wh_chest", text: "Open the chest on the ledge by the pool", at: [5828, -13, 6673]}
   - {if: "!shard6 !wh_top", text: "Climb the Long Stair, west of the pool", at: [5750, -10, 6693]}
-  - {if: "!shard6", text: "Sit in the stone seat on the hill", at: [5697, 119, 6596]}
+  - {if: "!shard6", text: "Hold the shard, right-click the stone seat", at: [5697, 119, 6596]}
   - {if: "!ch6_done", text: "Talk to Jory at the Kingswatch lookout.", at: jory}
   - {if: "nether !at_hi", text: "Highmead gate: sixth on your left", at: [-35, 82, 8]}
   - {if: "!at_hi", text: "/warp crossway, then the Waygate: Highmead", at: [-139, 70, 268]}
