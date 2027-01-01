@@ -327,7 +327,8 @@ goals:
   - {if: "!jory", text: "Find Jory: Kingswatch lookout, uphill south", at: jory}
   - {if: "!shard6 !wh_drop !wh_chest", text: "Take Jory's boat over the falls", at: jory}
   - {if: "!shard6 !wh_chest", text: "Open the chest on the ledge by the pool", at: [5828, -13, 6673]}
-  - {if: "!shard6", text: "Climb the Long Stair, sit in the stone seat", at: [5697, 119, 6596]}
+  - {if: "!shard6 !wh_top", text: "Climb the Long Stair, west of the pool", at: [5750, -10, 6693]}
+  - {if: "!shard6", text: "Sit in the stone seat on the hill", at: [5697, 119, 6596]}
   - {if: "!ch6_done", text: "Talk to Jory at the Kingswatch lookout.", at: jory}
   - {if: "nether !at_hi", text: "Highmead gate: sixth on your left", at: [-35, 82, 8]}
   - {if: "!at_hi", text: "/warp crossway, then the Waygate: Highmead", at: [-139, 70, 268]}
@@ -961,6 +962,8 @@ triggers:
   # ---- chapters 5 to 11: arriving ----
   - {type: region, box: [-3550, 10950, -2890, 11550], if: "ch4_done !at_aur", do: ["flag:at_aur"]}
   - {type: region, box: [5627, 6301, 6017, 6831], if: "ch5_done !at_wh", do: ["flag:at_wh"]}
+  # Watchhill: up on the hill, north of the Long Stair's top (the basin, boardwalk and stair foot all lie south of z 6685)
+  - {type: region, box: [5680, 6560, 5790, 6683], if: "wh_chest !wh_top", do: ["flag:wh_top"]}
   - {type: region, box: [12750, -150, 13750, 650], if: "ch6_done !at_hi", do: ["flag:at_hi"]}
   - {type: region, box: [-10260, -3460, -9790, -2970], if: "ch7_done !at_dw", do: ["flag:at_dw"]}
   - {type: region, box: [-400, 5650, 400, 6450], if: "ch8_done !at_ir", do: ["flag:at_ir"]}
